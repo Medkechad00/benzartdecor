@@ -45,6 +45,8 @@ test("Accès, prix, écriture atomique, photos, révocation et reprise de la mes
     await service.from("models").update({ status: "retire" }).eq("id", id);
   });
   assert.equal((await api("admin/modele", m, admin.token)).status, 200);
+  const mobilePhoto = base + "/media/" + draftPath + "?mobile=720";
+  assert.equal((await fetch(mobilePhoto)).status, 404);
   for (const actor of [anon, ordinary.db]) {
     assert.equal(
       ok(await actor.from("models").select("id").eq("id", id)).length,
@@ -62,6 +64,7 @@ test("Accès, prix, écriture atomique, photos, révocation et reprise de la mes
   m.version = 1;
   m.status = "publie";
   assert.equal((await api("admin/modele", m, admin.token)).status, 200);
+  assert.equal((await fetch(mobilePhoto)).status, 200);
   assert.equal(
     (await anon.storage.from("catalogue").download(draftPath)).error,
     null,

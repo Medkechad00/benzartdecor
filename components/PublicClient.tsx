@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { Analytics } from "@vercel/analytics/next";
 import { attribution, track } from "@/lib/web";
+import { categories } from "@/lib/domain";
 import { usePathname } from "next/navigation";
 const nav = [
   ["Tables basses", "/tables-basses/"],
@@ -78,18 +79,18 @@ export function WhatsApp({
     </a>
   );
 }
-export function ReturnGuide() {
+export function ReturnGuide({ category }: { category: keyof typeof categories }) {
   const [item, set] = useState<{ name: string; path: string } | null>(null);
   useEffect(() => {
     try {
       const v = JSON.parse(sessionStorage.getItem("bd-guide") || "null");
-      if (v && /^\/tables-(basses|a-manger)\/[a-z0-9-]+\/$/.test(v.path))
+      if (v && typeof v.name === "string" && new RegExp("^/" + category + "/[a-z0-9-]+/$").test(v.path))
         set(v);
     } catch {}
-  }, []);
+  }, [category]);
   return (
-    <a className="btn dark" href={item?.path || "/tables-a-manger/"}>
-      {item ? "Revenir à " + item.name : "Voir les tables à manger"}{" "}
+    <a className="btn dark" href={item?.path || "/" + category + "/"}>
+      {item ? "Revenir à " + item.name : "Voir les " + categories[category].toLowerCase()}{" "}
       <ArrowUpRight size={16} />
     </a>
   );

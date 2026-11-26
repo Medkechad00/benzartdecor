@@ -126,7 +126,7 @@ export const models = rows.map(
             demo: true,
           },
         ],
-        duo: i === 0 ? id(6) : i === 6 ? id(0) : null,
+        duo: null,
         related: [id(i === 0 ? 2 : i === 3 ? 4 : 3)],
       },
     };

@@ -57,7 +57,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   await visitor.getByLabel("Diamètre (cm)").fill("85");
   await expect(visitor.locator(".estimate")).toContainText("3");
   await visitor
-    .getByRole("link", { name: "M’aider à choisir le format" })
+    .getByRole("link", { name: "Guide des dimensions · table basse" })
     .click();
   await visitor.getByRole("link", { name: "Revenir à " + name }).click();
   await expect(visitor.getByLabel("Diamètre (cm)")).toHaveValue("85");
@@ -194,7 +194,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
 test("HTML, métadonnées, liens, visuels et navigation aux six largeurs", async ({
   page,
 }, info) => {
-  for (const path of ["/", "/tables-basses/", "/tables-basses/ronde-fumee/"]) {
+  for (const path of ["/", "/tables-basses/", "/tables-basses/ronde-fumee/", "/guides/dimensions-table-basse/"]) {
     const r = await page.request.get(path);
     expect(r.status()).toBe(200);
     const html = await r.text();
@@ -216,6 +216,7 @@ test("HTML, métadonnées, liens, visuels et navigation aux six largeurs", async
     else expect(sitemap).not.toContain(url);
   }
   expect(sitemap).toContain("/ronde-fumee/");
+  expect(sitemap).toContain(base + "/guides/dimensions-table-basse/");
   expect((await page.request.get("/tables-basses/inexistant/")).status()).toBe(
     404,
   );
@@ -226,6 +227,7 @@ test("HTML, métadonnées, liens, visuels et navigation aux six largeurs", async
       "/tables-a-manger/",
       "/tables-basses/ronde-fumee/",
       "/guides/dimensions-table-a-manger/",
+      "/guides/dimensions-table-basse/",
       "/projet-sur-mesure/",
     ]) {
       await page.goto(path);

@@ -21,6 +21,12 @@ export const pages = {
     "Mesurez votre pièce, vos chaises et le passage autour du plateau pour choisir les dimensions de votre table.",
     "Quelle dimension choisir pour sa table à manger ?",
   ],
+  "guides/dimensions-table-basse": [
+    "Dimensions d’une table basse",
+    "Quelles dimensions pour une table basse devant son canapé ?",
+    "Délimitez le plateau dans votre salon et comparez sa hauteur à celle du canapé pour choisir le format de votre table basse.",
+    "Quelles dimensions pour votre table basse ?",
+  ],
   contact: [
     "Contact",
     "Contacter Benzart Decor pour une table ou un devis",
@@ -123,7 +129,23 @@ export async function Editorial({ id }: { id: keyof typeof pages }) {
               Présenter une inspiration
             </Action>
           </article>
-        ) : id.startsWith("guides") ? (
+        ) : id === "guides/dimensions-table-basse" ? (
+          <article>
+            <h2>Dessinez le plateau devant le canapé</h2>
+            <p>
+              Avec du ruban de masquage, tracez la longueur et la largeur au sol.
+              Pour une table ronde, découpez un gabarit en carton au diamètre
+              envisagé. Asseyez-vous et vérifiez que le bord reste à portée de main.
+            </p>
+            <h2>Essayez le passage et la hauteur</h2>
+            <p>
+              Faites le tour du gabarit et levez-vous du canapé pour vérifier la
+              place des jambes. Mesurez la hauteur de l’assise, puis posez un
+              livre sur une pile de cartons à la hauteur de plateau souhaitée.
+            </p>
+            <ReturnGuide category="tables-basses" />
+          </article>
+        ) : id === "guides/dimensions-table-a-manger" ? (
           <article>
             <p>
               Essayez l’emplacement de la table chez vous avant de fixer sa
@@ -160,7 +182,7 @@ export async function Editorial({ id }: { id: keyof typeof pages }) {
               Demander conseil sur WhatsApp
             </WhatsApp>
             <p>
-              <ReturnGuide />
+              <ReturnGuide category="tables-a-manger" />
             </p>
           </article>
         ) : id === "contact" ? (

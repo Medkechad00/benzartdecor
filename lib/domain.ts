@@ -4,6 +4,10 @@ export const categories = {
   "tables-basses": "Tables basses",
   "tables-a-manger": "Tables à manger",
 } as const;
+export const dimensionGuides = {
+  "tables-basses": "/guides/dimensions-table-basse/",
+  "tables-a-manger": "/guides/dimensions-table-a-manger/",
+} as const;
 export const statuses = {
   nouvelle: "Nouvelle demande",
   devis: "Devis PDF envoyé",
@@ -142,7 +146,7 @@ export const sourceSchema = z.enum([
   "inconnue",
 ]);
 export const allowedPath = (s: string) =>
-  /^\/(?:$|(?:tables-basses|tables-a-manger)(?:\/[a-z0-9-]+)?\/$|(?:atelier-et-commande|projet-sur-mesure|contact|guides\/dimensions-table-a-manger)\/$)/.test(
+  /^\/(?:$|(?:tables-basses|tables-a-manger)(?:\/[a-z0-9-]+)?\/$|(?:atelier-et-commande|projet-sur-mesure|contact|guides\/dimensions-table-(?:basse|a-manger))\/$)/.test(
     s,
   );
 export const selectionSchema = z.object({
@@ -178,6 +182,10 @@ export function range(p: { min: number; max: number } | null) {
 }
 export const modelPath = (m: Pick<Model, "category" | "slug">) =>
   "/" + m.category + "/" + m.slug + "/";
+export function isDuoPartner(m: Model, partner: Model | null) {
+  return m.status === "publie" && partner?.status === "publie" &&
+    partner.id !== m.id && m.config.duo === partner.id && partner.config.duo === m.id;
+}
 export function estimate(
   m: Model,
   s: Selection,
@@ -188,7 +196,7 @@ export function estimate(
   if (
     !c.finishes.includes(s.finish) ||
     Object.keys(s.dims).some((k) => !fields[c.shape].some((x) => x === k)) ||
-    (s.duo && (!c.duo || !duo))
+    (s.duo && !isDuoPartner(m, duo))
   )
     throw new Error("selection_changed");
   const find = (d: Dims, f: string) => {

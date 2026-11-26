@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { catalog, origin } from "@/lib/db";
-import { modelPath } from "@/lib/domain";
+import { dimensionGuides, modelPath } from "@/lib/domain";
 export const revalidate = 60;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const models = await catalog();
@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/tables-a-manger/",
     "/projet-sur-mesure/",
     "/atelier-et-commande/",
-    "/guides/dimensions-table-a-manger/",
+    ...Object.values(dimensionGuides),
     "/contact/",
     "/mentions-legales/",
     "/confidentialite/",

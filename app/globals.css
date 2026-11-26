@@ -588,6 +588,23 @@ details p {
 .thumbs [aria-pressed="true"] {
   border-color: var(--ink);
 }
+@media (min-width: 761px) {
+  .productGallery.multiple {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  .productGallery.multiple .productPhoto,
+  .productGallery.multiple .photoCaption {
+    grid-column: 2;
+  }
+  .productGallery.multiple .thumbs {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: start;
+    flex-direction: column;
+  }
+}
 .thumbs img {
   width: 64px;
   height: 64px;

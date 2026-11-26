@@ -407,6 +407,7 @@ export function ModelEditor({
         <label>
           Pièce assortie pour le duo
           <select
+            aria-describedby="duo-help"
             value={c.duo || ""}
             onChange={(e) => edit({ duo: e.target.value || null })}
           >
@@ -418,6 +419,10 @@ export function ModelEditor({
             ))}
           </select>
         </label>
+        <p id="duo-help">
+          Pour proposer un duo, choisissez chaque pièce sur la fiche de l’autre
+          et publiez les deux modèles.
+        </p>
         <label>
           Modèles à découvrir
           <select

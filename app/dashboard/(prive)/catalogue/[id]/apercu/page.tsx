@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { staff } from "@/lib/dashboard";
 import { Product } from "@/components/Product";
-import { estimate, type Model } from "@/lib/domain";
-import { live } from "@/lib/db";
+import { estimate, isDuoPartner, type Model } from "@/lib/domain";
+import { catalog, live } from "@/lib/db";
 export default async function Page({
   params,
 }: {
@@ -13,6 +13,7 @@ export default async function Page({
   const r = await client.from("models").select("*").eq("id", id).maybeSingle();
   if (!r.data) notFound();
   const m = r.data as Model;
+  const duo = m.config.duo ? (await catalog()).find((x) => isDuoPartner(m, x)) : null;
   return (
     <>
       <p className="eyebrow">Aperçu privé · version {m.version}</p>
@@ -20,7 +21,7 @@ export default async function Page({
         preview
         m={m}
         phone={null}
-        duo={null}
+        duo={duo || null}
         initial={estimate(
           m,
           {

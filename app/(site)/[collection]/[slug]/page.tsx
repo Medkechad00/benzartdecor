@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { catalog, settings, live } from "@/lib/db";
-import { categories, estimate, modelPath } from "@/lib/domain";
+import { categories, estimate, isDuoPartner, modelPath } from "@/lib/domain";
 import { meta } from "@/lib/meta";
 import { Crumbs, ModelCard } from "@/components/Site";
 import { Product } from "@/components/Product";
@@ -47,7 +47,7 @@ export default async function ModelPage(props: Props) {
           { id: m.id, dims: c.reference, finish: c.finish, duo: false },
           live,
         )}
-        duo={all.find((x) => x.id === c.duo) || null}
+        duo={all.find((x) => isDuoPartner(m, x)) || null}
         phone={s.whatsapp}
       />
       <section className="noteBlock">

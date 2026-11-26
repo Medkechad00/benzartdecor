@@ -1,0 +1,134 @@
+{
+  "url": "http://127.0.0.1:3000/tables-basses/ronde-fumee/",
+  "chrome": "158.0.8127.37",
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "deviceScaleFactor": 2,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "network": {
+    "offline": false,
+    "latency": 80,
+    "downloadThroughput": 200000,
+    "uploadThroughput": 93750
+  },
+  "cpuThrottle": 4,
+  "warmupRunsPerSeries": 1,
+  "browserCache": false,
+  "avant": {
+    "runs": [
+      {
+        "lcp": {
+          "ms": 1876,
+          "element": "IMG",
+          "parent": "productPhoto",
+          "alt": "Ronde fumée en noyer, résine fumée",
+          "url": "http://127.0.0.1:3000/_next/image/?url=%2Fmedia%2Fronde-fumee.webp&w=828&q=75",
+          "area": 91875
+        },
+        "cls": 0,
+        "ttfb": 82,
+        "resource": {
+          "bytes": 64861,
+          "start": 147,
+          "end": 1821
+        }
+      },
+      {
+        "lcp": {
+          "ms": 1876,
+          "element": "IMG",
+          "parent": "productPhoto",
+          "alt": "Ronde fumée en noyer, résine fumée",
+          "url": "http://127.0.0.1:3000/_next/image/?url=%2Fmedia%2Fronde-fumee.webp&w=828&q=75",
+          "area": 91875
+        },
+        "cls": 0,
+        "ttfb": 83,
+        "resource": {
+          "bytes": 64861,
+          "start": 121,
+          "end": 1821
+        }
+      },
+      {
+        "lcp": {
+          "ms": 1960,
+          "element": "IMG",
+          "parent": "productPhoto",
+          "alt": "Ronde fumée en noyer, résine fumée",
+          "url": "http://127.0.0.1:3000/_next/image/?url=%2Fmedia%2Fronde-fumee.webp&w=828&q=75",
+          "area": 91875
+        },
+        "cls": 0.007422878942283935,
+        "ttfb": 83,
+        "resource": {
+          "bytes": 64861,
+          "start": 184,
+          "end": 1860
+        }
+      }
+    ],
+    "medianMs": 1876
+  },
+  "apres": {
+    "runs": [
+      {
+        "lcp": {
+          "ms": 1752,
+          "element": "IMG",
+          "parent": "",
+          "alt": "Ronde fumée en noyer, résine fumée",
+          "url": "http://127.0.0.1:3000/media/ronde-fumee.webp?mobile=720",
+          "area": 91875
+        },
+        "cls": 0,
+        "ttfb": 83,
+        "resource": {
+          "bytes": 25775,
+          "start": 136,
+          "end": 1651
+        }
+      },
+      {
+        "lcp": {
+          "ms": 1264,
+          "element": "IMG",
+          "parent": "",
+          "alt": "Ronde fumée en noyer, résine fumée",
+          "url": "http://127.0.0.1:3000/media/ronde-fumee.webp?mobile=720",
+          "area": 91875
+        },
+        "cls": 0,
+        "ttfb": 82,
+        "resource": {
+          "bytes": 25775,
+          "start": 139,
+          "end": 1218
+        }
+      },
+      {
+        "lcp": {
+          "ms": 1324,
+          "element": "IMG",
+          "parent": "",
+          "alt": "Ronde fumée en noyer, résine fumée",
+          "url": "http://127.0.0.1:3000/media/ronde-fumee.webp?mobile=720",
+          "area": 91875
+        },
+        "cls": 0,
+        "ttfb": 83,
+        "resource": {
+          "bytes": 25775,
+          "start": 181,
+          "end": 1289
+        }
+      }
+    ],
+    "medianMs": 1324
+  }
+}

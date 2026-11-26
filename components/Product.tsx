@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { ArrowUpRight, Ruler } from "lucide-react";
 import {
   dimensions,
+  dimensionGuides,
   estimate,
   fields,
   dimText,
@@ -15,8 +17,9 @@ import {
   type Selection,
 } from "@/lib/domain";
 import { post } from "@/lib/web";
-import { InquiryForm } from "./InquiryForm";
+import { mobilePhotoWidths } from "@/lib/product-photo";
 import { WhatsApp } from "./PublicClient";
+const InquiryForm = dynamic(() => import("./InquiryForm").then((mod) => mod.InquiryForm));
 export function Product({
   m,
   initial,
@@ -50,10 +53,10 @@ export function Product({
       const saved = sessionStorage.getItem("bd-selection-" + m.id);
       if (saved) {
         const v = JSON.parse(saved);
-        if (v.version === m.version) set(v.sel);
+        if (v.version === m.version) set({ ...v.sel, duo: !!duo && v.sel.duo });
       }
     } catch {}
-  }, [m.id, m.version]);
+  }, [m.id, m.version, duo]);
   useEffect(() => {
     if (preview) return;
     let current = true;
@@ -91,30 +94,42 @@ export function Product({
   const gallery = c.images[photo];
   return (
     <div className="productGrid">
-      <div>
+      <div className={c.images.length > 1 ? "productGallery multiple" : "productGallery"}>
         {gallery && (
           <>
             <div className="productPhoto">
-              <Image
-                src={source(photo)}
-                alt={gallery.alt}
-                fill
-                sizes="(max-width:760px) 100vw,55vw"
-                preload
-                unoptimized={preview}
-              />
+              <picture>
+                {!preview && (
+                  <source
+                    type="image/avif"
+                    media="(max-width: 760px)"
+                    sizes="calc(100vw - 2 * clamp(20px, 4.8vw, 80px))"
+                    srcSet={mobilePhotoWidths.map((w) => source(photo) + "?mobile=" + w + " " + w + "w").join(", ")}
+                  />
+                )}
+                <Image
+                  src={source(photo)}
+                  alt={gallery.alt}
+                  fill
+                  sizes="(max-width:760px) 100vw, 50vw"
+                  loading="eager"
+                  fetchPriority="high"
+                  unoptimized={preview}
+                />
+              </picture>
             </div>
             <div className="photoCaption">
+              {c.images.length > 1 && <span>{photo + 1} / {c.images.length} · </span>}
               Réalisation photographiée · {gallery.finish}
             </div>
             {c.images.length > 1 && (
-              <div className="thumbs">
+              <div className="thumbs" role="group" aria-label="Vues de la réalisation">
                 {c.images.map((im, i) => (
                   <button
                     type="button"
                     key={im.path}
                     onClick={() => setPhoto(i)}
-                    aria-label={"Afficher la photo " + (i + 1)}
+                    aria-label={`Afficher la photo ${i + 1} · ${im.alt}`}
                     aria-pressed={photo === i}
                   >
                     <Image
@@ -162,15 +177,16 @@ export function Product({
           </div>
           <a
             className="guideLink"
-            href="/guides/dimensions-table-a-manger/"
-            onClick={() =>
-              sessionStorage.setItem(
+            href={dimensionGuides[m.category]}
+            onClick={() => {
+              if (preview) sessionStorage.removeItem("bd-guide");
+              else sessionStorage.setItem(
                 "bd-guide",
                 JSON.stringify({ path: modelPath(m), name: m.name }),
-              )
-            }
+              );
+            }}
           >
-            <Ruler size={16} /> M’aider à choisir le format
+            <Ruler size={16} /> Guide des dimensions · {m.category === "tables-basses" ? "table basse" : "table à manger"}
           </a>
           <label>
             Finition

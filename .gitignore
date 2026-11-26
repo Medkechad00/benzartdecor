@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.taste-skill/
+.local/
+supabase/.temp/
+supabase/.branches/
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+public/fonts/*.ttf
+public/fonts/*.woff2
+.agents/skills/design-taste-frontend/

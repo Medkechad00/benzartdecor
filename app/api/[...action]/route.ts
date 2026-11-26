@@ -1,0 +1,201 @@
+import { NextRequest } from "next/server";
+import { cookies } from "next/headers";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { z } from "zod";
+import { admin, live, Problem, db, service } from "@/lib/db";
+import { modelSchema, phoneSchema } from "@/lib/domain";
+import { json, fail, body, sameOrigin, noStore, quota } from "@/lib/http";
+import { quote, submit } from "@/lib/intake";
+import { reserveUpload, finishUpload } from "@/lib/uploads";
+import { login, verify } from "@/lib/auth";
+type Ctx = { params: Promise<{ action: string[] }> };
+export async function POST(req: NextRequest, ctx: Ctx) {
+  try {
+    sameOrigin(req);
+    const a = (await ctx.params).action.join("/");
+    const p = await body(req);
+    switch (a) {
+      case "connexion":
+        return json(await login(req, p));
+      case "activation": {
+        await quota(req, "activation", 12, 600);
+        const v = z
+          .object({
+            token: z.string().min(16).max(400),
+            type: z.enum(["invite", "recovery"]),
+            password: z.string().min(12).max(200),
+          })
+          .parse(p);
+        const client = db();
+        const r = await client.auth.verifyOtp({
+          token_hash: v.token,
+          type: v.type,
+        });
+        if (r.error) throw new Problem(400, "Lien expiré ou déjà utilisé.");
+        const updated = await client.auth.updateUser({ password: v.password });
+        if (updated.error)
+          throw new Problem(
+            400,
+            "Impossible de modifier le mot de passe. Contactez le gestionnaire.",
+          );
+        await client.auth.signOut({ scope: "local" });
+        return json({ ok: true });
+      }
+      case "verification":
+        return json(await verify(req, p));
+      case "deconnexion": {
+        const c = await cookies();
+        const token = c.get("bd-access")?.value;
+        if (token) await service().auth.admin.signOut(token, "local");
+        c.delete("bd-access");
+        c.delete("bd-pending");
+        return json({ ok: true });
+      }
+      case "estimation":
+        return json(await quote(p));
+      case "demande":
+        return json(await submit(req, p));
+      case "photo/reserver":
+      case "admin/photo/reserver":
+        return json(await reserveUpload(req, p, a.startsWith("admin")));
+      case "photo/valider":
+      case "admin/photo/valider":
+        return json(await finishUpload(req, p, a.startsWith("admin")));
+    }
+    const { client, user } = await admin();
+    if (a === "admin/modele") {
+      const m = modelSchema.parse(p);
+      if (live && m.status === "publie" && m.config.prices.some((p) => p.demo))
+        throw new Problem(
+          400,
+          "Retirez les tarifs de démonstration avant publication.",
+        );
+      const r = await client.rpc("save_model", { p_model: m });
+      if (r.error) throw r.error;
+      revalidateTag("catalogue", { expire: 0 });
+      revalidatePath("/", "layout");
+      revalidatePath("/sitemap.xml");
+      return json({ id: m.id });
+    }
+    if (a === "admin/statut") {
+      const v = z
+        .object({
+          id: z.uuid(),
+          version: z.number().int(),
+          status: z.enum(["devis", "acompte", "sans_suite"]),
+        })
+        .parse(p);
+      const r = await client.rpc("advance_inquiry", {
+        p_id: v.id,
+        p_version: v.version,
+        p_status: v.status,
+      });
+      if (r.error) throw r.error;
+      return json({ ok: true });
+    }
+    if (a === "admin/recherche") {
+      const { phone, offset } = z
+        .object({
+          phone: phoneSchema,
+          offset: z.number().int().min(0).max(10000).default(0),
+        })
+        .parse(p);
+      const r = await client
+        .from("inquiries")
+        .select("id,reference,status,snapshot,note")
+        .eq("phone", phone)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .range(offset, offset + 25);
+      if (r.error) throw r.error;
+      return json({
+        phone,
+        rows: r.data.slice(0, 25),
+        more: r.data.length > 25,
+      });
+    }
+    if (a === "admin/echange") {
+      const v = z.object({ id: z.uuid(), version: z.number().int() }).parse(p);
+      const r = await client.rpc("record_contact", {
+        p_id: v.id,
+        p_version: v.version,
+      });
+      if (r.error) throw r.error;
+      return json({ ok: true });
+    }
+    if (a === "admin/manuelle") return json(await submit(req, p, user.id));
+    if (a === "admin/contacts") {
+      const v = z
+        .object({
+          version: z.number().int(),
+          whatsapp: phoneSchema,
+          email: z.email(),
+          instagram: z.union([
+            z.literal(""),
+            z
+              .string()
+              .regex(/^https:\/\/(www\.)?instagram\.com\/[a-zA-Z0-9_.]+\/?$/),
+          ]),
+        })
+        .parse(p);
+      const r = await client.rpc("save_contacts", {
+        p_version: v.version,
+        p_phone: v.whatsapp,
+        p_email: v.email,
+        p_instagram: v.instagram || null,
+      });
+      if (r.error) throw r.error;
+      revalidateTag("contacts", { expire: 0 });
+      revalidatePath("/", "layout");
+      return json({ ok: true });
+    }
+    throw new Problem(404, "Page introuvable.");
+  } catch (e) {
+    const r = fail(e);
+    if (r.status === 429) r.headers.set("Retry-After", "600");
+    return r;
+  }
+}
+export async function GET(req: NextRequest, ctx: Ctx) {
+  try {
+    const action = (await ctx.params).action.join("/"),
+      { client } = await admin();
+    if (action === "admin/image") {
+      const id = z.uuid().parse(req.nextUrl.searchParams.get("id"));
+      const row = await client
+        .from("inspiration_images")
+        .select("private_path")
+        .eq("id", id)
+        .eq("state", "rattachee")
+        .maybeSingle();
+      if (!row.data) throw new Problem(404, "Photo introuvable.");
+      const signed = await client.storage
+        .from("inspirations")
+        .createSignedUrl(row.data.private_path, 45);
+      if (signed.error) throw signed.error;
+      const image = await fetch(signed.data.signedUrl, { cache: "no-store" });
+      if (!image.ok) throw new Problem(404, "Photo indisponible.");
+      return new Response(image.body, {
+        headers: {
+          ...noStore,
+          "Content-Type": "image/webp",
+          "Referrer-Policy": "no-referrer",
+        },
+      });
+    }
+    if (action === "admin/media") {
+      const path = z
+        .string()
+        .regex(/^[\w-]+\.webp$/)
+        .parse(req.nextUrl.searchParams.get("path"));
+      const r = await client.storage.from("catalogue").download(path);
+      if (r.error) throw new Problem(404, "Photo introuvable.");
+      return new Response(r.data, {
+        headers: { ...noStore, "Content-Type": "image/webp" },
+      });
+    }
+    throw new Problem(404, "Introuvable.");
+  } catch (e) {
+    return fail(e);
+  }
+}

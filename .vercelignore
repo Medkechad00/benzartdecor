@@ -1,0 +1,8 @@
+.agents
+.taste-skill
+.local
+tests
+test-results
+playwright-report
+supabase/demo
+.env.local

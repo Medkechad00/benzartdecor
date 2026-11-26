@@ -1,0 +1,71 @@
+# Benzart Decor
+
+Site français de l’atelier de Marrakech et espace privé de Mohamed et Mehdi. Le site utilise Next.js App Router, TypeScript, Tailwind, Supabase PostgreSQL, Auth et Storage. Le catalogue de revue contient sept modèles, des photos de Benzart et des prix fictifs en MAD.
+
+## Lancer la revue locale
+
+Prérequis testés sur Windows avec Node 24, npm, Docker Desktop (moteur Linux) et Chrome pour la recette navigateur. Depuis la racine du projet, démarrer Docker Desktop puis exécuter les commandes ci-dessous. La première ouverture de Supabase télécharge plusieurs images Docker.
+
+```powershell
+npm ci
+npm run local:start
+npm run local:setup
+npm run dev
+```
+
+Ouvrir [le site](http://127.0.0.1:3000/) en conservant cette adresse exacte pour les formulaires et les cookies. Dans un deuxième terminal, lancer le traitement des alertes.
+
+```powershell
+npm run worker
+```
+
+La boîte de test [Mailpit](http://127.0.0.1:55424/) capture les messages de la démo. Pour exécuter un seul passage du worker, utiliser `npm run worker -- --once`. Pour essayer le build optimisé, arrêter le serveur de développement, puis lancer `npm run build` et `npm start`. Le serveur Next est lié à l’interface locale. Docker Desktop peut publier les ports 55421, 55422 et 55424 sur toutes les interfaces de l’hôte. Utiliser la pile de démonstration sur un poste isolé ou limiter ces ports dans le pare-feu du poste.
+
+## Entrer dans le dashboard
+
+```powershell
+npm run local:access
+npm run local:access -- mehdi
+```
+
+Ouvrir [la connexion atelier](http://127.0.0.1:3000/dashboard/connexion/). La commande affiche l’adresse locale, le mot de passe généré et le code TOTP du compte choisi. Saisir le mot de passe, puis le code à six chiffres. Relancer la commande si le code change. La session de gestion expire avec le jeton Supabase. La révocation du membre prend effet au prochain accès privé.
+
+Les deux comptes nominatifs disposent des mêmes droits. Le compte `visiteur@example.test` sert aux tests de refus. Les mots de passe et les secrets TOTP de ces seuls comptes de démonstration restent dans `.local/access.json`. Ce dossier et `.env.local` sont exclus de Git. Le provisionnement local est rejouable et conserve les modèles déjà modifiés. Relancer `npm run local:setup` et redémarrer Next pour renouveler les jetons techniques locaux, valables 30 jours.
+
+## Essayer une commande
+
+1. Dans **Catalogue**, créer un modèle, indiquer ses dimensions, ses finitions et ajouter une photo. Régler la finition de la photo et son texte alternatif. Enregistrer en brouillon pour l’aperçu privé. Sélectionner **Publié dans la collection** pour ouvrir la fiche au public.
+2. Ajouter un tarif à une combinaison précise. Les montants sont saisis en DH et conservés en centimes. La fiche affiche **Prix sur devis** pour un format inconnu ou incomplet et conserve le repère du format photographié.
+3. Depuis la collection, ouvrir la fiche sur téléphone. Modifier les dimensions, passer par le guide, revenir, relire l’estimation, puis préparer et envoyer une demande avec un numéro fictif.
+4. Dans **Demandes**, ouvrir la référence reçue. **Préparer le devis PDF** permet de saisir le prix convenu et la livraison. Enregistrer le PDF dans la fenêtre d’impression. Le gestionnaire le transmet sur WhatsApp, marque le devis envoyé et confirme ensuite l’acompte effectivement reçu. Un acompte vaut une commande.
+5. Pour une inspiration, joindre un JPEG, PNG ou WebP sur **Projet sur mesure**. La photo se consulte depuis la demande dans le dashboard. Pour un message WhatsApp reçu directement, rechercher le numéro avant d’ouvrir un projet distinct.
+
+Le numéro WhatsApp initial appartient à une plage fictive. Les actions de discussion préparent le message. Le clic seul ne crée aucune demande. Le formulaire conserve la sélection et la révision du prix affiché. Une modification concurrente demande une nouvelle confirmation.
+
+## Tests
+
+Démarrer le build de production et Supabase avant la recette. Fermer les workers locaux pendant le test d’indisponibilité de Mailpit.
+
+```powershell
+npm run typecheck
+npm run build
+npm start
+# Dans un autre terminal
+npm run test:e2e
+npm test
+npm run test:mobile
+npm run test:capacite
+npm run test:restauration
+```
+
+Les tests utilisent exclusivement les ports locaux de Benzart et des données fictives. La recette navigateur conserve ses captures et un PDF témoin dans `test-results/`. La recette d’accès suspend brièvement le seul conteneur Mailpit du projet et le réactive dans un bloc de nettoyage. La restauration crée une base et un bucket privés distincts, vérifie les objets puis supprime cette copie de test.
+
+Les [résultats de recette](docs/RECETTE.md) et le [guide de mise en production et d’exploitation](docs/EXPLOITATION.md) précisent les contrôles effectués et les décisions du propriétaire. Les migrations se trouvent dans `supabase/migrations/`. Les fixtures et les originaux redimensionnés de démonstration sont isolés dans `supabase/demo/`.
+
+## Identité visuelle
+
+La skill demandée est installée dans `.agents/skills/design-taste-frontend/`. Le dossier contient son `SKILL.md` et le verrou de provenance se trouve dans `skills-lock.json`. La copie tierce est locale au projet. Après un clone, lancer `npx --yes skills add https://github.com/Leonxlnx/taste-skill --skill design-taste-frontend --agent codex --yes`.
+
+Les photos proviennent de la photothèque locale Benzart Creative Studio. L’accueil et les collections utilisent les photos des modèles publiés. Le logo dérive du fichier de marque de ce studio. Les noms éditoriaux et les autorisations de diffusion sont à confirmer par l’atelier.
+
+La licence accompagnant les fichiers Champagne & Limousines demande une licence commerciale pour le web. La revue utilise la famille installée sur l’appareil si elle est disponible, puis Fahkwang hébergée localement sous licence OFL. Après vérification des droits, déposer les originaux autorisés dans `public/fonts/champagne-regular.ttf` et `public/fonts/champagne-bold.ttf`, puis définir `NEXT_PUBLIC_LICENSED_FONTS=true` et reconstruire. Ces fichiers sous licence sont exclus de Git. Les accents jaunes signalent les actions et l’estimation.

@@ -1,0 +1,221 @@
+import { z } from "zod";
+
+export const categories = {
+  "tables-basses": "Tables basses",
+  "tables-a-manger": "Tables à manger",
+} as const;
+export const statuses = {
+  nouvelle: "Nouvelle demande",
+  devis: "Devis PDF envoyé",
+  acompte: "Acompte reçu",
+  sans_suite: "Sans suite",
+} as const;
+export const dimensions = {
+  diametre: "Diamètre",
+  longueur: "Longueur",
+  largeur: "Largeur",
+  cote: "Côté",
+  hauteur: "Hauteur",
+};
+export const fields = {
+  ronde: ["diametre", "hauteur"],
+  rectangulaire: ["longueur", "largeur", "hauteur"],
+  carree: ["cote", "hauteur"],
+  libre: ["longueur", "largeur", "hauteur"],
+} as const;
+export const shapeSchema = z.enum([
+  "ronde",
+  "rectangulaire",
+  "carree",
+  "libre",
+]);
+export const categorySchema = z.enum(["tables-basses", "tables-a-manger"]);
+export const dimsSchema = z.partialRecord(
+  z.enum(["diametre", "longueur", "largeur", "cote", "hauteur"]),
+  z.number().positive().max(1500).multipleOf(0.1),
+);
+export type Dims = z.infer<typeof dimsSchema>;
+const text = z.string().trim().min(1);
+const photo = z.object({
+  path: z.string().regex(/^[a-zA-Z0-9-]+\.webp$/),
+  alt: text.max(220),
+  finish: text.max(80),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+});
+const price = z
+  .object({
+    finish: text.max(80),
+    dims: dimsSchema,
+    min: z.number().int().positive().max(1000000000),
+    max: z.number().int().positive().max(1000000000),
+    demo: z.boolean(),
+  })
+  .refine((p) => p.min <= p.max, "La fourchette est inversée.");
+export const configSchema = z
+  .object({
+    description: text.max(1800),
+    wood: text.max(80),
+    shape: shapeSchema,
+    reference: dimsSchema,
+    finish: text.max(80),
+    finishes: z.array(text.max(80)).min(1).max(20),
+    images: z.array(photo).max(15),
+    prices: z.array(price).max(120),
+    related: z.array(z.uuid()).max(8),
+    duo: z.uuid().nullable(),
+  })
+  .superRefine((v, c) => {
+    const issue = (message: string) => c.addIssue({ code: "custom", message });
+    const valid = (d: Dims) =>
+      fields[v.shape].every((k) => d[k] !== undefined) &&
+      Object.keys(d).length === fields[v.shape].length;
+    if (!valid(v.reference) || v.prices.some((p) => !valid(p.dims)))
+      issue("Renseignez les mesures correspondant à la forme.");
+    if (
+      !v.finishes.includes(v.finish) ||
+      v.prices.some((p) => !v.finishes.includes(p.finish)) ||
+      v.images.some((i) => !v.finishes.includes(i.finish))
+    )
+      issue("Vérifiez la finition des photos et des tarifs.");
+    if (
+      new Set(v.finishes).size !== v.finishes.length ||
+      new Set(v.prices.map((p) => p.finish + dimKey(p.dims))).size !==
+        v.prices.length
+    )
+      issue("Une finition ou un tarif apparaît deux fois.");
+  });
+export const modelSchema = z
+  .object({
+    id: z.uuid(),
+    category: categorySchema,
+    slug: z
+      .string()
+      .max(90)
+      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+    name: text.min(2).max(100),
+    status: z.enum(["brouillon", "publie", "retire"]),
+    version: z.number().int().nonnegative(),
+    config: configSchema,
+  })
+  .superRefine((m, c) => {
+    if (
+      m.status === "publie" &&
+      !m.config.images.some((i) => i.finish === m.config.finish)
+    )
+      c.addIssue({
+        code: "custom",
+        message: "La publication exige une photo de la finition de référence.",
+      });
+    if (m.config.duo === m.id || m.config.related.includes(m.id))
+      c.addIssue({
+        code: "custom",
+        message: "Une pièce associée doit être différente.",
+      });
+  });
+export type Model = z.infer<typeof modelSchema>;
+export type Config = Model["config"];
+export type Photo = Config["images"][number];
+export const phoneSchema = z
+  .string()
+  .max(35)
+  .transform((v) =>
+    v
+      .trim()
+      .replace(/[\s().-]/g, "")
+      .replace(/^00/, "+")
+      .replace(/^0(?=[5-7]\d{8}$)/, "+212"),
+  )
+  .pipe(
+    z
+      .string()
+      .regex(
+        /^\+[1-9]\d{7,14}$/,
+        "Indiquez un numéro WhatsApp avec son indicatif.",
+      ),
+  );
+export const sourceSchema = z.enum([
+  "instagram",
+  "google",
+  "direct",
+  "autre",
+  "inconnue",
+]);
+export const allowedPath = (s: string) =>
+  /^\/(?:$|(?:tables-basses|tables-a-manger)(?:\/[a-z0-9-]+)?\/$|(?:atelier-et-commande|projet-sur-mesure|contact|guides\/dimensions-table-a-manger)\/$)/.test(
+    s,
+  );
+export const selectionSchema = z.object({
+  id: z.uuid(),
+  dims: dimsSchema,
+  finish: text.max(80),
+  duo: z.boolean(),
+});
+export type Selection = z.infer<typeof selectionSchema>;
+export function dimKey(d: Dims) {
+  return Object.keys(d)
+    .sort()
+    .map((k) => k + "=" + d[k as keyof Dims])
+    .join("|");
+}
+export function dimText(d: Dims) {
+  return (
+    (["diametre", "longueur", "largeur", "cote", "hauteur"] as const)
+      .filter((k) => d[k])
+      .map(
+        (k) => (k === "diametre" ? "Ø " : k === "hauteur" ? "H " : "") + d[k],
+      )
+      .join(" × ") + " cm"
+  );
+}
+export function money(n: number) {
+  return new Intl.NumberFormat("fr-MA", { maximumFractionDigits: 2 }).format(
+    n / 100,
+  );
+}
+export function range(p: { min: number; max: number } | null) {
+  return p ? money(p.min) + " à " + money(p.max) + " DH" : "Prix sur devis";
+}
+export const modelPath = (m: Pick<Model, "category" | "slug">) =>
+  "/" + m.category + "/" + m.slug + "/";
+export function estimate(
+  m: Model,
+  s: Selection,
+  live: boolean,
+  duo: Model | null = null,
+) {
+  const c = m.config;
+  if (
+    !c.finishes.includes(s.finish) ||
+    Object.keys(s.dims).some((k) => !fields[c.shape].some((x) => x === k)) ||
+    (s.duo && (!c.duo || !duo))
+  )
+    throw new Error("selection_changed");
+  const find = (d: Dims, f: string) => {
+    const p = c.prices.find(
+      (p) =>
+        p.finish === f && dimKey(p.dims) === dimKey(d) && (!live || !p.demo),
+    );
+    return p ? { min: p.min, max: p.max, demo: p.demo } : null;
+  };
+  const price = s.duo ? null : find(s.dims, s.finish);
+  return {
+    model: m.name,
+    wood: c.wood,
+    shape: c.shape,
+    dims: s.dims,
+    finish: s.finish,
+    price,
+    reference: {
+      dims: c.reference,
+      finish: c.finish,
+      price: find(c.reference, c.finish),
+    },
+    currency: "MAD",
+    deliveryIncluded: false,
+    revision: m.version,
+    duoId: s.duo ? duo!.id : null,
+    duoName: s.duo ? duo!.name : null,
+  };
+}
+export type Snapshot = ReturnType<typeof estimate>;

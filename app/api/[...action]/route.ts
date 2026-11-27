@@ -2,7 +2,8 @@ import { NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
-import { admin, live, Problem, db, service } from "@/lib/db";
+import { publicModel } from "@/lib/publication";
+import { admin, review, Problem, db, service } from "@/lib/db";
 import { modelSchema, phoneSchema } from "@/lib/domain";
 import { json, fail, body, sameOrigin, noStore, quota } from "@/lib/http";
 import { quote, submit } from "@/lib/intake";
@@ -65,10 +66,10 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     const { client, user } = await admin();
     if (a === "admin/modele") {
       const m = modelSchema.parse(p);
-      if (live && m.status === "publie" && m.config.prices.some((p) => p.demo))
+      if (m.status === "publie" && !publicModel(m, review))
         throw new Problem(
           400,
-          "Retirez les tarifs de démonstration avant publication.",
+          "Les modèles et tarifs de démonstration sont réservés à la revue locale.",
         );
       const r = await client.rpc("save_model", { p_model: m });
       if (r.error) throw r.error;

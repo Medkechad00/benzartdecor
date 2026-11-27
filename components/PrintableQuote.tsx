@@ -18,6 +18,7 @@ export function PrintableQuote({
 }) {
   const [amount, setAmount] = useState(""),
     [delivery, setDelivery] = useState(""),
+    [schedule, setSchedule] = useState(""),
     [detail, setDetail] = useState(selection);
   const cents = (v: string) => Math.round(Number(v) * 100),
     total = cents(amount) + cents(delivery),
@@ -73,6 +74,15 @@ export function PrintableQuote({
               />
             </label>
           </div>
+          <label>
+            Destination et délai convenus
+            <input
+              required
+              maxLength={240}
+              value={schedule}
+              onChange={(e) => setSchedule(e.target.value)}
+            />
+          </label>
           <button className="btn yellow">Imprimer ou enregistrer en PDF</button>
         </form>
       </div>
@@ -126,8 +136,8 @@ export function PrintableQuote({
           ))}
         </dl>
         <p>
-          Fabrication à la commande. Délai estimé de 4 à 5 semaines à compter de
-          la réception de l’acompte, livraison comprise.
+          {schedule ||
+            "Destination et délai à convenir avant validation du devis."}
         </p>
       </article>
     </>

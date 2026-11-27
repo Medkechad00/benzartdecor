@@ -78,6 +78,7 @@ export function ModelCard({ m }: { m: Model }) {
         <ArrowUpRight size={24} />
       </div>
       <p>{m.config.finish}</p>
+      <span className="textlink">Voir le modèle ↗</span>
     </a>
   );
 }

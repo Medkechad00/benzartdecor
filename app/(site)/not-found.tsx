@@ -6,10 +6,7 @@ export default function Missing() {
       <Brand />
       <p className="eyebrow">404</p>
       <h1>Cette page est introuvable</h1>
-      <p>
-        Le lien a peut-être changé. Retrouvez les réalisations de l’atelier dans
-        les collections.
-      </p>
+      <p>Retrouvez nos modèles dans les collections.</p>
       <CollectionLinks />
       <a className="textlink" href="/">
         Retour à l’accueil

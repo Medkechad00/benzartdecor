@@ -1,3 +1,5 @@
+import { track as vercelTrack } from "@vercel/analytics";
+import type { Language } from "./languages";
 import { allowedPath } from "./domain";
 export class ApiError extends Error {
   constructor(
@@ -51,20 +53,23 @@ export function attribution() {
   }
 }
 export function track(
-  name: "view_item" | "whatsapp_click" | "generate_lead",
+  name: "view_item" | "estimate_view" | "whatsapp_click" | "generate_lead",
   category?: string,
+  model?: string,
+  language: Language = "fr",
 ) {
   const w = window as Window & { gtag?: (...args: unknown[]) => void };
-  w.gtag?.(
-    "event",
-    name,
-    category &&
-      ["tables-basses", "tables-a-manger", "inspiration", "catalogue"].includes(
-        category,
-      )
-      ? { item_category: category }
-      : {},
-  );
+  const params = {
+    language,
+    ...(category ? { item_category: category } : {}),
+    ...(model ? { item_id: model } : {}),
+  };
+  w.gtag?.("event", name, params);
+  if (
+    process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === "true" &&
+    localStorage.getItem("bd-measure") === "oui"
+  )
+    vercelTrack(name, params);
 }
 export async function upload(file: File, isAdmin = false) {
   if (

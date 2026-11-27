@@ -1,6 +1,6 @@
 # Benzart Decor
 
-Site français de l’atelier de Marrakech et espace privé de Mohamed et Mehdi. Le site utilise Next.js App Router, TypeScript, Tailwind, Supabase PostgreSQL, Auth et Storage. Le catalogue de revue contient sept modèles, des photos de Benzart et des prix fictifs en MAD.
+Site français de l’atelier de Marrakech, parcours pilotes en arabe et en anglais et espace privé de Mohamed et Mehdi. Les pages et vérifications V3 sont réunies dans la [revue éditoriale](docs/REVUE-V3.md). Le site utilise Next.js App Router, TypeScript, Tailwind, Supabase PostgreSQL, Auth et Storage. Le catalogue de revue contient sept modèles, des photos de Benzart et des prix fictifs en MAD.
 
 ## Lancer la revue locale
 
@@ -35,10 +35,10 @@ Les deux comptes nominatifs disposent des mêmes droits. Le compte `visiteur@exa
 ## Essayer une commande
 
 1. Dans **Catalogue**, créer un modèle, indiquer ses dimensions, ses finitions et ajouter une photo. Régler la finition de la photo et son texte alternatif. Enregistrer en brouillon pour l’aperçu privé. Sélectionner **Publié dans la collection** pour ouvrir la fiche au public.
-2. Ajouter un tarif à une combinaison précise. Les montants sont saisis en DH et conservés en centimes. La fiche affiche **Prix sur devis** pour un format inconnu ou incomplet et conserve le repère du format photographié.
+2. Ajouter un tarif à une combinaison précise. Les montants sont saisis en DH et conservés en centimes. La fiche indique que l’atelier peut chiffrer sur devis un format inconnu ou incomplet et conserve le repère du format photographié.
 3. Depuis la collection, ouvrir la fiche sur téléphone. Modifier les dimensions, passer par le guide, revenir, relire l’estimation, puis préparer et envoyer une demande avec un numéro fictif.
-4. Dans **Demandes**, ouvrir la référence reçue. **Préparer le devis PDF** permet de saisir le prix convenu et la livraison. Enregistrer le PDF dans la fenêtre d’impression. Le gestionnaire le transmet sur WhatsApp, marque le devis envoyé et confirme ensuite l’acompte effectivement reçu. Un acompte vaut une commande.
-5. Pour une inspiration, joindre un JPEG, PNG ou WebP sur **Projet sur mesure**. La photo se consulte depuis la demande dans le dashboard. Pour un message WhatsApp reçu directement, rechercher le numéro avant d’ouvrir un projet distinct.
+4. Dans **Demandes**, ouvrir la référence reçue. **Préparer le devis PDF** permet de saisir le prix convenu, les frais de livraison, la destination et le délai convenus. Enregistrer le PDF dans la fenêtre d’impression. Le gestionnaire le transmet sur WhatsApp, marque le devis envoyé et confirme ensuite l’acompte effectivement reçu. Un acompte vaut une commande.
+5. Une photo d’inspiration JPEG, PNG ou WebP peut accompagner une demande sur fiche ou un projet sur mesure. La photo se consulte depuis la demande dans le dashboard. Pour un message WhatsApp reçu directement, rechercher le numéro avant d’ouvrir un projet distinct.
 
 Le numéro WhatsApp initial appartient à une plage fictive. Les actions de discussion préparent le message. Le clic seul ne crée aucune demande. Le formulaire conserve la sélection et la révision du prix affiché. Une modification concurrente demande une nouvelle confirmation.
 
@@ -68,4 +68,4 @@ La skill demandée est installée dans `.agents/skills/design-taste-frontend/`. 
 
 Les photos proviennent de la photothèque locale Benzart Creative Studio. L’accueil et les collections utilisent les photos des modèles publiés. Le logo dérive du fichier de marque de ce studio. Les noms éditoriaux et les autorisations de diffusion sont à confirmer par l’atelier.
 
-La licence accompagnant les fichiers Champagne & Limousines demande une licence commerciale pour le web. La revue utilise la famille installée sur l’appareil si elle est disponible, puis Fahkwang hébergée localement sous licence OFL. Après vérification des droits, déposer les originaux autorisés dans `public/fonts/champagne-regular.ttf` et `public/fonts/champagne-bold.ttf`, puis définir `NEXT_PUBLIC_LICENSED_FONTS=true` et reconstruire. Ces fichiers sous licence sont exclus de Git. Les accents jaunes signalent les actions et l’estimation.
+La licence accompagnant les fichiers Champagne & Limousines demande une licence commerciale pour le web. La préparation locale utilise les deux TTF fournis à la racine lorsqu’ils sont présents. En leur absence, la revue utilise la famille installée sur l’appareil puis Fahkwang hébergée localement sous licence OFL. Après vérification des droits, déposer les originaux autorisés dans `public/fonts/champagne-regular.ttf` et `public/fonts/champagne-bold.ttf`, puis définir `NEXT_PUBLIC_LICENSED_FONTS=true` et reconstruire. Ces fichiers sous licence sont exclus de Git. Les accents jaunes signalent les actions et l’estimation.

@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { catalog } from "@/lib/db";
-import { categories, categorySchema } from "@/lib/domain";
+import { LanguageLinks } from "@/components/LanguageLinks";
+import { isPilot } from "@/lib/languages";
+import { categories, dimensionGuides, categorySchema } from "@/lib/domain";
 import { meta } from "@/lib/meta";
 import { Crumbs, ModelCard, ProjectBand } from "@/components/Site";
 export const revalidate = 60;
@@ -12,11 +14,14 @@ export async function generateMetadata({ params }: Props) {
   const k = categorySchema.safeParse((await params).collection);
   if (!k.success) return {};
   return meta(
-    categories[k.data] + " en noyer sur mesure au Maroc",
+    categories[k.data] + " en noyer massif sur mesure",
     k.data === "tables-basses"
-      ? "Découvrez nos tables basses rondes, rectangulaires et de forme libre en noyer. Adaptez votre modèle à votre salon."
-      : "Découvrez les tables à manger en noyer de notre atelier. Choisissez une forme et adaptez ses dimensions.",
+      ? "Tables basses rondes, à bords libres ou en duo. Découvrez le noyer et la résine en détail, puis adaptez votre modèle aux dimensions du salon."
+      : "Comparez nos tables à manger en noyer naturel ou en noyer et résine. Ouvrez un modèle pour choisir vos dimensions et consulter son estimation.",
     "/" + k.data + "/",
+    k.data === "tables-a-manger" && (await catalog()).some(isPilot)
+      ? "collection"
+      : undefined,
   );
 }
 export default async function Collection({ params }: Props) {
@@ -27,12 +32,24 @@ export default async function Collection({ params }: Props) {
   return (
     <div className="wrap">
       <Crumbs items={[[name]]} />
+      {list.some(isPilot) && <LanguageLinks page="collection" />}
       <div className="pageIntro">
-        <h1>{name} en noyer sur mesure</h1>
+        <h1>
+          {name} en noyer massif
+          {k.data === "tables-a-manger" ? " sur mesure" : ""}
+        </h1>
         <p>
           {k.data === "tables-basses"
-            ? "Une petite ronde près d’un fauteuil, un plateau allongé devant le canapé ou deux pièces qui se répondent. Choisissez le modèle à adapter à votre salon."
-            : "Pour vos repas de tous les jours ou les grandes tablées, choisissez la forme du plateau, puis précisez les dimensions selon vos chaises et vos habitudes."}
+            ? "Commencez par la forme qui convient à votre salon. Un plateau rond libère les angles devant le canapé. Deux tables indépendantes permettent de rapprocher la petite d’un fauteuil. Sur chaque fiche, retrouvez les photos, les dimensions personnalisables et l’estimation du modèle."
+            : [
+                list.some(isPilot) &&
+                  "Sur le modèle Bords naturels, le regard suit le veinage du noyer jusqu’au bord du plateau.",
+                list.some((m) => m.slug === "rive-transparente") &&
+                  "Sur Rive transparente, il suit la limite entre le bois et la résine.",
+                "Ouvrez la table qui vous plaît pour voir les détails du plateau, choisir vos dimensions et consulter son estimation.",
+              ]
+                .filter(Boolean)
+                .join(" ")}
         </p>
       </div>
       <section>
@@ -49,14 +66,24 @@ export default async function Collection({ params }: Props) {
           <p>Les prochaines réalisations seront présentées ici.</p>
         )}
       </section>
-      {k.data === "tables-a-manger" && (
-        <div className="noteBlock">
-          <h2>Combien de personnes autour de la table ?</h2>
-          <a className="textlink" href="/guides/dimensions-table-a-manger/">
-            Consulter le guide des dimensions ↗
-          </a>
-        </div>
-      )}
+      <div className="noteBlock">
+        <h2>
+          {k.data === "tables-a-manger"
+            ? "Combien de places autour de votre table ?"
+            : "Trouver sa place devant le canapé"}
+        </h2>
+        <p>
+          {k.data === "tables-a-manger"
+            ? "La largeur des chaises et la position des pieds comptent autant que la longueur du plateau. Notre guide vous aide à préparer vos mesures."
+            : "Mesurez l’espace entre les assises et le passage dont vous avez besoin autour de la table."}
+        </p>
+        <a className="textlink" href={dimensionGuides[k.data]}>
+          {k.data === "tables-a-manger"
+            ? "Choisir les dimensions de ma table"
+            : "Consulter le guide des tables basses"}{" "}
+          ↗
+        </a>
+      </div>
       <ProjectBand />
     </div>
   );

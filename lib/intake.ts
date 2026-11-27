@@ -1,7 +1,8 @@
 import "server-only";
+import { publicModel } from "./publication";
 import { z } from "zod";
 import { cookies } from "next/headers";
-import { db, internal, live, Problem } from "./db";
+import { db, internal, live, review, Problem } from "./db";
 import {
   estimate,
   selectionSchema,
@@ -20,7 +21,8 @@ export async function quote(input: unknown) {
     .eq("status", "publie")
     .maybeSingle();
   if (error) throw error;
-  if (!m) throw new Problem(409, "Ce modèle n’est plus disponible.");
+  if (!m || !publicModel(m, review))
+    throw new Problem(409, "Ce modèle n’est plus disponible.");
   let duo = null;
   if (s.duo && m.config.duo) {
     const r = await db()
@@ -30,7 +32,7 @@ export async function quote(input: unknown) {
       .eq("status", "publie")
       .maybeSingle();
     if (r.error) throw r.error;
-    duo = r.data;
+    duo = r.data && publicModel(r.data, review) ? r.data : null;
   }
   const snapshot = estimate(m as Model, s, live, duo);
   return {
@@ -49,6 +51,7 @@ const schema = z.object({
   note: z.string().trim().max(1500),
   token: z.string().max(3000).optional(),
   image: z.uuid().optional(),
+  language: z.enum(["fr", "ar", "en"]).optional(),
   measurements: z.string().trim().max(200).optional(),
   source: sourceSchema.default("inconnue"),
   landing: z.string().max(180).refine(allowedPath).default("/"),
@@ -88,6 +91,7 @@ export async function submit(req: Request, input: unknown, actor?: string) {
     p_digest: digest,
     p_data: {
       channel: p.channel,
+      language: p.language || "fr",
       phone: p.phone,
       note: p.note,
       source: p.source,
@@ -97,7 +101,7 @@ export async function submit(req: Request, input: unknown, actor?: string) {
       snapshot,
       actor,
     },
-    p_image: p.channel === "inspiration" ? p.image || null : null,
+    p_image: p.channel !== "whatsapp" ? p.image || null : null,
     p_owner: owner ? hash(owner) : null,
   });
   if (error) throw error;

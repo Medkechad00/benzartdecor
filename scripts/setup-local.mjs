@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { models } from "../supabase/demo/catalogue.mjs";
+import { isDeepStrictEqual } from "node:util";
 import { roleToken } from "./service-tokens.mjs";
 import { TOTP, Secret } from "otpauth";
 const cli = ["node_modules/supabase/dist/supabase.js"];
@@ -40,12 +41,23 @@ credentials.cron ??= secret();
 const serviceKey = env.SERVICE_ROLE_KEY || env.SECRET_KEY;
 const anon = env.ANON_KEY || env.PUBLISHABLE_KEY;
 if (!serviceKey || !anon) throw Error("Clés locales indisponibles.");
+const reviewFonts = [
+  ["Champagne & Limousines.ttf", "champagne-regular.ttf"],
+  ["Champagne & Limousines Bold.ttf", "champagne-bold.ttf"],
+];
+const hasFonts = reviewFonts.every(([src]) => fs.existsSync(src));
+if (hasFonts) {
+  fs.mkdirSync("public/fonts", { recursive: true });
+  for (const [src, dest] of reviewFonts)
+    fs.copyFileSync(src, "public/fonts/" + dest);
+}
 fs.writeFileSync(
   ".env.local",
   [
     "# Benzart local",
     "SITE_URL=http://127.0.0.1:3000",
     "SITE_LIVE=false",
+    "NEXT_PUBLIC_LICENSED_FONTS=" + hasFonts,
     "SUPABASE_URL=" + env.API_URL,
     "SUPABASE_ANON_KEY=" + anon,
     "SUPABASE_SERVICE_ROLE_KEY=" + serviceKey,
@@ -64,6 +76,27 @@ function check(r) {
   if (r.error) throw r.error;
   return r.data;
 }
+// Reprendre les valeurs de la V1 seulement si les champs d’origine n’ont pas été modifiés.
+const previousDemo = {
+  "ronde-fumee": {
+    description:
+      "Le plateau rond réunit deux pièces de noyer autour d’une bande de résine sombre. Les pieds en épingle dégagent le dessous de la table.",
+  },
+  "rive-transparente": {
+    description:
+      "Une large pièce de noyer se prolonge dans la transparence de la résine. La lumière révèle le contour naturel du bois sur les deux bords du plateau.",
+    dims: { longueur: 200, largeur: 95, hauteur: 75 },
+    min: 850000,
+    max: 1050000,
+  },
+  "bords-naturels": {
+    description:
+      "Le bord du plateau conserve la silhouette irrégulière de la pièce de bois.",
+    dims: { longueur: 180, largeur: 90, hauteur: 75 },
+    min: 650000,
+    max: 810000,
+  },
+};
 for (const m of models) {
   for (const im of m.config.images) {
     const r = await db.storage
@@ -79,6 +112,39 @@ for (const m of models) {
       .from("models")
       .upsert(m, { onConflict: "id", ignoreDuplicates: true }),
   );
+  const old = previousDemo[m.slug];
+  if (old) {
+    const row = check(
+      await db.from("models").select("config,version").eq("id", m.id).single(),
+    );
+    const config = structuredClone(row.config);
+    if (config.description === old.description)
+      config.description = m.config.description;
+    const p = config.prices[0];
+    if (
+      old.dims &&
+      config.prices.length === 1 &&
+      p.demo &&
+      p.min === old.min &&
+      p.max === old.max &&
+      isDeepStrictEqual(config.reference, old.dims) &&
+      isDeepStrictEqual(p.dims, old.dims) &&
+      p.finish === m.config.finish
+    ) {
+      config.reference = m.config.reference;
+      config.prices = m.config.prices;
+    }
+    if (!isDeepStrictEqual(config, row.config))
+      check(
+        await db
+          .from("models")
+          .update({ config })
+          .eq("id", m.id)
+          .eq("version", row.version)
+          .select("id")
+          .single(),
+      );
+  }
 }
 const settings = check(
   await db.from("site_settings").select("*").eq("id", 1).single(),

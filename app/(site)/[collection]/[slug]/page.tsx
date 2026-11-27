@@ -3,6 +3,10 @@ import { catalog, settings, live } from "@/lib/db";
 import { categories, estimate, isDuoPartner, modelPath } from "@/lib/domain";
 import { meta } from "@/lib/meta";
 import { Crumbs, ModelCard } from "@/components/Site";
+import { isPilot } from "@/lib/languages";
+import { LanguageLinks } from "@/components/LanguageLinks";
+import { ProductNotes } from "@/components/Delivery";
+import { modelCopy } from "@/lib/editorial";
 import { Product } from "@/components/Product";
 type Props = { params: Promise<{ collection: string; slug: string }> };
 export const revalidate = 60;
@@ -21,13 +25,16 @@ async function read(props: Props) {
 }
 export async function generateMetadata(props: Props) {
   const { m } = await read(props);
+  const copy = modelCopy[m.slug];
   return meta(
-    (m.category === "tables-basses" ? "Table basse" : "Table à manger") +
-      " " +
-      m.name +
-      " en noyer",
-    m.config.description.slice(0, 165),
+    copy?.title ||
+      (m.category === "tables-basses" ? "Table basse" : "Table à manger") +
+        " " +
+        m.name +
+        " en noyer",
+    copy?.meta || m.config.description.slice(0, 165),
     modelPath(m),
+    isPilot(m) ? "model" : undefined,
   );
 }
 export default async function ModelPage(props: Props) {
@@ -40,6 +47,7 @@ export default async function ModelPage(props: Props) {
       <Crumbs
         items={[[categories[m.category], "/" + m.category + "/"], [m.name]]}
       />
+      {isPilot(m) && <LanguageLinks page="model" />}
       <Product
         m={m}
         initial={estimate(
@@ -50,17 +58,10 @@ export default async function ModelPage(props: Props) {
         duo={all.find((x) => isDuoPartner(m, x)) || null}
         phone={s.whatsapp}
       />
-      <section className="noteBlock">
-        <h2>Fabrication et livraison</h2>
-        <p>
-          Le veinage varie d’une pièce à l’autre. Comptez environ 4 à 5 semaines
-          après réception de l’acompte, livraison comprise. Montage possible à
-          Marrakech et accompagnement à distance dans les autres villes.
-        </p>
-        <a className="textlink" href="/atelier-et-commande/#livraison">
-          Voir toutes les étapes ↗
-        </a>
-      </section>
+      <ProductNotes
+        dining={m.category === "tables-a-manger"}
+        phone={s.whatsapp}
+      />
       {related.length > 0 && (
         <section className="section">
           <h2>À découvrir aussi</h2>

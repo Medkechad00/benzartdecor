@@ -110,7 +110,7 @@ test("Duo validé en gestion, estimation, mémorisation et retrait", async ({ pa
       await expect(duoOption(page)).toBeVisible();
     }
     await duoOption(page).check();
-    await expect(page.locator(".estimate")).toContainText("Prix sur devis");
+    await expect(page.locator(".estimate")).toContainText("chiffrer cette configuration sur devis");
     const response = await api("estimation", selection);
     expect(response.status).toBe(200);
     const { snapshot, token } = await response.json();
@@ -125,7 +125,7 @@ test("Duo validé en gestion, estimation, mémorisation et retrait", async ({ pa
     await save(b);
     await page.reload();
     await expect(duoOption(page)).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Préparer ma demande" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Demander un devis pour ces dimensions" })).toBeEnabled();
     expect((await api("demande", { ...request, key: randomUUID() })).status).toBe(409);
     const intake = client(undefined, process.env.INTAKE_JWT);
     const stale = await intake.rpc("submit_inquiry", {

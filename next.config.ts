@@ -5,6 +5,7 @@ const project = process.env.SUPABASE_URL
   ? new URL(process.env.SUPABASE_URL).origin
   : "";
 const config: NextConfig = {
+  experimental: { globalNotFound: true },
   trailingSlash: true,
   poweredByHeader: false,
   devIndicators: false,

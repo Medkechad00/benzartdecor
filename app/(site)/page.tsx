@@ -5,8 +5,8 @@ import { meta } from "@/lib/meta";
 import { modelPath, categories } from "@/lib/domain";
 import { Picture, Action, ProjectBand } from "@/components/Site";
 export const metadata = meta(
-  "Tables en noyer sur mesure au Maroc",
-  "Découvrez nos tables basses et tables à manger en noyer, avec ou sans résine époxy. Fabrication sur mesure à Marrakech et livraison partout au Maroc.",
+  "Tables en noyer massif sur mesure au Maroc",
+  "Découvrez nos tables à manger et tables basses en noyer massif, fabriquées à Marrakech. Choisissez un modèle et estimez votre projet sur mesure.",
   "/",
 );
 export const revalidate = 60;
@@ -21,20 +21,17 @@ export default async function Home() {
             <span className="dash" /> Atelier de Marrakech
           </div>
           <h1>
-            Tables en noyer <br />
-            sur mesure
-            <br />
-            <span>au Maroc.</span>
+            Des tables en noyer massif, <span>fabriquées à Marrakech</span>
           </h1>
           <p>
-            Une table basse pour votre salon, une grande table pour réunir la
-            famille. Nous travaillons le noyer aux dimensions de votre
-            intérieur.
+            Un plateau aux bords naturels, une ligne de résine fumée ou une rive
+            transparente qui laisse entrer la lumière. Choisissez le dessin qui
+            vous plaît. Nous adaptons la table aux dimensions de votre pièce.
           </p>
           <div className="heroActions">
-            <Action href="#collections">Voir les collections</Action>
-            <a className="textlink" href="/atelier-et-commande/">
-              Découvrir l’atelier <ArrowUpRight size={16} />
+            <Action href="/tables-a-manger/">Voir les tables à manger</Action>
+            <a className="textlink" href="/tables-basses/">
+              Voir les tables basses <ArrowUpRight size={16} />
             </a>
           </div>
           <div className="heroFoot">
@@ -80,8 +77,8 @@ export default async function Home() {
                 </div>
                 <p>
                   {k === "tables-basses"
-                    ? "Une ronde près du fauteuil ou un plateau devant le canapé."
-                    : "Un plateau aux dimensions de vos grandes tablées."}
+                    ? "Une table ronde pour dégager le passage, un plateau long devant le canapé ou deux pièces à disposer librement. Découvrez les modèles photographiés et leurs options."
+                    : "Commencez par le nombre de personnes que vous aimez réunir. Sur chaque modèle, vous pouvez préciser les dimensions et découvrir une première estimation."}
                 </p>
               </a>
             );
@@ -99,10 +96,14 @@ export default async function Home() {
             <Picture photo={hero.config.images[1]} />
           </div>
           <div>
-            <p className="eyebrow">La réalisation photographiée</p>
-            <h2>Une pièce, de près</h2>
-            <p>{hero.config.description}</p>
-            <Action href={modelPath(hero)}>Voir {hero.name}</Action>
+            <h2>Du plateau à votre pièce</h2>
+            <p>
+              Le dessin des veines et les contours du noyer varient d’une pièce
+              à l’autre. Retrouvez ces détails sur nos photos de près.
+            </p>
+            <Action href="/atelier-et-commande/#matieres">
+              Découvrir les matières
+            </Action>
           </div>
         </section>
       )}
@@ -111,11 +112,7 @@ export default async function Home() {
           <p className="eyebrow">
             <span className="dash" /> L’atelier
           </p>
-          <h2>
-            À Marrakech,
-            <br />
-            au fil du bois.
-          </h2>
+          <h2>Dans notre atelier à Marrakech</h2>
           <p>
             Nous convenons avec vous de la forme, des dimensions et de la
             finition avant la fabrication. Vous recevez des nouvelles de votre
@@ -145,14 +142,14 @@ export default async function Home() {
           [
             "Quel budget prévoir ?",
             "La fiche présente une estimation hors livraison. Le devis PDF précise le prix de la table et les frais de livraison.",
-            "Parcourir les tables basses",
-            "/tables-basses/",
+            "Consulter le guide budget",
+            "/guides/prix-table-noyer/",
           ],
           [
-            "Comment se passe la livraison ?",
-            "Comptez environ 4 à 5 semaines après réception de l’acompte.",
-            "Livraison et montage",
-            "/atelier-et-commande/#livraison",
+            "Commander à distance",
+            "Nous fabriquons à Marrakech et livrons au Maroc comme à l’international. Vous pouvez commander depuis l’étranger pour une adresse au Maroc ou recevoir la table dans votre pays.",
+            "Consulter les modalités de livraison",
+            "/livraison/",
           ],
         ].map(([t, b, l, h]) => (
           <details key={t}>

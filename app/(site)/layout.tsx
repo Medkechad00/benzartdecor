@@ -1,6 +1,8 @@
 import { Brand } from "@/components/Site";
 import { Navigation, PublicMeasure } from "@/components/PublicClient";
 import { settings } from "@/lib/db";
+import { Document } from "@/components/Document";
+export { metadata } from "@/components/Document";
 export default async function Layout({
   children,
 }: {
@@ -8,7 +10,7 @@ export default async function Layout({
 }) {
   const s = await settings();
   return (
-    <>
+    <Document>
       <header className="mast">
         <div className="wrap">
           <Brand />
@@ -23,14 +25,14 @@ export default async function Layout({
             <p>
               Tables en noyer fabriquées à Marrakech.
               <br />
-              Livraison partout au Maroc.
+              Livraison au Maroc et expédition internationale sur devis.
             </p>
           </div>
           <div>
             <a href="/guides/dimensions-table-a-manger/">
               Guide des dimensions
             </a>
-            <a href="/atelier-et-commande/#livraison">Livraison et montage</a>
+            <a href="/livraison/">Livraison et commande à distance</a>
             <a href="/contact/">Contact</a>
           </div>
           <div>
@@ -41,6 +43,6 @@ export default async function Layout({
           </div>
         </div>
       </footer>
-    </>
+    </Document>
   );
 }

@@ -42,6 +42,8 @@ export default async function Page() {
                 <tr>
                   {[
                     "Collection",
+                    "Modèle",
+                    "Langue",
                     "Source",
                     "Demandes",
                     "Devis envoyés",
@@ -56,15 +58,26 @@ export default async function Page() {
                   (v: {
                     category: string;
                     source: string;
+                    model: string;
+                    language: string;
                     requests: number;
                     quotes: number;
                     deposits: number;
                   }) => (
-                    <tr key={v.category + v.source}>
+                    <tr
+                      key={JSON.stringify([
+                        v.category,
+                        v.model,
+                        v.language,
+                        v.source,
+                      ])}
+                    >
                       <th>
                         {categories[v.category as keyof typeof categories] ||
                           "Sur mesure"}
                       </th>
+                      <td>{v.model}</td>
+                      <td>{v.language.toUpperCase()}</td>
                       <td>{v.source}</td>
                       <td>{v.requests}</td>
                       <td>{v.quotes}</td>

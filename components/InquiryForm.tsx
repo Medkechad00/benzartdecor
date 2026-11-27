@@ -2,15 +2,25 @@
 import { useRef, useState } from "react";
 import { ArrowRight, Check, ImagePlus } from "lucide-react";
 import { ApiError, attribution, post, track, upload } from "@/lib/web";
+import { phoneSchema, type Model } from "@/lib/domain";
+import { words } from "@/lib/words";
+import type { Language } from "@/lib/languages";
 export function InquiryForm({
   token,
   channel,
   onChanged,
+  lang = "fr",
+  model,
+  phone,
 }: {
   token?: string;
+  lang?: Language;
+  model?: Model;
+  phone?: string | null;
   channel: "catalogue" | "inspiration";
   onChanged?: () => void;
 }) {
+  const t = words[lang];
   const [reference, setReference] = useState(""),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -22,19 +32,17 @@ export function InquiryForm({
     return (
       <div className="success" role="status">
         <Check />
-        <h3>Demande reçue</h3>
+        <h3>{t.received}</h3>
+        <p>{t.success}</p>
         <p>
-          Nous vous contacterons sur WhatsApp pour préciser votre projet et vous
-          envoyer un devis.
-        </p>
-        <p>
-          Votre référence <strong>{reference}</strong>
+          {t.reference} <strong dir="ltr">{reference}</strong>
         </p>
       </div>
     );
   return (
     <form
       className="formstack"
+      noValidate
       onChange={() => {
         key.current = "";
         setError("");
@@ -47,14 +55,23 @@ export function InquiryForm({
         setError("");
         const f = new FormData(e.currentTarget);
         try {
-          if (channel === "inspiration" && !image.current) {
-            if (!file) throw Error("Ajoutez une photo ou un croquis.");
-            image.current = (await upload(file)).id;
+          if (!phoneSchema.safeParse(f.get("phone")).success) {
+            setError(t.invalidPhone);
+            return;
+          }
+          if (file && !image.current) {
+            try {
+              image.current = (await upload(file)).id;
+            } catch {
+              setError(t.invalidFile);
+              return;
+            }
           }
           key.current ||= crypto.randomUUID();
           const r = await post<{ reference: string }>("demande", {
             key: key.current,
             channel,
+            language: lang,
             token,
             image: image.current || undefined,
             phone: f.get("phone"),
@@ -64,11 +81,22 @@ export function InquiryForm({
           });
           setReference(r.reference);
           if (!sessionStorage.getItem("bd-sent-" + r.reference)) {
-            track("generate_lead", channel);
+            track(
+              "generate_lead",
+              model?.category || channel,
+              model?.slug,
+              lang,
+            );
             sessionStorage.setItem("bd-sent-" + r.reference, "1");
           }
         } catch (err) {
-          setError((err as Error).message);
+          setError(
+            err instanceof ApiError && err.status === 409
+              ? t.changed
+              : err instanceof ApiError && err.status === 429
+                ? t.limited
+                : t.failed,
+          );
           if (err instanceof ApiError && err.status === 409) {
             key.current = "";
             onChanged?.();
@@ -85,41 +113,32 @@ export function InquiryForm({
         }
       }}
     >
+      <label className="uploadLabel">
+        <ImagePlus size={24} />
+        {t.addPhoto}
+        <input
+          aria-label={t.addPhoto}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => {
+            setFile(e.target.files?.[0] || null);
+            image.current = null;
+          }}
+        />
+        <small>{t.formats}</small>
+      </label>
       {channel === "inspiration" && (
-        <>
-          <label className="uploadLabel">
-            <ImagePlus size={24} />
-            Photo ou croquis
-            <input
-              aria-label="Photo ou croquis"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              required
-              onChange={(e) => {
-                setFile(e.target.files?.[0] || null);
-                image.current = null;
-              }}
-            />
-            <small>
-              JPEG, PNG ou WebP · 8 Mio et 25 mégapixels maximum. Convertissez
-              les fichiers HEIC avant l’envoi.
-            </small>
-          </label>
-          <label>
-            Dimensions souhaitées (facultatif)
-            <input
-              name="measurements"
-              maxLength={200}
-              placeholder="Ex. 180 × 90 cm"
-            />
-          </label>
-        </>
+        <label>
+          {t.optionalDims}
+          <input name="measurements" maxLength={200} />
+        </label>
       )}
       <label>
-        Votre numéro WhatsApp
+        {t.phone}
         <input
           type="tel"
           autoComplete="tel"
+          dir="ltr"
           name="phone"
           required
           maxLength={35}
@@ -127,27 +146,23 @@ export function InquiryForm({
         />
       </label>
       <label>
-        Une précision à ajouter ? (facultatif)
+        {t.note}
         <textarea name="note" maxLength={1500} rows={3} />
       </label>
       <small>
-        Mohamed et Mehdi recevront votre demande.{" "}
-        <a href="/confidentialite/">Utilisation de vos données</a>
+        {t.recipients} <a href="/confidentialite/">{t.privacy}</a>
       </small>
       {error && (
         <p role="alert" className="error">
-          {error}
+          {error}{" "}
+          {phone && <a href={"https://wa.me/" + phone.slice(1)}>{t.chat}</a>}
         </p>
       )}
       <button
         className="btn yellow"
         disabled={busy || (channel === "catalogue" && !token)}
       >
-        {busy
-          ? "Envoi en cours…"
-          : channel === "catalogue"
-            ? "Demander un devis"
-            : "Envoyer mon idée"}
+        {busy ? t.sending : t.send}
         <ArrowRight size={17} />
       </button>
     </form>

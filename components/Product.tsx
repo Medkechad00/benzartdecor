@@ -1,38 +1,49 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { ArrowUpRight, Ruler } from "lucide-react";
 import {
-  dimensions,
   dimensionGuides,
   estimate,
   fields,
-  dimText,
-  range,
   modelPath,
   type Model,
   type Dims,
   type Snapshot,
   type Selection,
 } from "@/lib/domain";
-import { post } from "@/lib/web";
+import { post, track } from "@/lib/web";
+import { paths, type Language } from "@/lib/languages";
+import {
+  words,
+  priceText,
+  photoAlt,
+  finishName,
+  measurements,
+} from "@/lib/words";
 import { mobilePhotoWidths } from "@/lib/product-photo";
 import { WhatsApp } from "./PublicClient";
-const InquiryForm = dynamic(() => import("./InquiryForm").then((mod) => mod.InquiryForm));
+const InquiryForm = dynamic(() =>
+  import("./InquiryForm").then((mod) => mod.InquiryForm),
+);
 export function Product({
   m,
   initial,
   duo,
   phone,
   preview = false,
+  lang = "fr",
 }: {
   m: Model;
   initial: Snapshot;
   duo: Model | null;
   phone: string | null;
   preview?: boolean;
+  lang?: Language;
 }) {
+  const t = words[lang];
+  const priceBox = useRef<HTMLDivElement>(null);
   const c = m.config,
     defaults = { id: m.id, dims: c.reference, finish: c.finish, duo: false };
   const [sel, set] = useState<Selection>(defaults),
@@ -50,6 +61,25 @@ export function Product({
   const snapshot = preview ? estimate(m, sel, false, duo) : result.snapshot;
   useEffect(() => {
     try {
+      const query = new URLSearchParams(location.search);
+      if (query.has("format")) {
+        const dims = Object.fromEntries(
+          fields[c.shape].map((k) => [k, Number(query.get(k))]),
+        );
+        if (
+          Object.values(dims).every(
+            (n) => n > 0 && n <= 1500 && Number.isInteger(n * 10),
+          )
+        ) {
+          const selected = { ...defaults, dims };
+          set(selected);
+          sessionStorage.setItem(
+            "bd-selection-" + m.id,
+            JSON.stringify({ version: m.version, sel: selected }),
+          );
+          return;
+        }
+      }
       const saved = sessionStorage.getItem("bd-selection-" + m.id);
       if (saved) {
         const v = JSON.parse(saved);
@@ -79,6 +109,16 @@ export function Product({
       clearTimeout(timer);
     };
   }, [active, refresh, preview]);
+  useEffect(() => {
+    if (preview || !ready || !result.token || !priceBox.current) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      track("estimate_view", m.category, m.slug, lang);
+      observer.disconnect();
+    });
+    observer.observe(priceBox.current);
+    return () => observer.disconnect();
+  }, [preview, ready, result.token, m.category, m.slug, lang]);
   function change(s: Selection) {
     set(s);
     setOpen(false);
@@ -94,7 +134,11 @@ export function Product({
   const gallery = c.images[photo];
   return (
     <div className="productGrid">
-      <div className={c.images.length > 1 ? "productGallery multiple" : "productGallery"}>
+      <div
+        className={
+          c.images.length > 1 ? "productGallery multiple" : "productGallery"
+        }
+      >
         {gallery && (
           <>
             <div className="productPhoto">
@@ -104,12 +148,16 @@ export function Product({
                     type="image/avif"
                     media="(max-width: 760px)"
                     sizes="calc(100vw - 2 * clamp(20px, 4.8vw, 80px))"
-                    srcSet={mobilePhotoWidths.map((w) => source(photo) + "?mobile=" + w + " " + w + "w").join(", ")}
+                    srcSet={mobilePhotoWidths
+                      .map(
+                        (w) => source(photo) + "?mobile=" + w + " " + w + "w",
+                      )
+                      .join(", ")}
                   />
                 )}
                 <Image
                   src={source(photo)}
-                  alt={gallery.alt}
+                  alt={photoAlt(m, photo, lang)}
                   fill
                   sizes="(max-width:760px) 100vw, 50vw"
                   loading="eager"
@@ -119,22 +167,26 @@ export function Product({
               </picture>
             </div>
             <div className="photoCaption">
-              {c.images.length > 1 && <span>{photo + 1} / {c.images.length} · </span>}
-              Réalisation photographiée · {gallery.finish}
+              {c.images.length > 1 && (
+                <span>
+                  {photo + 1} / {c.images.length} ·{" "}
+                </span>
+              )}
+              {t.photo} · {finishName(gallery.finish, lang)}
             </div>
             {c.images.length > 1 && (
-              <div className="thumbs" role="group" aria-label="Vues de la réalisation">
+              <div className="thumbs" role="group" aria-label={t.views}>
                 {c.images.map((im, i) => (
                   <button
                     type="button"
                     key={im.path}
                     onClick={() => setPhoto(i)}
-                    aria-label={`Afficher la photo ${i + 1} · ${im.alt}`}
+                    aria-label={`${t.show} ${i + 1} · ${photoAlt(m, i, lang)}`}
                     aria-pressed={photo === i}
                   >
                     <Image
                       src={source(i)}
-                      alt={im.alt}
+                      alt={photoAlt(m, i, lang)}
                       width={74}
                       height={74}
                       unoptimized={preview}
@@ -148,17 +200,20 @@ export function Product({
       </div>
       <div className="productInfo">
         <p className="eyebrow">
-          {c.wood} ·{" "}
-          {m.category === "tables-basses" ? "Table basse" : "Table à manger"}
+          {lang === "fr" ? c.wood : t.walnut} ·{" "}
+          {m.category === "tables-basses" ? t.coffee : t.dining}
         </p>
         <h1>{m.name}</h1>
-        <p>{c.description}</p>
+        <p>
+          {lang === "fr" ? c.description : t.modelTitle + ". " + t.modelIntro}
+        </p>
         <div className="customize">
-          <h2>Personnaliser ma table</h2>
+          <h2>{t.configure}</h2>
+          <p>{t.measure}</p>
           <div className="measureGrid">
             {fields[c.shape].map((k) => (
               <label key={k}>
-                {dimensions[k]} (cm)
+                {t.dimensions[k]} ({t.cm})
                 <input
                   type="number"
                   min="0.1"
@@ -177,19 +232,26 @@ export function Product({
           </div>
           <a
             className="guideLink"
-            href={dimensionGuides[m.category]}
+            href={
+              lang === "fr" ? dimensionGuides[m.category] : paths[lang].guide
+            }
             onClick={() => {
               if (preview) sessionStorage.removeItem("bd-guide");
-              else sessionStorage.setItem(
-                "bd-guide",
-                JSON.stringify({ path: modelPath(m), name: m.name }),
-              );
+              else
+                sessionStorage.setItem(
+                  "bd-guide",
+                  JSON.stringify({
+                    path: lang === "fr" ? modelPath(m) : paths[lang].model,
+                    name: m.name,
+                  }),
+                );
             }}
           >
-            <Ruler size={16} /> Guide des dimensions · {m.category === "tables-basses" ? "table basse" : "table à manger"}
+            <Ruler size={16} />{" "}
+            {m.category === "tables-basses" ? t.guideLow : t.guide}
           </a>
           <label>
-            Finition
+            {t.finish}
             <select
               value={sel.finish}
               onChange={(e) => {
@@ -200,57 +262,77 @@ export function Product({
               }}
             >
               {c.finishes.map((f) => (
-                <option key={f}>{f}</option>
+                <option key={f} value={f}>
+                  {finishName(f, lang)}
+                </option>
               ))}
             </select>
           </label>
           {duo && (
             <div className="duoChoice">
+              <p>
+                {m.name} ·{" "}
+                {lang === "fr"
+                  ? "table seule"
+                  : lang === "ar"
+                    ? "طاولة منفردة"
+                    : "single table"}
+              </p>
               <label>
                 <input
                   type="checkbox"
                   checked={sel.duo}
                   onChange={(e) => change({ ...sel, duo: e.target.checked })}
                 />
-                Demander le prix du duo
+                {t.duo}
               </label>
-              <a href={modelPath(duo)}>Voir la pièce assortie · {duo.name} ↗</a>
+              <a href={modelPath(duo)}>
+                {t.partner} · {duo.name}
+                {lang === "fr" ? " seule" : " (FR)"} ↗
+              </a>
             </div>
           )}
         </div>
-        <div className="estimate" aria-live="polite">
-          <small>Votre estimation · hors livraison</small>
-          <strong>{ready ? range(snapshot.price) : "Calcul en cours…"}</strong>
+        <div className="estimate" aria-live="polite" ref={priceBox}>
+          <small>
+            {t.estimate} · {t.excluded}
+          </small>
+          <strong>{ready ? priceText(snapshot.price, lang) : t.pending}</strong>
+          <p>{t.pdf}</p>
           {ready && (
             <>
               <span>
                 {Object.keys(sel.dims).length
-                  ? dimText(sel.dims)
-                  : "Dimensions à préciser"}{" "}
-                · {sel.finish}
+                  ? measurements(sel.dims, lang)
+                  : t.dimsMissing}{" "}
+                · {finishName(sel.finish, lang)}
               </span>
-              {!snapshot.price && (
+              {!snapshot.price && snapshot.reference.price && (
                 <p>
-                  Repère photographié · {dimText(c.reference)}, {c.finish} ·{" "}
-                  {range(snapshot.reference.price)}
+                  {t.ref} · {measurements(c.reference, lang)},{" "}
+                  {finishName(c.finish, lang)} ·{" "}
+                  {priceText(snapshot.reference.price, lang)}
                 </p>
               )}
               {(snapshot.price?.demo || snapshot.reference.price?.demo) && (
-                <small>Tarif de démonstration</small>
+                <small>{t.demo}</small>
               )}
             </>
           )}
         </div>
         {error && (
           <p className="error" role="alert">
-            {error}{" "}
-            <button onClick={() => bump((v) => v + 1)}>Réessayer</button>
+            {lang === "fr" ? error : t.estimateError}{" "}
+            <button onClick={() => bump((v) => v + 1)}>{t.retry}</button>
           </p>
         )}
         {!preview &&
           (open ? (
             <InquiryForm
               channel="catalogue"
+              lang={lang}
+              model={m}
+              phone={phone}
               token={ready && !error ? result.token : ""}
               onChanged={() => {
                 put((r) => ({ ...r, token: "" }));
@@ -263,25 +345,29 @@ export function Product({
               disabled={!ready || !result.token || !!error}
               onClick={() => setOpen(true)}
             >
-              Préparer ma demande <ArrowUpRight size={17} />
+              {t.ask} <ArrowUpRight size={17} />
             </button>
           ))}
-        {!preview && (
+        {!preview && (phone || lang === "fr") && (
           <WhatsApp
             phone={phone}
+            lang={lang}
+            model={m.slug}
+            category={m.category}
             message={
-              "Bonjour, je souhaite discuter du modèle " +
+              t.discuss +
+              " " +
               m.name +
               " (" +
               (Object.keys(sel.dims).length
-                ? dimText(sel.dims)
-                : "dimensions à préciser") +
+                ? measurements(sel.dims, lang)
+                : t.dimsMissing) +
               ", " +
-              sel.finish +
+              finishName(sel.finish, lang) +
               ")."
             }
           >
-            Discuter sur WhatsApp
+            {t.chat}
           </WhatsApp>
         )}
       </div>

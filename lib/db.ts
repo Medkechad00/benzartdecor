@@ -3,6 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { unstable_cache } from "next/cache";
 import type { Model } from "./domain";
+import { localReview, publicModel } from "./publication";
+export const review = localReview(process.env);
 export const live = process.env.SITE_LIVE === "true";
 export const origin = process.env.SITE_URL || "http://127.0.0.1:3000";
 export const indexable = live && process.env.VERCEL_ENV !== "preview";
@@ -65,12 +67,16 @@ export async function published(): Promise<Model[]> {
     .order("created_at")
     .order("id");
   if (error) throw error;
-  return data as Model[];
+  return (data as Model[]).filter((m) => publicModel(m, review));
 }
-export const catalog = unstable_cache(published, ["bz-catalog-v1"], {
-  tags: ["catalogue"],
-  revalidate: 60,
-});
+export const catalog = unstable_cache(
+  published,
+  ["bz-catalog-v3", review ? "local" : "public"],
+  {
+    tags: ["catalogue"],
+    revalidate: 60,
+  },
+);
 export type Settings = {
   whatsapp: string | null;
   email: string;

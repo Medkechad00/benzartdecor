@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { Analytics } from "@vercel/analytics/next";
 import { attribution, track } from "@/lib/web";
+import { words } from "@/lib/words";
+import { paths, languages, type Language } from "@/lib/languages";
 import { categories } from "@/lib/domain";
 import { usePathname } from "next/navigation";
 const nav = [
@@ -51,7 +53,13 @@ export function WhatsApp({
   phone,
   message,
   children,
+  model,
+  category,
+  lang = "fr",
 }: {
+  model?: string;
+  category?: string;
+  lang?: Language;
   phone: string | null;
   message: string;
   children: React.ReactNode;
@@ -71,7 +79,7 @@ export function WhatsApp({
         "?text=" +
         encodeURIComponent(message)
       }
-      onClick={() => track("whatsapp_click")}
+      onClick={() => track("whatsapp_click", category, model, lang)}
       rel="noopener noreferrer"
       target="_blank"
     >
@@ -79,23 +87,46 @@ export function WhatsApp({
     </a>
   );
 }
-export function ReturnGuide({ category }: { category: keyof typeof categories }) {
+export function ReturnGuide({
+  category,
+  lang = "fr",
+}: {
+  category: keyof typeof categories;
+  lang?: Language;
+}) {
   const [item, set] = useState<{ name: string; path: string } | null>(null);
   useEffect(() => {
     try {
       const v = JSON.parse(sessionStorage.getItem("bd-guide") || "null");
-      if (v && typeof v.name === "string" && new RegExp("^/" + category + "/[a-z0-9-]+/$").test(v.path))
+      if (
+        v &&
+        typeof v.name === "string" &&
+        (lang === "fr"
+          ? new RegExp("^/" + category + "/[a-z0-9-]+/$").test(v.path)
+          : v.path === paths[lang].model)
+      )
         set(v);
     } catch {}
-  }, [category]);
+  }, [category, lang]);
   return (
-    <a className="btn dark" href={item?.path || "/" + category + "/"}>
-      {item ? "Revenir à " + item.name : "Voir les " + categories[category].toLowerCase()}{" "}
+    <a
+      className="btn dark"
+      href={
+        item?.path ||
+        (lang === "fr" ? "/" + category + "/" : paths[lang].collection)
+      }
+    >
+      {item
+        ? words[lang].returnTo + " " + item.name
+        : lang === "fr"
+          ? "Voir les " + categories[category].toLowerCase()
+          : words[lang].collection}{" "}
       <ArrowUpRight size={16} />
     </a>
   );
 }
-export function PublicMeasure() {
+export function PublicMeasure({ lang = "fr" }: { lang?: Language }) {
+  const t = words[lang];
   const path = usePathname();
   const ga = process.env.NEXT_PUBLIC_GA_ID;
   const [consent, set] = useState<string | null>("initial");
@@ -132,9 +163,14 @@ export function PublicMeasure() {
       page_location: location.origin + path,
       page_referrer: "",
     });
-    if (/^\/tables-(basses|a-manger)\/[a-z0-9-]+\/$/.test(path))
-      track("view_item", path.split("/")[1]);
   }, [ga, path, consent]);
+  useEffect(() => {
+    if (!enabled || consent !== "oui") return;
+    const m = path.match(/^\/(tables-basses|tables-a-manger)\/([a-z0-9-]+)\/$/);
+    if (m) track("view_item", m[1], m[2], lang);
+    else if (languages.some((l) => paths[l].model === path))
+      track("view_item", "tables-a-manger", "bords-naturels", lang);
+  }, [enabled, path, consent, lang]);
   if (!enabled) return null;
   const choose = (v: string) => {
     localStorage.setItem("bd-measure", v);
@@ -145,9 +181,9 @@ export function PublicMeasure() {
     <>
       {consent === null ? (
         <aside className="consent">
-          <p>Autorisez-vous la mesure d’audience du site ?</p>
-          <button onClick={() => choose("oui")}>Accepter</button>
-          <button onClick={() => choose("non")}>Refuser</button>
+          <p>{t.consent}</p>
+          <button onClick={() => choose("oui")}>{t.accept}</button>
+          <button onClick={() => choose("non")}>{t.refuse}</button>
         </aside>
       ) : (
         <button
@@ -157,7 +193,7 @@ export function PublicMeasure() {
             location.reload();
           }}
         >
-          Choix de mesure d’audience
+          {t.choices}
         </button>
       )}
       {consent === "oui" &&

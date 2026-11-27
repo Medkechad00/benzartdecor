@@ -1,0 +1,74 @@
+// Contrôle du build SITE_LIVE=true servi localement, avec la base de démonstration.
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { setTimeout as pause } from "node:timers/promises";
+import { models } from "../supabase/demo/catalogue.mjs";
+const origin = "http://127.0.0.1:3105";
+// Lancer uniquement le build local à tester et fermer ce processus en fin de vérification.
+assert.equal(
+  await fetch(origin).then(
+    () => true,
+    () => false,
+  ),
+  false,
+  "Le port de recette doit être libre.",
+);
+const server = spawn(
+  process.execPath,
+  ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", "3105"],
+  {
+    env: { ...process.env, SITE_LIVE: "true", SITE_URL: origin },
+    windowsHide: true,
+    stdio: "inherit",
+  },
+);
+try {
+  for (let i = 0; i < 50; i++) {
+    if (server.exitCode !== null)
+      throw Error("Le serveur de recette s’est arrêté.");
+    if (
+      await fetch(origin + "/robots.txt").then(
+        (r) => r.ok,
+        () => false,
+      )
+    )
+      break;
+    await pause(200);
+  }
+  const get = (path) => fetch(origin + path);
+  const collection = await get("/tables-a-manger/");
+  assert.equal(collection.status, 200);
+  assert.equal(collection.headers.get("x-robots-tag"), null);
+  const html = await collection.text();
+  assert.ok(html.includes('href="' + origin + '/tables-a-manger/"'));
+  const sitemap = await (await get("/sitemap.xml")).text();
+  for (const m of models) {
+    const path = "/" + m.category + "/" + m.slug + "/";
+    assert.ok(!sitemap.includes(path) && !html.includes(path));
+    assert.equal((await get(path)).status, 404);
+    const quote = await fetch(origin + "/api/estimation/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", origin },
+      body: JSON.stringify({
+        id: m.id,
+        dims: m.config.reference,
+        finish: m.config.finish,
+        duo: false,
+      }),
+    });
+    assert.equal(quote.status, 409);
+  }
+  for (const p of [
+    "/en/dining-tables/bords-naturels/",
+    "/ar/tawilat-taam/bords-naturels/",
+  ])
+    assert.equal((await get(p)).status, 404);
+  assert.ok(!html.includes("hreflang=") && !html.includes("hrefLang="));
+  const budget = await (await get("/guides/prix-table-noyer/")).text();
+  assert.ok(!budget.includes("?format=") && !budget.includes("200 × 95"));
+  console.log(
+    "Production simulée · 7 fiches et 7 estimations démo refusées, 2 traductions retirées, collections, guide budget et sitemap contrôlés.",
+  );
+} finally {
+  server.kill();
+}

@@ -1,3 +1,5 @@
+import { paths, languages } from "./languages";
+import { budgetPath, materialsPath } from "./editorial";
 import { z } from "zod";
 
 export const categories = {
@@ -126,6 +128,7 @@ export const phoneSchema = z
   .transform((v) =>
     v
       .trim()
+      .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
       .replace(/[\s().-]/g, "")
       .replace(/^00/, "+")
       .replace(/^0(?=[5-7]\d{8}$)/, "+212"),
@@ -146,6 +149,8 @@ export const sourceSchema = z.enum([
   "inconnue",
 ]);
 export const allowedPath = (s: string) =>
+  [budgetPath, materialsPath].includes(s) ||
+  languages.some((l) => Object.values(paths[l]).some((p) => p === s)) ||
   /^\/(?:$|(?:tables-basses|tables-a-manger)(?:\/[a-z0-9-]+)?\/$|(?:atelier-et-commande|projet-sur-mesure|contact|guides\/dimensions-table-(?:basse|a-manger))\/$)/.test(
     s,
   );
@@ -183,8 +188,13 @@ export function range(p: { min: number; max: number } | null) {
 export const modelPath = (m: Pick<Model, "category" | "slug">) =>
   "/" + m.category + "/" + m.slug + "/";
 export function isDuoPartner(m: Model, partner: Model | null) {
-  return m.status === "publie" && partner?.status === "publie" &&
-    partner.id !== m.id && m.config.duo === partner.id && partner.config.duo === m.id;
+  return (
+    m.status === "publie" &&
+    partner?.status === "publie" &&
+    partner.id !== m.id &&
+    m.config.duo === partner.id &&
+    partner.config.duo === m.id
+  );
 }
 export function estimate(
   m: Model,

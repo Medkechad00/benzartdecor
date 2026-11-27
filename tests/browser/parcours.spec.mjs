@@ -100,7 +100,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
     await chat.click();
     await (await popup).close();
     expect(events.filter((e) => e[1] === "whatsapp_click")).toEqual([
-      ["event", "whatsapp_click", {}],
+      ["event", "whatsapp_click", { language: "fr", item_category: "tables-basses", item_id: slug }],
     ]);
     expect(
       (
@@ -114,10 +114,12 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
       (await saveContact(contacts.version + 1, contacts.whatsapp)).status(),
     ).toBe(200);
   }
-  await visitor.getByRole("button", { name: "Préparer ma demande" }).click();
-  await visitor.getByLabel("Votre numéro WhatsApp").fill("+12025550133");
+  await visitor
+    .getByRole("button", { name: "Demander un devis pour ces dimensions" })
+    .click();
+  await visitor.getByLabel("À quel numéro pouvons-nous").fill("+12025550133");
   await visitor.getByLabel("Une précision").fill("Recette locale.");
-  await visitor.getByRole("button", { name: "Demander un devis" }).click();
+  await visitor.getByRole("button", { name: "Envoyer ma demande" }).click();
   await expect(
     visitor.getByRole("heading", { name: "Demande reçue" }),
   ).toBeVisible();
@@ -128,12 +130,19 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   expect(row.snapshot.dims.diametre).toBe(85);
   expect(row.snapshot.price.min).toBe(250000);
   expect(events.filter((e) => e[1] === "generate_lead")).toEqual([
-    ["event", "generate_lead", { item_category: "catalogue" }],
+    [
+      "event",
+      "generate_lead",
+      { language: "fr", item_category: "tables-basses", item_id: slug },
+    ],
   ]);
   await page.goto("/dashboard/demandes/" + ref + "/");
   await page.getByRole("link", { name: "Préparer le devis PDF" }).click();
   await page.getByLabel("Prix convenu de la table").fill("2800");
   await page.getByLabel("Frais de livraison").fill("200");
+  await page
+    .getByLabel("Destination et délai convenus")
+    .fill("Livraison à Marrakech dans 5 semaines.");
   await page.pdf({
     path: info.outputPath("devis-test.pdf"),
     format: "A4",
@@ -160,10 +169,10 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
     .toBe("acompte");
   await visitor.goto(base + "/projet-sur-mesure/");
   await visitor
-    .getByLabel("Photo ou croquis", { exact: true })
+    .getByLabel("Ajouter une photo d’inspiration (facultatif)", { exact: true })
     .setInputFiles("supabase/demo/photos/ronde-fumee.webp");
-  await visitor.getByLabel("Votre numéro WhatsApp").fill("+12025550133");
-  await visitor.getByRole("button", { name: "Envoyer mon idée" }).click();
+  await visitor.getByLabel("À quel numéro pouvons-nous").fill("+12025550133");
+  await visitor.getByRole("button", { name: "Envoyer ma demande" }).click();
   await expect(visitor.locator(".success strong")).toBeVisible();
   const refPhoto = await visitor.locator(".success strong").innerText();
   await page.goto("/dashboard/demandes/" + refPhoto + "/");
@@ -194,7 +203,12 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
 test("HTML, métadonnées, liens, visuels et navigation aux six largeurs", async ({
   page,
 }, info) => {
-  for (const path of ["/", "/tables-basses/", "/tables-basses/ronde-fumee/", "/guides/dimensions-table-basse/"]) {
+  for (const path of [
+    "/",
+    "/tables-basses/",
+    "/tables-basses/ronde-fumee/",
+    "/guides/dimensions-table-basse/",
+  ]) {
     const r = await page.request.get(path);
     expect(r.status()).toBe(200);
     const html = await r.text();

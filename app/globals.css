@@ -130,6 +130,39 @@ small {
   margin: auto;
   padding-inline: var(--gutter);
 }
+.languageLinks {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.languageLinks a {
+  padding-block: 10px;
+}
+.languageLinks [aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: #9b7900;
+  text-underline-offset: 5px;
+}
+.pageNav {
+  flex-wrap: wrap;
+}
+html[dir="rtl"] body {
+  font-family: Tahoma, Arial, sans-serif;
+}
+html[dir="rtl"] :is(h1, h2, h3, .eyebrow) {
+  letter-spacing: normal;
+  line-height: 1.45;
+}
+html[dir="rtl"] .estimate {
+  border-left: 0;
+  border-inline-start: 4px solid var(--yellow);
+}
+html[dir="rtl"] .measureGrid input {
+  direction: ltr;
+  text-align: right;
+}
 .skip {
   position: fixed;
   left: 14px;
@@ -1337,6 +1370,33 @@ details[open] summary::after {
   }
 }
 
-.adminContent,.side{min-width:0}
-@media(max-width:760px){.adminShell{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:440px){.hero h1{font-size:clamp(38px,10.3vw,46px);text-wrap:initial}.heroCopy{padding-top:25px}.heroActions{gap:8px 14px}.heroActions .textlink{font-size:13px}.mast .brand{gap:6px}.mast .brand span{font-size:17px}}
+.adminContent,
+.side {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .adminShell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 440px) {
+  .hero h1 {
+    font-size: clamp(38px, 10.3vw, 46px);
+    text-wrap: initial;
+  }
+  .heroCopy {
+    padding-top: 25px;
+  }
+  .heroActions {
+    gap: 8px 14px;
+  }
+  .heroActions .textlink {
+    font-size: 13px;
+  }
+  .mast .brand {
+    gap: 6px;
+  }
+  .mast .brand span {
+    font-size: 17px;
+  }
+}

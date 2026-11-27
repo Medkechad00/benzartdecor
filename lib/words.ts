@@ -1,0 +1,326 @@
+import type { Language } from "./languages";
+import type { Dims, Model } from "./domain";
+
+const fr = {
+  collection: "Tables à manger",
+  home: "Accueil",
+  delivery: "Livraison",
+  guide: "Guide des dimensions · table à manger",
+  guideLow: "Guide des dimensions · table basse",
+  returnTo: "Revenir à",
+  skip: "Aller au contenu",
+  collectionTitle: "Tables à manger en noyer massif sur mesure",
+  collectionIntro:
+    "Choisissez un plateau de noyer massif à bords naturels ou un modèle qui associe le bois à la résine transparente.",
+  modelTitle: "Table à manger en noyer massif à bords naturels",
+  modelIntro:
+    "Les contours du plateau suivent ceux du bois. De près, les veines se prolongent jusqu’aux rives, dont le dessin change avec chaque pièce de noyer.",
+  view: "Voir le modèle",
+  dining: "Table à manger",
+  coffee: "Table basse",
+  walnut: "Noyer massif",
+  photo: "Réalisation photographiée",
+  views: "Vues de la réalisation",
+  show: "Afficher la photo",
+  modelAlt: "Bords naturels, plateau de noyer et chaises autour de la table",
+  configure: "Votre configuration",
+  measure: "Indiquez les dimensions souhaitées.",
+  cm: "cm",
+  finish: "Finition",
+  dimensions: {
+    longueur: "Longueur",
+    largeur: "Largeur",
+    hauteur: "Hauteur",
+    diametre: "Diamètre",
+    cote: "Côté",
+  },
+  estimate: "Estimation pour ces dimensions",
+  excluded: "hors livraison",
+  demo: "Tarif et dimensions de démonstration",
+  pending: "Calcul en cours…",
+  noPrice: "Nous pouvons chiffrer cette configuration sur devis.",
+  ref: "Repère photographié",
+  pdf: "Le devis PDF confirme le prix de votre table et les frais de livraison.",
+  ask: "Demander un devis pour ces dimensions",
+  dimsMissing: "Dimensions à préciser",
+  retry: "Réessayer",
+  estimateError: "L’estimation est indisponible. Réessayez.",
+  duo: "Demander le prix du duo",
+  partner: "Voir la pièce assortie",
+  chat: "Discuter sur WhatsApp",
+  discuss: "Bonjour, je souhaite discuter du modèle",
+  phone: "À quel numéro pouvons-nous vous joindre pour votre projet ?",
+  note: "Une précision à ajouter ? (facultatif)",
+  addPhoto: "Ajouter une photo d’inspiration (facultatif)",
+  formats: "JPEG, PNG ou WebP · 8 Mio et 25 mégapixels maximum.",
+  optionalDims: "Dimensions souhaitées (facultatif)",
+  privacy: "Utilisation de vos données",
+  recipients: "Mohamed et Mehdi recevront votre demande.",
+  send: "Envoyer ma demande",
+  sending: "Envoi en cours…",
+  received: "Demande reçue",
+  success:
+    "Votre demande a bien été reçue. Notre équipe vous recontactera pour préciser votre projet.",
+  reference: "Votre référence",
+  failed:
+    "Votre demande n’a pas pu être envoyée. Réessayez ou contactez-nous sur WhatsApp.",
+  invalidPhone: "Indiquez votre numéro avec son indicatif international.",
+  invalidFile: "Vérifiez le format et la taille de la photo.",
+  changed: "L’estimation a changé. Relisez-la et confirmez votre demande.",
+  limited: "Trop de tentatives. Réessayez dans quelques minutes.",
+  deliveryTitle: "Où souhaitez-vous recevoir votre table ?",
+  nationalTitle: "Recevoir votre table au Maroc",
+  national:
+    "Nous livrons partout au Maroc. Le délai habituel est de 4 à 5 semaines à partir de la réception de l’acompte. À Marrakech, nous pouvons assurer le montage. Dans les autres villes, nous pouvons vous accompagner à distance ou vous pouvez confier le montage à un artisan de votre choix.",
+  remoteTitle: "Commander depuis l’étranger pour une adresse au Maroc",
+  remote:
+    "Vous choisissez votre modèle à distance et recevez votre devis en PDF. Pendant nos échanges, nous convenons de l’adresse et de la personne qui réceptionnera la table au Maroc.",
+  intlTitle: "Recevoir votre table à l’étranger",
+  intl: "Nous expédions aussi à l’international. Après votre demande, indiquez-nous le pays et la ville de destination. Quel que soit le pays, nous confirmons le coût du transport, le délai et les prestations incluses dans votre devis avant votre engagement.",
+  guideTitle: "Quelle dimension choisir pour sa table à manger ?",
+  chair:
+    "Vérifiez la largeur de vos chaises, accoudoirs compris, et l’espace entre les pieds.",
+  guideText:
+    "Tracez le plateau au sol et installez vos chaises. Asseyez-vous en bout de table, puis reculez votre chaise pour vérifier le passage.",
+  after: "Après la livraison",
+  care: "Une question sur l’entretien ou un détail à nous montrer ? Écrivez-nous avec une photo de votre table.",
+  about: "À propos du plateau",
+  grain:
+    "La table photographiée vous montre le modèle et sa finition. Le dessin des veines et le contour du bois varient avec le plateau choisi.",
+  consent: "Autorisez-vous la mesure d’audience du site ?",
+  accept: "Accepter",
+  refuse: "Refuser",
+  choices: "Choix de mesure d’audience",
+};
+type Words = typeof fr;
+const en: Words = {
+  collection: "Dining tables",
+  home: "Home",
+  delivery: "Delivery",
+  guide: "Dining table size guide",
+  guideLow: "Coffee table size guide",
+  returnTo: "Back to",
+  skip: "Skip to content",
+  collectionTitle: "Custom walnut dining tables made in Marrakech",
+  collectionIntro:
+    "Choose a solid walnut top with natural edges or a design with clear resin. Open a model to see the grain up close, set your dimensions and view an estimate in Moroccan dirhams.",
+  modelTitle: "Live-edge walnut dining table",
+  modelIntro:
+    "The edge follows the outline of the wood. The grain and contours vary from one piece to the next.",
+  view: "View model",
+  dining: "Dining table",
+  coffee: "Coffee table",
+  walnut: "Solid walnut",
+  photo: "Photographed finish",
+  views: "Table photographs",
+  show: "Show photo",
+  modelAlt:
+    "Bords naturels walnut dining table with chairs around the live-edge top",
+  configure: "Your configuration",
+  measure: "Enter your preferred dimensions.",
+  cm: "cm",
+  finish: "Finish",
+  dimensions: {
+    longueur: "Length",
+    largeur: "Width",
+    hauteur: "Height",
+    diametre: "Diameter",
+    cote: "Side",
+  },
+  estimate: "Estimated price for these dimensions",
+  excluded: "excluding delivery",
+  demo: "Demonstration price and dimensions",
+  pending: "Calculating…",
+  noPrice: "We can price this configuration in your quote.",
+  ref: "Photographed configuration",
+  pdf: "We confirm the table price and delivery cost in your PDF quote.",
+  ask: "Request a quote for these dimensions",
+  dimsMissing: "Dimensions to be confirmed",
+  retry: "Try again",
+  estimateError: "The estimate is unavailable. Please try again.",
+  duo: "Request a quote for the pair",
+  partner: "View matching table",
+  chat: "Discuss on WhatsApp",
+  discuss: "Hello, I would like to discuss",
+  phone: "Phone number",
+  note: "Anything to add? (optional)",
+  addPhoto: "Add an inspiration photo (optional)",
+  formats: "JPEG, PNG or WebP · up to 8 MiB and 25 megapixels.",
+  optionalDims: "Preferred dimensions (optional)",
+  privacy: "Privacy notice (French)",
+  recipients: "Mohamed and Mehdi will receive your request.",
+  send: "Send request",
+  sending: "Sending…",
+  received: "Request received",
+  success:
+    "We’ve received your request. Our team will contact you about your table.",
+  reference: "Your reference",
+  failed:
+    "Your request could not be sent. Please try again or contact us on WhatsApp.",
+  invalidPhone: "Enter your phone number with its international calling code.",
+  invalidFile: "Check the file format and size.",
+  changed: "Your estimate has changed. Review it and confirm your request.",
+  limited: "Too many attempts. Please try again in a few minutes.",
+  deliveryTitle: "Where would you like your table delivered?",
+  nationalTitle: "Delivery within Morocco",
+  national:
+    "Delivery across Morocco usually takes 4–5 weeks from receipt of the deposit. We offer assembly in Marrakech and remote guidance elsewhere in Morocco.",
+  remoteTitle: "Order from abroad for delivery in Morocco",
+  remote:
+    "Ordering from abroad for a home in Morocco? We can arrange delivery with you and the person receiving the table.",
+  intlTitle: "International shipping",
+  intl: "We ship internationally. Tell us the destination when we contact you. For every destination outside Morocco, we confirm the shipping cost and delivery timeframe in your quote.",
+  guideTitle: "What size dining table fits your room?",
+  chair:
+    "Measure the widest part of each chair, including the arms, and the space between the table legs.",
+  guideText:
+    "Mark out the tabletop on the floor. Set out your chairs, try a seat at the end and pull a chair back to check the walkway.",
+  after: "After delivery",
+  care: "For care questions, send us a photograph of your table.",
+  about: "About the top",
+  grain:
+    "The photographs show the model and its finish. Grain and edges vary from one walnut board to the next.",
+  consent: "Allow audience measurement on this site?",
+  accept: "Accept",
+  refuse: "Decline",
+  choices: "Analytics preferences",
+};
+const ar: Words = {
+  collection: "طاولات الطعام",
+  home: "الرئيسية",
+  delivery: "التوصيل",
+  guide: "دليل مقاسات طاولة الطعام",
+  guideLow: "دليل مقاسات طاولة الصالون",
+  returnTo: "العودة إلى",
+  skip: "انتقل إلى المحتوى",
+  collectionTitle: "طاولات طعام من خشب الجوز حسب الطلب في مراكش",
+  collectionIntro:
+    "اختر سطحاً من خشب الجوز الصلب بحواف طبيعية أو تصميماً يجمع الخشب والراتنج الشفاف. افتح صفحة الطاولة لمشاهدة التفاصيل وتحديد المقاسات والاطلاع على السعر التقديري بالدرهم المغربي.",
+  modelTitle: "طاولة طعام من خشب الجوز بحواف طبيعية",
+  modelIntro:
+    "تتبع الحافة شكل الخشب، وتختلف العروق والانحناءات من قطعة إلى أخرى.",
+  view: "عرض الطاولة",
+  dining: "طاولة طعام",
+  coffee: "طاولة صالون",
+  walnut: "خشب الجوز الصلب",
+  photo: "تشطيب الطاولة المصوّرة",
+  views: "صور الطاولة",
+  show: "عرض الصورة",
+  modelAlt: "طاولة Bords naturels من خشب الجوز بحواف طبيعية تحيط بها الكراسي",
+  configure: "مواصفات طاولتك",
+  measure: "أدخل المقاسات المطلوبة.",
+  cm: "سم",
+  finish: "التشطيب",
+  dimensions: {
+    longueur: "الطول",
+    largeur: "العرض",
+    hauteur: "الارتفاع",
+    diametre: "القطر",
+    cote: "الضلع",
+  },
+  estimate: "السعر التقديري لهذه المقاسات",
+  excluded: "دون مصاريف التوصيل",
+  demo: "سعر ومقاسات للتجربة",
+  pending: "جارٍ الحساب…",
+  noPrice: "نحدد ثمن هذه المواصفات في عرض السعر.",
+  ref: "مقاسات الطاولة المصوّرة",
+  pdf: "نؤكد ثمن الطاولة وتكلفة التوصيل في عرض سعر بصيغة PDF.",
+  ask: "اطلب عرض سعر لهذه المقاسات",
+  dimsMissing: "المقاسات تُحدّد لاحقاً",
+  retry: "حاول مرة أخرى",
+  estimateError: "تعذّر حساب السعر التقديري. حاول مرة أخرى.",
+  duo: "طلب سعر الطاولتين",
+  partner: "عرض الطاولة المتناسقة",
+  chat: "تواصل عبر واتساب",
+  discuss: "مرحباً، أود الاستفسار عن طاولة",
+  phone: "رقم الهاتف",
+  note: "تفاصيل إضافية (اختياري)",
+  addPhoto: "أضف صورة للتصميم الذي تفضله (اختياري)",
+  formats: "JPEG أو PNG أو WebP · حتى ٨ ميبيبايت و٢٥ ميغابكسل.",
+  optionalDims: "المقاسات المطلوبة (اختياري)",
+  privacy: "سياسة الخصوصية بالفرنسية",
+  recipients: "سيستلم محمد ومهدي طلبك.",
+  send: "إرسال الطلب",
+  sending: "جارٍ الإرسال…",
+  received: "تم استلام الطلب",
+  success: "توصلنا بطلبك. سيتواصل معك فريقنا للحديث عن تفاصيل طاولتك.",
+  reference: "مرجع طلبك",
+  failed: "تعذّر إرسال الطلب. حاول مرة أخرى أو تواصل معنا عبر واتساب.",
+  invalidPhone: "أدخل رقم هاتفك مع رمز الاتصال الدولي.",
+  invalidFile: "تحقق من صيغة الصورة وحجمها.",
+  changed: "تغيّر السعر التقديري. راجعه وأكد طلبك.",
+  limited: "محاولات كثيرة. حاول مجدداً بعد بضع دقائق.",
+  deliveryTitle: "أين تودّ استلام طاولتك؟",
+  nationalTitle: "التوصيل داخل المغرب",
+  national:
+    "نوصّل إلى جميع أنحاء المغرب، وعادةً ما يتم التسليم خلال 4 إلى 5 أسابيع من استلام العربون. نوفر التركيب في مراكش والمساعدة عن بُعد في باقي المدن المغربية.",
+  remoteTitle: "الطلب من الخارج للاستلام داخل المغرب",
+  remote:
+    "هل تطلب من الخارج لمنزل داخل المغرب؟ ننسّق معك ومع الشخص الذي سيستلم الطاولة.",
+  intlTitle: "الشحن الدولي",
+  intl: "نشحن إلى خارج المغرب. أخبرنا بوجهة الشحن عند تواصلنا معك. نحدّد تكلفة النقل ومدة التوصيل في عرض السعر لكل وجهة خارج المغرب.",
+  guideTitle: "كيف تختار مقاسات طاولة الطعام؟",
+  chair: "قِس عرض الكراسي مع مساند الذراعين والمسافة المتاحة بين أرجل الطاولة.",
+  guideText:
+    "حدّد مكان سطح الطاولة على الأرض. ضع الكراسي وجرّب الجلوس عند الطرف ثم اسحب الكرسي لتتأكد من سهولة المرور.",
+  after: "بعد التسليم",
+  care: "لأي سؤال عن العناية بطاولتك، أرسل لنا صورة لها.",
+  about: "عن سطح الطاولة",
+  grain:
+    "تعرض الصور الطاولة وتشطيبها. تختلف عروق خشب الجوز وحوافه من لوح إلى آخر.",
+  consent: "هل تسمح بقياس زيارات الموقع؟",
+  accept: "أوافق",
+  refuse: "أرفض",
+  choices: "خيارات قياس الزيارات",
+};
+export const words = { fr, ar, en };
+const finishes: Record<string, [string, string]> = {
+  "Noyer seul": ["Natural walnut", "جوز طبيعي"],
+  "Résine transparente": ["Clear resin", "راتنج شفاف"],
+  "Résine fumée": ["Smoked resin", "راتنج داكن"],
+  "Résine verte": ["Green resin", "راتنج أخضر"],
+};
+export function finishName(value: string, lang: Language) {
+  return lang === "fr"
+    ? value
+    : finishes[value]?.[lang === "en" ? 0 : 1] || value;
+}
+export function photoAlt(m: Model, index: number, lang: Language) {
+  if (lang === "fr") return m.config.images[index].alt;
+  return m.config.images[index].path === "bords-naturels.webp"
+    ? words[lang].modelAlt
+    : m.name +
+        " · " +
+        words[lang].photo +
+        " " +
+        (index + 1) +
+        " · " +
+        finishName(m.config.images[index].finish, lang);
+}
+export function priceText(
+  p: { min: number; max: number } | null,
+  lang: Language,
+) {
+  if (!p) return words[lang].noPrice;
+  const n = new Intl.NumberFormat(lang === "ar" ? "ar" : lang);
+  return (
+    n.format(p.min / 100) +
+    (lang === "fr" ? " à " : " – ") +
+    n.format(p.max / 100) +
+    (lang === "ar" ? " درهم مغربي (MAD)" : " MAD")
+  );
+}
+export function measurements(d: Dims, lang: Language) {
+  return (
+    (["diametre", "longueur", "largeur", "cote", "hauteur"] as const)
+      .filter((k) => d[k])
+      .map(
+        (k) =>
+          (k === "diametre" ? "Ø " : "") +
+          new Intl.NumberFormat(lang).format(d[k]!),
+      )
+      .join(" × ") +
+    " " +
+    words[lang].cm
+  );
+}

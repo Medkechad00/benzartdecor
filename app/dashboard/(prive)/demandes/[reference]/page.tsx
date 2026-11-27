@@ -33,6 +33,7 @@ export default async function Page({
         {Object.entries({
           WhatsApp: q.phone,
           Canal: q.channel,
+          Langue: q.language.toUpperCase(),
           Source: q.source,
           "Page d’entrée": q.landing_path,
           Note: q.note || "—",

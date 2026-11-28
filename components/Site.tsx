@@ -94,7 +94,7 @@ export function CollectionLinks() {
     </div>
   );
 }
-export function ProjectBand() {
+export function ProjectBand({ linkToCollections = false }: { linkToCollections?: boolean }) {
   return (
     <section className="projectBand">
       <div>
@@ -104,7 +104,12 @@ export function ProjectBand() {
           l’atelier.
         </p>
       </div>
-      <Action href="/projet-sur-mesure/">Présenter mon projet</Action>
+      <div className="projectActions">
+        <Action href="/projet-sur-mesure/">Présenter mon projet</Action>
+        {linkToCollections && (
+          <a className="textlink" href="#collections">Revoir les modèles <ArrowUpRight size={16} /></a>
+        )}
+      </div>
     </section>
   );
 }

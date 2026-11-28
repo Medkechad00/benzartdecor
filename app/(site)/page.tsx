@@ -1,135 +1,119 @@
 import Script from "next/script";
-import { ArrowDown, ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { catalog } from "@/lib/db";
 import { meta } from "@/lib/meta";
 import { modelPath, categories } from "@/lib/domain";
 import { Picture, Action, ProjectBand } from "@/components/Site";
+
 export const metadata = meta(
   "Tables en noyer massif sur mesure au Maroc",
   "Découvrez nos tables à manger et tables basses en noyer massif, fabriquées à Marrakech. Choisissez un modèle et estimez votre projet sur mesure.",
   "/",
 );
 export const revalidate = 60;
+
 export default async function Home() {
-  const list = await catalog(),
-    hero = list.find((m) => m.slug === "rive-transparente") || list[0];
+  const models = await catalog();
+  const dining = models.filter((m) => m.category === "tables-a-manger");
+  const coffee = models.filter((m) => m.category === "tables-basses");
+  const rive = dining.find((m) => m.slug === "rive-transparente");
+  const hero = rive ?? dining[0] ?? coffee[0];
+  const diningModel = rive ?? dining[0];
+  const overview = diningModel?.config.images.find((photo) =>
+    photo.path === "rive-face.webp" || /chaises|vue d’ensemble|vue de face/i.test(photo.alt)
+  ) ?? diningModel?.config.images[0];
+  const round = coffee.find((m) => m.slug === "ronde-fumee") ?? coffee.find((m) => m.config.shape === "ronde");
+  // Un détail éditorial doit rester rattaché à une vue du catalogue publié.
+  const details = models.flatMap((model) =>
+    model.config.images
+      .filter((photo) => photo.path === "rive-detail.webp" || /détail|gros plan/i.test(photo.alt))
+      .map((photo) => ({ model, photo }))
+  );
+  const detail = details.find(({ photo }) => photo.path === "rive-detail.webp") ?? details[0];
+  const collections = [
+    {
+      category: "tables-a-manger",
+      photo: overview,
+      copy: "Partez de vos chaises et du nombre de convives pour choisir les dimensions du plateau.",
+    },
+    {
+      category: "tables-basses",
+      photo: (round ?? coffee[0])?.config.images[0],
+      copy: "Choisissez le format du plateau selon la place disponible devant votre canapé.",
+    },
+  ] as const;
+
   return (
     <>
       <section className="hero wrap" data-enter>
         <div className="heroCopy">
-          <div className="eyebrow">
-            <span className="dash" /> Atelier de Marrakech
-          </div>
-          <h1>
-            Des tables en noyer massif, <span>fabriquées à Marrakech</span>
-          </h1>
-          <p>
-            Un plateau aux bords naturels, une ligne de résine fumée ou une rive
-            transparente qui laisse entrer la lumière. Choisissez le dessin qui
-            vous plaît. Nous adaptons la table aux dimensions de votre pièce.
-          </p>
-          <div className="heroActions">
-            <Action href="/tables-a-manger/">Voir les tables à manger</Action>
-            <a className="textlink" href="/tables-basses/">
-              Voir les tables basses <ArrowUpRight size={16} />
-            </a>
-          </div>
-          <div className="heroFoot">
-            <MapPin size={15} /> Marrakech, Maroc <span /> Fabrication à la
-            commande
-          </div>
+          <p className="eyebrow">Atelier de Marrakech</p>
+          <h1>Tables en noyer massif sur mesure</h1>
         </div>
         {hero && (
-          <a className="heroPhoto" href={modelPath(hero)}>
-            <Picture photo={hero.config.images[0]} priority />
-            <div className="heroTag">
-              <div>
-                <small>{categories[hero.category]}</small>
-                <strong>{hero.name}</strong>
-              </div>
-              <span>
-                <ArrowUpRight size={22} />
-              </span>
-            </div>
+          <a className="heroPhoto" href={modelPath(hero)} aria-label={`Voir le modèle ${hero.name}`}>
+            <Picture photo={hero.config.images[0]} priority sizes="(max-width: 760px) 100vw, 60vw" />
+            <span className="heroTag">{hero.name} <ArrowUpRight size={18} /></span>
           </a>
         )}
-      </section>
-      <section id="collections" className="wrap section">
-        <div className="sectionHead">
-          <h2>Choisissez votre collection</h2>
-          <ArrowDown size={24} />
+        <div className="heroActions">
+          <Action href="/tables-a-manger/">Voir les tables à manger</Action>
+          <a className="textlink" href="/tables-basses/">Voir les tables basses <ArrowUpRight size={16} /></a>
         </div>
+        <p className="heroIntro">
+          Un bord naturel, une rive en résine, un dessin du bois qui vous plaît.
+          Choisissez votre plateau et adaptez ses dimensions à votre pièce.
+        </p>
+      </section>
+
+      <section id="collections" className="wrap section homeCollections">
+        <h2>Choisissez votre collection</h2>
         <div className="duoGrid">
-          {Object.entries(categories).map(([k, v]) => {
-            const m =
-              list.find((m) => m.category === k && m.id !== hero?.id) ||
-              list.find((m) => m.category === k);
-            return (
-              <a key={k} className="collectionTile" href={"/" + k + "/"}>
-                {m && (
-                  <div className="cardPhoto">
-                    <Picture photo={m.config.images[0]} />
-                  </div>
-                )}
-                <div className="cardTitle">
-                  <h3>{v}</h3>
-                  <ArrowUpRight />
+          {collections.map(({ category, photo, copy }) => (
+            <a key={category} className="collectionTile" href={`/${category}/`}>
+              {photo && <div className="cardPhoto"><Picture photo={photo} /></div>}
+              <div className="cardTitle">
+                <h3>{categories[category]}</h3>
+                <ArrowUpRight size={24} />
+              </div>
+              <p>{copy}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section className="workshop">
+        <div className="wrap">
+          <h2>Du plateau brut à la table finie</h2>
+          <div className="workshopPhotos">
+            <figure>
+              <div className="workshopPhoto">
+                <img src="/photos/atelier.webp" width="960" height="1280" loading="lazy"
+                  alt="Deux pièces de noyer brut posées côte à côte dans un cadre à l’atelier" />
+              </div>
+              <figcaption>À l’atelier, l’espace entre les deux pièces suit les bords naturels du noyer.</figcaption>
+            </figure>
+            {detail && (
+              <figure>
+                <div className="workshopPhoto" data-moment="picture-develops">
+                  <Script type="module" src="/motion/moments.js" strategy="lazyOnload" />
+                  <Picture photo={detail.photo} />
                 </div>
-                <p>
-                  {k === "tables-basses"
-                    ? "Une table ronde pour dégager le passage, un plateau long devant le canapé ou deux pièces à disposer librement. Découvrez les modèles photographiés et leurs options."
-                    : "Commencez par le nombre de personnes que vous aimez réunir. Sur chaque modèle, vous pouvez préciser les dimensions et découvrir une première estimation."}
-                </p>
-              </a>
-            );
-          })}
+                <figcaption>
+                  {detail.photo.path === "rive-detail.webp"
+                    ? `Sur ${detail.model.name}, la résine laisse voir la courbe du bois jusqu’au bord du plateau.`
+                    : detail.model.name + " · " + detail.photo.alt}
+                </figcaption>
+              </figure>
+            )}
+          </div>
+          <div className="inlineLinks workshopLinks">
+            <a className="textlink" href="/atelier-et-commande/#matieres">Découvrir les matières <ArrowUpRight size={16} /></a>
+            <a className="textlink" href="/atelier-et-commande/">Découvrir l’atelier <ArrowUpRight size={16} /></a>
+          </div>
         </div>
       </section>
-      {hero && hero.config.images[1] && (
-        <section className="feature wrap">
-          <div className="featurePhoto" data-moment="picture-develops">
-            <Script
-              type="module"
-              src="/motion/moments.js"
-              strategy="lazyOnload"
-            />
-            <Picture photo={hero.config.images[1]} />
-          </div>
-          <div>
-            <h2>Du plateau à votre pièce</h2>
-            <p>
-              Le dessin des veines et les contours du noyer varient d’une pièce
-              à l’autre. Retrouvez ces détails sur nos photos de près.
-            </p>
-            <Action href="/atelier-et-commande/#matieres">
-              Découvrir les matières
-            </Action>
-          </div>
-        </section>
-      )}
-      <section className="wrap section atelierBlock">
-        <div>
-          <p className="eyebrow">
-            <span className="dash" /> L’atelier
-          </p>
-          <h2>Dans notre atelier à Marrakech</h2>
-          <p>
-            Nous convenons avec vous de la forme, des dimensions et de la
-            finition avant la fabrication. Vous recevez des nouvelles de votre
-            table chaque semaine.
-          </p>
-          <a className="textlink" href="/atelier-et-commande/">
-            Les étapes de commande <ArrowUpRight size={17} />
-          </a>
-        </div>
-        <img
-          src="/photos/atelier.webp"
-          width="960"
-          height="1280"
-          loading="lazy"
-          alt="Plateau de noyer en cours de fabrication à l’atelier"
-        />
-      </section>
+
       <section className="wrap section faq">
         <h2>Avant de choisir</h2>
         {[
@@ -146,22 +130,20 @@ export default async function Home() {
             "/guides/prix-table-noyer/",
           ],
           [
-            "Commander à distance",
-            "Nous fabriquons à Marrakech et livrons au Maroc comme à l’international. Vous pouvez commander depuis l’étranger pour une adresse au Maroc ou recevoir la table dans votre pays.",
+            "Puis-je commander depuis l’étranger ?",
+            "Oui. Pour une adresse au Maroc, nous organisons la livraison avec vous et la personne qui reçoit la table. Pour toute expédition internationale, nous confirmons le coût et le délai du transport sur devis, quelle que soit la destination.",
             "Consulter les modalités de livraison",
             "/livraison/",
           ],
-        ].map(([t, b, l, h]) => (
-          <details key={t}>
-            <summary>{t}</summary>
-            <p>
-              {b} <a href={h}>{l}</a>
-            </p>
+        ].map(([question, answer, label, href]) => (
+          <details key={href} open={href === "/livraison/"}>
+            <summary>{question}</summary>
+            <p>{answer} <a href={href}>{label}</a></p>
           </details>
         ))}
       </section>
       <div className="wrap">
-        <ProjectBand />
+        <ProjectBand linkToCollections />
       </div>
     </>
   );

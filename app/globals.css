@@ -1435,6 +1435,55 @@ details[open] summary::after {
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
+.clientPreview {
+  margin-bottom: clamp(32px, 4vw, 64px);
+  padding-block: clamp(24px, 3vw, 48px);
+  background: var(--wash);
+}
+.clientPreviewLayout {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  grid-template-areas: "heading photo" "details photo";
+  gap: 20px clamp(24px, 5vw, 80px);
+}
+.clientPreviewHeading {
+  grid-area: heading;
+  align-self: end;
+}
+.previewLabel {
+  margin-block-end: 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.clientPreviewPhoto {
+  grid-area: photo;
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+}
+.clientPreviewPhoto img {
+  object-fit: cover;
+  object-position: center 65%;
+}
+.clientPreviewDetails {
+  grid-area: details;
+  align-self: start;
+  font-size: 18px;
+}
+.clientPreviewDetails h3 {
+  margin-block-start: 3px;
+}
+.reviewSlot {
+  margin-block-start: 24px;
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid #91734f;
+}
+@media (max-width: 760px) {
+  .clientPreviewLayout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "heading" "photo" "details";
+  }
+}
 .guideShelf {
   padding-top: 16px;
 }

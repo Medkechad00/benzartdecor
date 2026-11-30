@@ -36,6 +36,30 @@ try {
     await pause(200);
   }
   const get = (path) => fetch(origin + path);
+  for (const path of ["/", "/en/", "/ar/"]) {
+    const home = await get(path);
+    assert.equal(home.status, 200);
+    const markup = await home.text();
+    assert.doesNotMatch(
+      markup,
+      /clientPreview|Aperçu de démonstration|Demo preview|معاينة تجريبية/,
+    );
+    const section = markup.match(
+      /<section id="chez-nos-clients"[^>]*>([\s\S]*?)<\/section>/,
+    );
+    if (section) assert.match(section[1], /<(?:article|blockquote)[\s>]/);
+    else
+      assert.match(
+        markup,
+        /<\/ol><\/section><section class="wrap section guideShelf"/,
+      );
+    console.log(
+      path,
+      section
+        ? "Contenu éditorial publié"
+        : "Étapes puis guides, sans section client",
+    );
+  }
   const collection = await get("/tables-a-manger/");
   assert.equal(collection.status, 200);
   assert.equal(collection.headers.get("x-robots-tag"), null);

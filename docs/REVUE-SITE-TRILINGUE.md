@@ -35,9 +35,13 @@ Les liens ouvrent le serveur de revue sur le port 3000.
 
 Les matières et la livraison dans le récit de fabrication ont des ancres stables `#matieres` et `#livraison` sur la page atelier. Les confirmations s’affichent sur la fiche ou la page projet après l’envoi. Le passage entre langues emporte la référence reçue. Le téléphone, les notes et les photos restent hors URL. Le dashboard et ses notifications sont en français. La préparation privée du PDF utilise la langue de la demande et les libellés de finition enregistrés à l’envoi.
 
-Aucune réalisation client ni aucun avis authentifié ne figurent dans le dossier. La section et son espacement sont masqués. L’index des réalisations et ses détails restent hors sitemap. Les détails publiés utiliseront le chemin de l’index suivi du slug commun. L’accueil conserve la mosaïque d’atelier, le filet bronze et le texte français validé.
+Aucune réalisation client ni aucun avis authentifié ne figurent dans le dossier. En revue locale, « Chez nos clients » présente une photo du catalogue et le modèle correspondant entre les étapes de commande et les guides. Le libellé de démonstration et l’emplacement du témoignage suivent la langue active. Le catalogue de démonstration fourni suffit pour relire cet aperçu. [Capture mobile](recette/chez-nos-clients/mobile.png) · [Capture desktop](recette/chez-nos-clients/desktop.png)
 
-## Vérifications
+En production, la publication d’une réalisation documentée ou d’un avis authentique dans `lib/client-stories.ts` active la section au build. Un avis indépendant apparaît sous sa propre rubrique. Lorsque les deux listes publiées sont vides, les guides suivent directement les étapes. L’aperçu local ne crée aucune entrée dans les réalisations ni dans le sitemap.
+
+Les deux builds et le contrôle TypeScript ont réussi. Les sept tests ciblés couvrent les trois langues à 390 et 1440 px, l’ordre des sections, le rendu des contenus publiés et le sitemap. Le build `SITE_LIVE=true` servi sur la machine locale a confirmé l’absence de la section sur les trois accueils avec les listes éditoriales vides.
+
+## Vérifications de la révision trilingue initiale (`442ff0a`)
 
 - Build optimisé de revue et contrôle TypeScript réussis. La simulation locale avec `SITE_LIVE=true` a refusé les sept fiches et leurs sept estimations de démonstration et écarté leurs URL du sitemap.
 - Les quatre tests d’intégration ont réussi sur Supabase local. Ils couvrent les accès visiteur, compte sans rôle, administrateur actif et révoqué, les photos privées, la protection des secrets, le double envoi, l’acompte et la reprise des notifications après interruption de Mailpit.
@@ -47,7 +51,7 @@ Aucune réalisation client ni aucun avis authentifié ne figurent dans le dossie
 - Les 45 fragments de texte visibles du brief ont été retrouvés pour chaque langue. Chrome a décodé les dix images de chaque accueil, logos compris. Les captures incluent le pied de page et ont été prises après le chargement des polices. À 390 × 844, la photo de Rive transparente occupe 422 px du premier écran dans les trois langues. Aucun débordement horizontal de l’accueil aux quatre largeurs contrôlées, 390, 768, 820 et 1440 px.
 - Polices réellement rendues, mesurées dans Chrome sur Windows. FR et EN utilisent Champagne & Limousines Bold pour le H1 et Regular pour le paragraphe. AR utilise Tahoma Bold et Tahoma. Le contraste du texte foncé sur le bouton jaune est de 11,0:1. Celui du texte secondaire sur le fond clair du footer est de 7,1:1.
 
-## Captures de l’accueil
+## Captures de l’accueil à la révision `442ff0a`
 
 | Langue | Mobile · 390 px | Desktop · 1440 px |
 |---|---|---|

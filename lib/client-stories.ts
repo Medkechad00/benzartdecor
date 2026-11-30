@@ -12,7 +12,8 @@ export type Story = {
   image: string;
   copy: Record<Language, Copy>;
 };
-type Review = {
+export type Review = {
+  published: boolean;
   original: string;
   language: Language;
   google: string;

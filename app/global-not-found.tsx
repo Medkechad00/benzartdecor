@@ -1,13 +1,15 @@
 import Missing from "./(site)/not-found";
-import { Document } from "@/components/Document";
+import { PublicLayout } from "@/components/PublicLayout";
+
 export const metadata = {
   title: "Page introuvable | Benzart Decor",
   robots: { index: false },
 };
+
 export default function GlobalNotFound() {
   return (
-    <Document>
+    <PublicLayout lang="fr">
       <Missing />
-    </Document>
+    </PublicLayout>
   );
 }

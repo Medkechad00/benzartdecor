@@ -132,3 +132,97 @@ export const models = rows.map(
     };
   },
 );
+
+// Textes et tarifs fictifs réservés au catalogue de revue.
+const translations = [
+  [
+    "Round walnut coffee table with smoky resin",
+    "طاولة قهوة مستديرة من الجوز والراتنج الدخاني",
+    "A band of smoky resin crosses the walnut top. Choose the diameter to suit the space in front of your sofa.",
+    "يمتد شريط من الراتنج الدخاني وسط سطح الجوز المستدير. اختر القطر المناسب للمساحة أمام الأريكة.",
+  ],
+  [
+    "Square walnut coffee table",
+    "طاولة قهوة مربعة من الجوز",
+    "Walnut boards frame a green resin centre in this square top.",
+    "يحيط إطار هندسي من خشب الجوز بمركز من الراتنج الأخضر في هذا السطح المربّع.",
+  ],
+  [
+    "Rectangular smoky river coffee table",
+    "طاولة قهوة مستطيلة بنهر دخاني",
+    "Two walnut edges frame a channel of smoky resin along a rectangular top.",
+    "تحدّ حافتان من الجوز شريطاً من الراتنج الدخاني على طول السطح المستطيل.",
+  ],
+  [
+    "Walnut dining table with clear resin",
+    "طاولة طعام من الجوز والراتنج الشفاف",
+    "Clear resin extends the edges of the walnut. Look through the surface to follow the curve of the wood.",
+    "يمتد الراتنج الشفاف حول الجوز لتظهر انحناءات الخشب من خلال سطح الطاولة.",
+  ],
+  [
+    "Walnut dining table with green resin",
+    "طاولة طعام من الجوز والراتنج الأخضر",
+    "A green resin river follows the natural edges of two walnut boards from end to end.",
+    "يتبع نهر من الراتنج الأخضر حافتي لوحين من الجوز على طول الطاولة.",
+  ],
+  [
+    "Live-edge walnut dining table",
+    "طاولة طعام من خشب الجوز بحواف طبيعية",
+    "The edge follows the outline of the wood. The grain and contours vary from one piece to the next.",
+    "تتبع الحافة شكل الخشب، وتختلف العروق والانحناءات من قطعة إلى أخرى.",
+  ],
+  [
+    "Round walnut dining table",
+    "طاولة طعام دائرية من الجوز",
+    "Dark resin contrasts with the grain on this circular dining table.",
+    "تُبرز الأجزاء الداكنة من الراتنج عروق الجوز على سطح طاولة الطعام الدائرية.",
+  ],
+];
+const finishes = {
+  "Noyer seul": ["Natural walnut", "جوز طبيعي"],
+  "Résine transparente": ["Clear resin", "راتنج شفاف"],
+  "Résine fumée": ["Smoky resin", "راتنج دخاني"],
+  "Résine verte": ["Green resin", "راتنج أخضر"],
+};
+const detailAlts = {
+  "rive-detail.webp": [
+    "Close view of the clear edge surrounding the walnut",
+    "تفصيل للحافة الشفافة حول خشب الجوز",
+  ],
+  "rive-face.webp": [
+    "Dining table, chairs and base seen from the front",
+    "الطاولة مع الكراسي والقاعدة من الأمام",
+  ],
+  "verte-detail.webp": [
+    "Green resin between the two walnut boards",
+    "تفصيل للراتنج الأخضر بين لوحي الجوز",
+  ],
+};
+models.forEach((m, i) => {
+  m.config.translations = Object.fromEntries(
+    ["en", "ar"].map((l, k) => [
+      l,
+      {
+        title: translations[i][k],
+        description: translations[i][k + 2],
+        wood: ["Solid walnut", "خشب الجوز الصلب"][k],
+        finishes: Object.fromEntries(
+          m.config.finishes.map((f) => [f, finishes[f][k]]),
+        ),
+        alts: Object.fromEntries(
+          m.config.images.map((im) => [
+            im.path,
+            detailAlts[im.path]?.[k] ?? translations[i][k],
+          ]),
+        ),
+      },
+    ]),
+  );
+  if (m.slug === "ronde-fumee")
+    m.config.prices.push({
+      ...m.config.prices[0],
+      dims: { ...m.config.reference, diametre: 85 },
+      min: 290000,
+      max: 350000,
+    });
+});

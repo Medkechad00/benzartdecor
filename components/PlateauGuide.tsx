@@ -1,10 +1,29 @@
+import {
+  paths,
+  tablePath,
+  translationReady,
+  type Language,
+} from "@/lib/languages";
+import articles from "@/lib/article-copy.json";
+import nav from "@/lib/nav-copy.json";
+import { photoAlt, measurements, words } from "@/lib/words";
 import { catalog } from "@/lib/db";
-import { dimKey, dimText, modelPath } from "@/lib/domain";
+import { dimKey } from "@/lib/domain";
 import { budgetPath, materialsPath } from "@/lib/editorial";
 import { priceText } from "@/lib/words";
 import { Crumbs, Picture } from "./Site";
-export async function PlateauGuide({ budget }: { budget: boolean }) {
-  const all = await catalog();
+export async function PlateauGuide({
+  budget,
+  lang = "fr",
+}: {
+  budget: boolean;
+  lang?: Language;
+}) {
+  const all = (await catalog()).filter((m) => translationReady(m, lang));
+  const copy =
+    lang === "fr" ? null : articles[lang][budget ? "budget" : "material"];
+  const p = paths[lang],
+    t = nav[lang];
   const models = ["bords-naturels", "rive-transparente"].flatMap((slug) =>
     all.filter((m) => m.category === "tables-a-manger" && m.slug === slug),
   );
@@ -39,48 +58,88 @@ export async function PlateauGuide({ budget }: { budget: boolean }) {
     : "";
   return (
     <div className="wrap">
-      <Crumbs items={[[budget ? "Guide budget" : "Choix du plateau"]]} />
+      {lang === "fr" ? (
+        <Crumbs items={[[budget ? "Guide budget" : "Choix du plateau"]]} />
+      ) : (
+        <a className="crumb" href={p.guides}>
+          {t.guides}
+        </a>
+      )}
       <div className="pageIntro">
         <h1>
-          {budget
-            ? "Quel budget prévoir pour une table à manger en noyer sur mesure au Maroc ?"
-            : "Noyer naturel ou table rivière : quel plateau pour votre salle à manger ?"}
+          {copy
+            ? copy[0]
+            : budget
+              ? "Quel budget prévoir pour une table à manger en noyer sur mesure au Maroc ?"
+              : "Noyer naturel ou table rivière : quel plateau pour votre salle à manger ?"}
         </h1>
       </div>
       <section className="editorial">
         <article>
           <h2>
-            {budget
-              ? "Comparer deux tables de même taille"
-              : "Comparer le dessin des rives"}
+            {copy
+              ? copy[1]
+              : budget
+                ? "Comparer deux tables de même taille"
+                : "Comparer le dessin des rives"}
           </h2>
           <p>
-            {budget
-              ? "Gardez la même longueur, la même largeur et la même hauteur pour comparer deux finitions. Vous verrez ainsi ce qui change lorsque l’atelier travaille le bord du bois ou ajoute une partie en résine."
-              : "Sur un plateau à bords naturels, le motif principal est celui du bois. Avec une rive transparente, la lumière traverse aussi les zones de résine. Comparez les vues d’ensemble, puis le détail de chaque rive."}
+            {copy
+              ? copy[2]
+              : budget
+                ? "Gardez la même longueur, la même largeur et la même hauteur pour comparer deux finitions. Vous verrez ainsi ce qui change lorsque l’atelier travaille le bord du bois ou ajoute une partie en résine."
+                : "Sur un plateau à bords naturels, le motif principal est celui du bois. Avec une rive transparente, la lumière traverse aussi les zones de résine. Comparez les vues d’ensemble, puis le détail de chaque rive."}
           </p>
-          {budget && dims && <p>Format de comparaison · {dimText(dims)}</p>}
+          {budget && dims && (
+            <p>
+              {
+                {
+                  fr: "Format de comparaison",
+                  en: "Comparison dimensions",
+                  ar: "مقاسات المقارنة",
+                }[lang]
+              }{" "}
+              · {measurements(dims, lang)}
+            </p>
+          )}
           <div className="duoGrid">
             {models.map((m, i) => (
               <a
                 className="card"
                 key={m.id}
-                href={modelPath(m) + (budget ? query : "")}
+                href={tablePath(m, lang) + (budget ? query : "")}
               >
                 <div className="cardPhoto">
-                  <Picture photo={m.config.images[0]} />
+                  <Picture
+                    photo={{ ...m.config.images[0], alt: photoAlt(m, 0, lang) }}
+                  />
                 </div>
                 <h3>{m.name}</h3>
                 {budget && pair?.[i] && (
-                  <p>{priceText(pair[i]!, "fr")} · hors livraison</p>
+                  <p>
+                    {priceText(pair[i]!, lang)} · {words[lang].excluded}
+                  </p>
                 )}
                 <span className="textlink">
-                  {budget ? "Estimer" : "Voir"} {m.name} ↗
+                  {lang === "fr"
+                    ? budget
+                      ? "Estimer"
+                      : "Voir"
+                    : words[lang].view}{" "}
+                  {m.name} ↗
                 </span>
               </a>
             ))}
           </div>
-          {budget ? (
+          {copy ? (
+            <>
+              <h2>{copy[3]}</h2>
+              <p>{copy[4]}</p>
+              <a href={budget ? p.material : p.budget}>
+                {budget ? t.material : t.budget}
+              </a>
+            </>
+          ) : budget ? (
             <>
               <h2>Ce qui fait varier le devis</h2>
               <p>
@@ -101,8 +160,8 @@ export async function PlateauGuide({ budget }: { budget: boolean }) {
             <a href={budgetPath}>Consulter le guide budget</a>
           )}
           <p>
-            <a href="/tables-a-manger/">Voir les tables à manger</a> ·{" "}
-            <a href="/livraison/">Consulter les modalités de livraison</a>
+            <a href={p.collection}>{t.collection}</a> ·{" "}
+            <a href={p.delivery}>{t.delivery}</a>
           </p>
         </article>
       </section>

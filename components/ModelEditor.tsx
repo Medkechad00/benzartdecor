@@ -1,4 +1,5 @@
 "use client";
+import { ModelTranslations } from "./ModelTranslations";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -155,6 +156,14 @@ export function ModelEditor({
           </label>
         </div>
         <label>
+          Titre éditorial français
+          <input
+            maxLength={150}
+            value={c.title ?? ""}
+            onChange={(e) => edit({ title: e.target.value })}
+          />
+        </label>
+        <label>
           Description française
           <textarea
             required
@@ -172,6 +181,10 @@ export function ModelEditor({
           />
         </label>
       </fieldset>
+      <ModelTranslations
+        model={m}
+        save={(translations) => edit({ translations })}
+      />
       <fieldset>
         <legend>Format photographié</legend>
         <label>

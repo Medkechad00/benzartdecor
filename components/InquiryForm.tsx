@@ -1,10 +1,11 @@
 "use client";
-import { useRef, useState } from "react";
+import { readFormState, rememberForm } from "@/lib/form-navigation";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, ImagePlus } from "lucide-react";
 import { ApiError, attribution, post, track, upload } from "@/lib/web";
 import { phoneSchema, type Model } from "@/lib/domain";
 import { words } from "@/lib/words";
-import type { Language } from "@/lib/languages";
+import { paths, type Language } from "@/lib/languages";
 export function InquiryForm({
   token,
   channel,
@@ -28,6 +29,11 @@ export function InquiryForm({
   const key = useRef(""),
     image = useRef<string | null>(null),
     locked = useRef(false);
+  const owner = model?.id ?? "project";
+  useEffect(() => {
+    const state = readFormState(owner);
+    if (state?.reference) setReference(state.reference);
+  }, [owner]);
   if (reference)
     return (
       <div className="success" role="status">
@@ -79,6 +85,7 @@ export function InquiryForm({
             measurements: f.get("measurements") || undefined,
             ...attribution(),
           });
+          rememberForm(owner, r.reference);
           setReference(r.reference);
           if (!sessionStorage.getItem("bd-sent-" + r.reference)) {
             track(
@@ -150,7 +157,7 @@ export function InquiryForm({
         <textarea name="note" maxLength={1500} rows={3} />
       </label>
       <small>
-        {t.recipients} <a href="/confidentialite/">{t.privacy}</a>
+        {t.recipients} <a href={paths[lang].privacy}>{t.privacy}</a>
       </small>
       {error && (
         <p role="alert" className="error">

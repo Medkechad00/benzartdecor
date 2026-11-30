@@ -1,7 +1,52 @@
 "use client";
 import { useState } from "react";
-import { money } from "@/lib/domain";
+import type { Language } from "@/lib/languages";
+const copy = {
+  fr: [
+    "Devis de démonstration",
+    "Devis",
+    "Référence",
+    "Vendeur",
+    "Table sur mesure",
+    "Livraison",
+    "Total",
+    "Acompte de 50 %",
+    "Solde avant livraison",
+    "À renseigner",
+    "Destination et délai à convenir avant validation du devis.",
+    "Auto-entrepreneur",
+  ],
+  en: [
+    "Demonstration quote",
+    "Quotation",
+    "Reference",
+    "Seller",
+    "Custom table",
+    "Delivery",
+    "Total",
+    "50% deposit",
+    "Balance before delivery",
+    "To be completed",
+    "Agree the destination and delivery time before accepting the quote.",
+    "Sole trader",
+  ],
+  ar: [
+    "عرض سعر تجريبي",
+    "عرض السعر",
+    "المرجع",
+    "البائع",
+    "طاولة حسب الطلب",
+    "التوصيل",
+    "المجموع",
+    "عربون بنسبة 50٪",
+    "الرصيد قبل التسليم",
+    "يُستكمل لاحقاً",
+    "نتفق على الوجهة والمهلة قبل تأكيد عرض السعر.",
+    "مقاول ذاتي",
+  ],
+};
 export function PrintableQuote({
+  lang,
   reference,
   model,
   selection,
@@ -9,6 +54,7 @@ export function PrintableQuote({
   date,
   demo,
 }: {
+  lang: Language;
   reference: string;
   model: string;
   selection: string;
@@ -16,6 +62,9 @@ export function PrintableQuote({
   date: string;
   demo: boolean;
 }) {
+  const t = copy[lang];
+  const money = (cents: number) =>
+    new Intl.NumberFormat(lang).format(cents / 100);
   const [amount, setAmount] = useState(""),
     [delivery, setDelivery] = useState(""),
     [schedule, setSchedule] = useState(""),
@@ -86,21 +135,27 @@ export function PrintableQuote({
           <button className="btn yellow">Imprimer ou enregistrer en PDF</button>
         </form>
       </div>
-      <article className="quotePaper">
+      <article
+        className="quotePaper"
+        lang={lang}
+        dir={lang === "ar" ? "rtl" : "ltr"}
+      >
         <header>
           <strong>BENZART DECOR</strong>
           <span>{date}</span>
         </header>
-        <h2>{demo ? "Devis de démonstration" : "Devis"}</h2>
-        <p>Référence {reference}</p>
+        <h2>{demo ? t[0] : t[1]}</h2>
+        <p>
+          {t[2]} <bdi>{reference}</bdi>
+        </p>
         <section>
-          <h3>Vendeur</h3>
+          <h3>{t[3]}</h3>
           <p>
-            Mehdi Elmoudden · Auto-entrepreneur
+            Mehdi Elmoudden · {t[11]}
             <br />
             Benzart Decor · Route de l’Ourika, km 10, Marrakech
             <br />
-            {email}
+            <bdi>{email}</bdi>
           </p>
         </section>
         <section>
@@ -109,24 +164,13 @@ export function PrintableQuote({
         </section>
         <dl>
           {[
+            [t[4], amount ? money(cents(amount)) + " MAD" : t[9]],
+            [t[5], delivery !== "" ? money(cents(delivery)) + " MAD" : t[9]],
+            [t[6], valid ? money(total) + " MAD" : t[9]],
+            [t[7], valid ? money(Math.round(total / 2)) + " MAD" : t[9]],
             [
-              "Table sur mesure",
-              amount ? money(cents(amount)) + " DH" : "À renseigner",
-            ],
-            [
-              "Livraison",
-              delivery !== "" ? money(cents(delivery)) + " DH" : "À renseigner",
-            ],
-            ["Total", valid ? money(total) + " DH" : "À renseigner"],
-            [
-              "Acompte de 50 %",
-              valid ? money(Math.round(total / 2)) + " DH" : "À renseigner",
-            ],
-            [
-              "Solde avant livraison",
-              valid
-                ? money(total - Math.round(total / 2)) + " DH"
-                : "À renseigner",
+              t[8],
+              valid ? money(total - Math.round(total / 2)) + " MAD" : t[9],
             ],
           ].map(([k, v]) => (
             <div key={k}>
@@ -135,10 +179,7 @@ export function PrintableQuote({
             </div>
           ))}
         </dl>
-        <p>
-          {schedule ||
-            "Destination et délai à convenir avant validation du devis."}
-        </p>
+        <p>{schedule || t[10]}</p>
       </article>
     </>
   );

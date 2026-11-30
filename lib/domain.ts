@@ -1,5 +1,4 @@
-import { paths, languages } from "./languages";
-import { budgetPath, materialsPath } from "./editorial";
+import { paths, languages, collectionId } from "./languages";
 import { z } from "zod";
 
 export const categories = {
@@ -60,6 +59,19 @@ const price = z
   .refine((p) => p.min <= p.max, "La fourchette est inversée.");
 export const configSchema = z
   .object({
+    title: z.string().trim().max(150).optional(),
+    translations: z
+      .partialRecord(
+        z.enum(["en", "ar"]),
+        z.object({
+          title: z.string().trim().max(150),
+          description: z.string().trim().max(1800),
+          wood: z.string().trim().max(100),
+          alts: z.record(z.string(), z.string().trim().max(220)),
+          finishes: z.record(z.string(), z.string().trim().max(100)),
+        }),
+      )
+      .optional(),
     description: text.max(1800),
     wood: text.max(80),
     shape: shapeSchema,
@@ -149,11 +161,13 @@ export const sourceSchema = z.enum([
   "inconnue",
 ]);
 export const allowedPath = (s: string) =>
-  [budgetPath, materialsPath].includes(s) ||
-  languages.some((l) => Object.values(paths[l]).some((p) => p === s)) ||
-  /^\/(?:$|(?:tables-basses|tables-a-manger)(?:\/[a-z0-9-]+)?\/$|(?:atelier-et-commande|projet-sur-mesure|contact|guides\/dimensions-table-(?:basse|a-manger))\/$)/.test(
-    s,
-  );
+  languages.some((l) =>
+    (["tables-basses", "tables-a-manger"] as const).some(
+      (c) =>
+        s.startsWith(paths[l][collectionId(c)]) &&
+        /^[a-z0-9-]+\/$/.test(s.slice(paths[l][collectionId(c)].length)),
+    ),
+  ) || languages.some((l) => Object.values(paths[l]).some((p) => p === s));
 export const selectionSchema = z.object({
   id: z.uuid(),
   dims: dimsSchema,

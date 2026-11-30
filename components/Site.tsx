@@ -1,3 +1,5 @@
+import { paths, type Language } from "@/lib/languages";
+import nav from "@/lib/nav-copy.json";
 import Image from "next/image";
 import { ArrowUpRight, ArrowRight, ChevronRight } from "lucide-react";
 import { categories, modelPath, type Model, type Photo } from "@/lib/domain";
@@ -17,9 +19,14 @@ export function Action({
     </a>
   );
 }
-export function Brand() {
+export function Brand({ lang = "fr" }: { lang?: Language } = {}) {
   return (
-    <a className="brand" href="/" aria-label="Benzart Decor, accueil">
+    <a
+      className="brand"
+      href={paths[lang].home}
+      aria-label={"Benzart Decor, " + nav[lang].home}
+      dir="ltr"
+    >
       <img src="/marque.png" alt="" width="38" height="34" />
       <span>
         BENZART <strong>DECOR</strong>
@@ -94,7 +101,11 @@ export function CollectionLinks() {
     </div>
   );
 }
-export function ProjectBand({ linkToCollections = false }: { linkToCollections?: boolean }) {
+export function ProjectBand({
+  linkToCollections = false,
+}: {
+  linkToCollections?: boolean;
+}) {
   return (
     <section className="projectBand">
       <div>
@@ -107,7 +118,9 @@ export function ProjectBand({ linkToCollections = false }: { linkToCollections?:
       <div className="projectActions">
         <Action href="/projet-sur-mesure/">Présenter mon projet</Action>
         {linkToCollections && (
-          <a className="textlink" href="#collections">Revoir les modèles <ArrowUpRight size={16} /></a>
+          <a className="textlink" href="#collections">
+            Revoir les modèles <ArrowUpRight size={16} />
+          </a>
         )}
       </div>
     </section>

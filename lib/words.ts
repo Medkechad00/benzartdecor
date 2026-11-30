@@ -147,7 +147,7 @@ const en: Words = {
   addPhoto: "Add an inspiration photo (optional)",
   formats: "JPEG, PNG or WebP · up to 8 MiB and 25 megapixels.",
   optionalDims: "Preferred dimensions (optional)",
-  privacy: "Privacy notice (French)",
+  privacy: "Privacy notice",
   recipients: "Mohamed and Mehdi will receive your request.",
   send: "Send request",
   sending: "Sending…",
@@ -238,7 +238,7 @@ const ar: Words = {
   addPhoto: "أضف صورة للتصميم الذي تفضله (اختياري)",
   formats: "JPEG أو PNG أو WebP · حتى ٨ ميبيبايت و٢٥ ميغابكسل.",
   optionalDims: "المقاسات المطلوبة (اختياري)",
-  privacy: "سياسة الخصوصية بالفرنسية",
+  privacy: "سياسة الخصوصية",
   recipients: "سيستلم محمد ومهدي طلبك.",
   send: "إرسال الطلب",
   sending: "جارٍ الإرسال…",
@@ -280,22 +280,18 @@ const finishes: Record<string, [string, string]> = {
   "Résine fumée": ["Smoked resin", "راتنج داكن"],
   "Résine verte": ["Green resin", "راتنج أخضر"],
 };
-export function finishName(value: string, lang: Language) {
+export function finishName(value: string, lang: Language, m?: Model) {
   return lang === "fr"
     ? value
-    : finishes[value]?.[lang === "en" ? 0 : 1] || value;
+    : m?.config.translations?.[lang]?.finishes[value] ||
+        finishes[value]?.[lang === "en" ? 0 : 1] ||
+        value;
 }
 export function photoAlt(m: Model, index: number, lang: Language) {
   if (lang === "fr") return m.config.images[index].alt;
-  return m.config.images[index].path === "bords-naturels.webp"
-    ? words[lang].modelAlt
-    : m.name +
-        " · " +
-        words[lang].photo +
-        " " +
-        (index + 1) +
-        " · " +
-        finishName(m.config.images[index].finish, lang);
+  return (
+    m.config.translations?.[lang]?.alts[m.config.images[index].path] || m.name
+  );
 }
 export function priceText(
   p: { min: number; max: number } | null,

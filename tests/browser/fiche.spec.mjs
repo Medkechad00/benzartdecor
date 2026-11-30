@@ -111,6 +111,12 @@ test("Duo validé en gestion, estimation, mémorisation et retrait", async ({ pa
     }
     await duoOption(page).check();
     await expect(page.locator(".estimate")).toContainText("chiffrer cette configuration sur devis");
+    for (const lang of ["ar", "en", "fr"]) {
+      await page.locator(".langMenu summary").click();
+      await page.locator(".langMenu a[lang=" + lang + "]").click();
+      await expect(page.locator(".duoChoice input")).toBeChecked();
+      await expect(page.locator("h1")).toHaveText(a.name);
+    }
     const response = await api("estimation", selection);
     expect(response.status).toBe(200);
     const { snapshot, token } = await response.json();

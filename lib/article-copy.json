@@ -1,0 +1,158 @@
+{
+  "en": {
+    "project": [
+      "A table made for your space",
+      "Start with an idea",
+      "Send a sketch, a photo or your measurements. We’ll discuss the tabletop, finish and base with you.",
+      "Start with a model",
+      "Set your dimensions on the model page to see the estimate and send us your choices."
+    ],
+    "workshop": [
+      "Inside our Marrakech workshop",
+      "Working with walnut",
+      "Each slab has its own grain and natural edge. Depending on the design, we preserve that edge or set it in clear, smoky or coloured resin. Workshop visits are by private appointment.",
+      "Your PDF quote",
+      "We agree the dimensions, finish, base and destination together. Mehdi Elmoudden, trading as Benzart Decor, sends your PDF quote on WhatsApp with the table price, shipping and total.",
+      "Making your table",
+      "A 50% deposit starts production. We send updates each week. The balance is payable before delivery."
+    ],
+    "contact": [
+      "How can we help?",
+      "Choosing a table",
+      "Ask us about a table or quote. You can send the measurements from its model page or introduce your own project.",
+      "An existing order",
+      "Please include your quote reference when asking about an order.",
+      "Contact the workshop"
+    ],
+    "privacy": [
+      "Privacy and personal data",
+      "Who handles your information?",
+      "Mehdi Elmoudden is a sole trader operating as Benzart Decor. Contact the workshop using the email below.",
+      "Requests and orders",
+      "Mohamed and Mehdi use your phone number, measurements, notes and optional photos to prepare your quote and arrange your order. Inspiration photos are private. Internal email alerts contain the request reference and a link to the private dashboard.",
+      "Analytics and retention",
+      "When enabled, GA4 and Vercel Web Analytics measure visits according to your consent. Events exclude phone numbers, notes and photos. The retention periods, processing regions, transfers and CNDP filing status await confirmation before launch.",
+      "Your rights",
+      "To request access, correction or to exercise your right to object where applicable, email the workshop."
+    ],
+    "legal": [
+      "Legal notice",
+      "Publisher",
+      "Mehdi Elmoudden trades as Benzart Decor. Workshop visits are by appointment on Route de l’Ourika, km 10, Marrakech.",
+      "Publication and hosting",
+      "Local review edition. Business identifiers, the publication director, legal address and hosting details await confirmation before launch.",
+      "Images and content",
+      "Contact the workshop before reusing the photographs or text."
+    ],
+    "guide": [
+      "How long should a table for 6 to 8 people be?",
+      "Measure the chairs",
+      "Measure each chair at its widest point, including the armrests. Arrange six to eight seats with the spacing you want. Check the distance between the legs and allow space for a chair at either end.",
+      "Try the layout at home",
+      "Mark out the top on the floor, pull the chairs back and walk around them. For a round table, mark its centre and measure the full diameter."
+    ],
+    "coffeeGuide": [
+      "What size coffee table fits your sofa?",
+      "Mark out the top",
+      "Lay out the length and width on the floor. For a round table, cut a cardboard circle to the proposed diameter. Sit down and reach towards it.",
+      "Check height and clearance",
+      "Measure the seat height and try a stack of books at tabletop height. For a pair of tables, try them together and apart and check the space to walk."
+    ],
+    "coffee": [
+      "Custom solid walnut coffee tables",
+      "Explore circular and rectangular tops in walnut and resin. Open a model to choose its dimensions and see the estimate."
+    ],
+    "budget": [
+      "How much should you budget for a custom walnut table?",
+      "Compare tables at the same size",
+      "Keep the length, width and height identical when comparing finishes. The top design and the type of resin affect the work involved.",
+      "What the estimate covers",
+      "The estimate covers the table in your chosen configuration. Shipping is priced separately in your PDF quote once the destination is agreed."
+    ],
+    "material": [
+      "Natural walnut or a resin river table?",
+      "Look at the edges",
+      "Natural edges follow the outline of the tree. With clear resin, you can see the grain through the surface. Compare the full view and the edges close up.",
+      "Compare like for like",
+      "Use the same dimensions to compare budgets. Each piece of timber has a different grain."
+    ]
+  },
+  "ar": {
+    "project": [
+      "طاولة بمقاسات مساحتك",
+      "انطلق من فكرتك",
+      "أرسل رسماً أو صورة أو مقاساتك. نتحدث معك عن السطح والتشطيب والقاعدة.",
+      "ابدأ من موديل",
+      "حدّد مقاساتك في صفحة الطاولة، واطّلع على التقدير ثم أرسل اختياراتك."
+    ],
+    "workshop": [
+      "من داخل ورشتنا في مراكش",
+      "العمل بخشب الجوز",
+      "لكل لوح عروقه وحافته الطبيعية. نُبقي على الحافة أو نحيطها براتنج شفاف أو دخاني أو ملوّن حسب التصميم. زيارة الورشة بموعد خاص.",
+      "عرض السعر بصيغة PDF",
+      "نتفق على المقاسات والتشطيب والقاعدة والوجهة. يرسل مهدي المودن باسم بنزرت ديكور عرض السعر عبر واتساب، ويشمل ثمن الطاولة والتوصيل والمجموع.",
+      "صنع طاولتك",
+      "نبدأ بعد الاتفاق واستلام عربون بنسبة 50٪. نرسل لك أخباراً أسبوعية عن التصنيع، ويؤدى المبلغ المتبقي قبل التوصيل."
+    ],
+    "contact": [
+      "كيف يمكننا مساعدتك؟",
+      "اختيار طاولة",
+      "راسلنا بخصوص طاولة أو عرض سعر. يمكنك إرسال مقاساتك من صفحة الطاولة أو تقديم مشروعك الخاص.",
+      "طلب قيد المتابعة",
+      "اذكر مرجع عرض السعر عند الاستفسار عن طلبك.",
+      "راسل الورشة"
+    ],
+    "privacy": [
+      "الخصوصية والبيانات الشخصية",
+      "من يعالج بياناتك؟",
+      "مهدي المودن مقاول ذاتي يعمل باسم بنزرت ديكور. للتواصل استخدم البريد الإلكتروني أدناه.",
+      "الطلبات وعروض الأسعار",
+      "يستعمل محمد ومهدي رقم هاتفك ومقاساتك وملاحظاتك وصورك الاختيارية لإعداد عرض السعر وتنظيم الطلب. صور الإلهام خاصة. يتضمن الإشعار الداخلي بالبريد مرجع الطلب ورابطاً إلى لوحة الإدارة الخاصة.",
+      "قياس الزيارات والاحتفاظ بالبيانات",
+      "عند التفعيل، تقيس خدمتا GA4 وVercel Web Analytics الزيارات وفق موافقتك. لا تشمل الأحداث رقم الهاتف أو الملاحظات أو الصور. ستؤكد مدد الاحتفاظ ومناطق المعالجة والتحويلات ووضعية إجراءات اللجنة الوطنية لحماية المعطيات الشخصية قبل النشر.",
+      "حقوقك",
+      "لطلب الاطلاع أو التصحيح أو ممارسة حق الاعتراض وفق الشروط المنطبقة، راسل الورشة."
+    ],
+    "legal": [
+      "الإشعار القانوني",
+      "الناشر",
+      "يعمل مهدي المودن باسم بنزرت ديكور بصفته مقاولاً ذاتياً. زيارة الورشة بموعد على طريق أوريكا، الكيلومتر 10، مراكش.",
+      "النشر والاستضافة",
+      "نسخة محلية للمراجعة. تخضع المعرفات المهنية ومسؤول النشر والعنوان القانوني وبيانات المستضيف للتحقق قبل الإطلاق.",
+      "الصور والمحتوى",
+      "راسل الورشة قبل إعادة استخدام الصور أو النصوص."
+    ],
+    "guide": [
+      "ما طول الطاولة المناسب لستة إلى ثمانية أشخاص؟",
+      "قِس الكراسي",
+      "قِس عرض كل كرسي عند أوسع نقطة بما في ذلك المساند. رتّب ستة إلى ثمانية كراسٍ بالتباعد المناسب وتحقّق من المسافة بين الأرجل ومكان الكرسي على الطرف.",
+      "جرّب الترتيب في منزلك",
+      "ارسم حدود السطح على الأرض واسحب الكراسي وجرّب المرور حولها. للطاولة المستديرة، حدّد المركز وقِس القطر كاملاً."
+    ],
+    "coffeeGuide": [
+      "ما مقاسات طاولة القهوة المناسبة لأريكتك؟",
+      "حدّد حدود السطح",
+      "ضع علامات للطول والعرض على الأرض. للسطح المستدير قصّ دائرة بالقطر المرغوب، ثم اجلس وجرّب الوصول إليها.",
+      "تأكّد من الارتفاع والممر",
+      "قِس ارتفاع المقعد وضع كتباً بارتفاع السطح المرغوب. إذا اخترت طاولتين، جرّبهما معاً ثم منفصلتين واترك ممراً مريحاً."
+    ],
+    "coffee": [
+      "طاولات قهوة من الجوز الصلب حسب الطلب",
+      "اكتشف أسطحاً مستديرة ومستطيلة تجمع الجوز والراتنج. افتح صفحة الطاولة لتحدّد المقاسات وتطّلع على التقدير."
+    ],
+    "budget": [
+      "كم تكلّف طاولة من خشب الجوز حسب الطلب؟",
+      "قارن طاولتين بالمقاسات نفسها",
+      "ثبّت الطول والعرض والارتفاع عند مقارنة التشطيبات. يؤثر تصميم السطح ونوع الراتنج على العمل اللازم.",
+      "ماذا يشمل التقدير؟",
+      "يخص التقدير الطاولة وفق اختياراتك. نبيّن مصاريف النقل بشكل منفصل في عرض السعر بعد الاتفاق على الوجهة."
+    ],
+    "material": [
+      "الجوز الطبيعي أم طاولة بنهر من الراتنج؟",
+      "تأمّل الحواف",
+      "تتبع الحافة الطبيعية محيط الشجرة. يتيح الراتنج الشفاف رؤية الخشب عبر السطح. قارن الصورة الكاملة مع تفاصيل الحافة.",
+      "قارن المقاسات نفسها",
+      "استعمل المقاسات ذاتها لمقارنة الميزانية. لكل لوح من الخشب عروقه المميّزة."
+    ]
+  }
+}

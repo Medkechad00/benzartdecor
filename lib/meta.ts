@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import { origin } from "./db";
-import { alternatives, type Equivalent, type Language } from "./languages";
+import { equivalents, pageId, type Language, type Links } from "./languages";
 export function meta(
   title: string,
   description: string,
   path: string,
-  equivalent?: Equivalent,
+  links?: Links,
   lang: Language = "fr",
 ): Metadata {
+  const id = pageId(path, lang);
   return {
     title,
     description,
     alternates: {
       canonical: path,
-      ...(equivalent ? { languages: alternatives(equivalent) } : {}),
+      languages: links ?? (id ? equivalents(id) : undefined),
     },
     openGraph: {
       title,

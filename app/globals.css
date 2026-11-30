@@ -312,16 +312,16 @@ html[dir="rtl"] .measureGrid input {
 .collectionTile:hover img {
   transform: scale(1.025);
 }
-/* Accueil français */
+/* Accueil */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.52fr);
-  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-rows: 1fr auto auto auto 1fr;
   column-gap: clamp(24px, 4.4vw, 76px);
   padding-block: 24px;
 }
 .heroCopy {
-  grid-area: 1 / 1;
+  grid-area: 2 / 1;
   align-self: end;
 }
 .hero h1 {
@@ -332,20 +332,23 @@ html[dir="rtl"] .measureGrid input {
   letter-spacing: -0.052em;
 }
 .heroIntro {
-  grid-area: 2 / 1;
+  grid-area: 3 / 1;
   max-width: 34ch;
   margin-block: 22px;
   font-size: clamp(18px, 1.45vw, 22px);
 }
-.heroActions, .projectActions {
+.heroActions,
+.projectActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 5px 20px;
 }
-.heroActions { grid-area: 3 / 1; }
+.heroActions {
+  grid-area: 4 / 1;
+}
 .heroPhoto {
-  grid-area: 1 / 2 / 5 / 3;
+  grid-area: 1 / 2 / 6 / 3;
   display: block;
   position: relative;
   overflow: hidden;
@@ -357,7 +360,9 @@ html[dir="rtl"] .measureGrid input {
   object-position: 50% 50%;
   transition: scale 0.45s;
 }
-.heroPhoto:hover img { scale: 1.02; }
+.heroPhoto:hover img {
+  scale: 1.02;
+}
 .heroTag {
   position: absolute;
   inset: auto 16px 16px auto;
@@ -376,12 +381,25 @@ html[dir="rtl"] .measureGrid input {
   align-items: flex-start;
   padding-block: 60px;
 }
-.hero:not(:has(.heroPhoto)) .heroCopy { align-self: start; }
-.hero:not(:has(.heroPhoto)) .heroActions { order: 1; }
-.homeCollections h2, .workshop h2 { margin-bottom: clamp(24px, 3vw, 44px); }
-.homeCollections .cardPhoto { aspect-ratio: 1; }
-.homeCollections .cardPhoto img { object-position: 50% 64%; }
-.homeCollections .cardTitle + p, .faq p, .projectBand p {
+.hero:not(:has(.heroPhoto)) .heroCopy {
+  align-self: start;
+}
+.hero:not(:has(.heroPhoto)) .heroActions {
+  order: 1;
+}
+.homeCollections h2,
+.workshop h2 {
+  margin-bottom: clamp(24px, 3vw, 44px);
+}
+.homeCollections .cardPhoto {
+  aspect-ratio: 1;
+}
+.homeCollections .cardPhoto img {
+  object-position: 50% 64%;
+}
+.homeCollections .cardTitle + p,
+.faq p,
+.projectBand p {
   font-size: clamp(18px, 1.35vw, 21px);
   max-width: 64ch;
 }
@@ -399,7 +417,11 @@ html[dir="rtl"] .measureGrid input {
   overflow: hidden;
   aspect-ratio: 1.55;
 }
-.workshopPhoto img { width: 100%; height: 100%; object-fit: cover; }
+.workshopPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .workshopPhoto[data-moment] img {
   object-position: 50% 61%;
   scale: 1.45;
@@ -417,10 +439,15 @@ html[dir="rtl"] .measureGrid input {
   gap: 4px 24px;
   margin-top: 20px;
 }
-.workshopLinks .textlink, .heroActions .textlink, .projectActions .textlink {
+.workshopLinks .textlink,
+.heroActions .textlink,
+.projectActions .textlink {
   font-size: 16px;
 }
-.heroActions .btn, .projectActions .btn { font-size: 16px; }
+.heroActions .btn,
+.projectActions .btn {
+  font-size: 16px;
+}
 @media (max-width: 760px) {
   .hero {
     display: flex;
@@ -428,7 +455,9 @@ html[dir="rtl"] .measureGrid input {
     gap: 0;
     padding-block: 22px 12px;
   }
-  .heroCopy { align-self: start; }
+  .heroCopy {
+    align-self: start;
+  }
   .hero h1 {
     max-width: 16ch;
     margin: 10px 0 18px;
@@ -438,11 +467,24 @@ html[dir="rtl"] .measureGrid input {
   .heroPhoto {
     height: clamp(252px, min(110vw, 50svh), 540px);
   }
-  .heroTag { inset: auto 12px 12px auto; }
-  .heroActions { margin-top: 18px; gap: 4px 14px; }
-  .heroIntro { margin: 12px 0 0; max-width: 42ch; }
-  .workshopPhotos { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .homeCollections .duoGrid { gap: 30px; }
+  .heroTag {
+    inset: auto 12px 12px auto;
+  }
+  .heroActions {
+    margin-top: 18px;
+    gap: 4px 14px;
+  }
+  .heroIntro {
+    margin: 12px 0 0;
+    max-width: 42ch;
+  }
+  .workshopPhotos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .homeCollections .duoGrid {
+    gap: 30px;
+  }
 }
 
 @keyframes enter {
@@ -1261,5 +1303,217 @@ details[open] summary::after {
   }
   .mast .brand span {
     font-size: 17px;
+  }
+}
+
+.headControls {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 36px);
+}
+.langMenu {
+  position: relative;
+  border: 0;
+  padding: 0;
+  z-index: 7;
+}
+.langMenu summary {
+  min-height: 44px;
+  gap: 6px;
+  font: 700 16px/1.3 var(--font);
+  cursor: pointer;
+  padding-inline: 6px;
+}
+.langMenu summary::after {
+  content: none;
+}
+.langMenu > div {
+  position: absolute;
+  inset-inline-end: 0;
+  min-width: 124px;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 20px #0001;
+  padding: 4px;
+}
+.langMenu a,
+.langMenu span {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  min-height: 44px;
+}
+.langMenu a[aria-current] {
+  font-weight: bold;
+  background: var(--wash);
+}
+.langMenu span {
+  color: var(--muted);
+}
+.selectionSection {
+  padding-bottom: clamp(48px, 6vw, 92px);
+}
+.selectedModels {
+  margin-top: 24px;
+}
+.selectedModels > a {
+  display: grid;
+  grid-template-columns: minmax(200px, 32%) 1fr;
+  align-items: center;
+  gap: clamp(24px, 5vw, 82px);
+  border-top: 1px solid var(--line);
+  padding-block: 16px;
+}
+.selectedModels p,
+.workshopWords > p:not(.eyebrow),
+.orderSection p,
+.guideShelf p {
+  font-size: clamp(17px, 1.4vw, 21px);
+  max-width: 52ch;
+  margin-top: 9px;
+}
+.detailCrop {
+  position: relative;
+  aspect-ratio: 2.35;
+  overflow: hidden;
+}
+.detailCrop img {
+  object-fit: cover;
+  scale: 1.35;
+  object-position: center 56%;
+}
+.workshopSpread {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 6%;
+  align-items: center;
+}
+.workshopWords {
+  border-inline-start: 2px solid #91734f;
+  padding-inline-start: clamp(18px, 2.4vw, 40px);
+}
+.workshopWords h2 {
+  margin: 14px 0;
+}
+.atelierMosaic {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 8px;
+  min-height: 0;
+}
+.atelierMosaic > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: 3/4;
+}
+.atelierMosaic > div {
+  position: relative;
+  margin-block: 16% 0;
+}
+.atelierMosaic > div img {
+  object-fit: cover;
+}
+.orderSection ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  counter-reset: step;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.orderSection li {
+  counter-increment: step;
+  border-top: 1px solid var(--line);
+  padding-block: 16px;
+}
+.orderSection li::before {
+  content: counter(step, decimal-leading-zero);
+  display: block;
+  margin-bottom: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.guideShelf {
+  padding-top: 16px;
+}
+.guideShelf > a:not(.textlink) {
+  position: relative;
+  display: block;
+  border-block-start: 1px solid var(--line);
+  padding: 20px 38px 20px 0;
+}
+.guideShelf h2,
+.orderSection h2 {
+  margin-bottom: 24px;
+}
+.guideShelf a > svg {
+  position: absolute;
+  inset-inline-end: 2px;
+  top: 24px;
+}
+html[dir="rtl"] .guideShelf > a:not(.textlink) {
+  padding: 20px 0 20px 38px;
+}
+html[dir="rtl"] .heroCopy {
+  align-self: end;
+}
+html[dir="rtl"] .hero h1 {
+  font-size: clamp(36px, 4.8vw, 70px);
+  line-height: 1.35;
+  letter-spacing: normal;
+  max-width: 18ch;
+}
+html[dir="rtl"] .langMenu summary,
+html[dir="rtl"] .quotePaper,
+.quotePaper[lang="ar"] {
+  font-family: Tahoma, Arial, sans-serif;
+}
+html[dir="rtl"] .lucide-arrow-up-right,
+html[dir="rtl"] .lucide-arrow-right,
+html[dir="rtl"] .lucide-chevron-right {
+  transform: scaleX(-1);
+}
+@media (max-width: 1000px) {
+  .orderSection ol {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .headControls {
+    gap: 4px;
+  }
+  .headControls .nav.open {
+    z-index: 4;
+  }
+  .workshopSpread {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .selectedModels > a {
+    grid-template-columns: minmax(88px, 30%) 1fr;
+    gap: 16px;
+  }
+  .detailCrop {
+    aspect-ratio: 3/4;
+  }
+  .orderSection ol {
+    grid-template-columns: 1fr;
+  }
+  .orderSection li {
+    padding-block: 10px;
+  }
+  .atelierMosaic {
+    max-height: 430px;
+  }
+  .langMenu summary {
+    font-size: 15px;
+  }
+  html[dir="rtl"] .heroCopy {
+    align-self: start;
+  }
+  .guideShelf a {
+    overflow-wrap: anywhere;
   }
 }

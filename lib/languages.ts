@@ -1,31 +1,96 @@
-export const languages = ["fr", "ar", "en"] as const;
+import type { Model } from "./domain";
+export const languages = ["fr", "en", "ar"] as const;
 export type Language = (typeof languages)[number];
-export const languageNames = { fr: "Français", ar: "العربية", en: "English" };
-export const pilotSlug = "bords-naturels";
+export const languageNames = { fr: "Français", en: "English", ar: "العربية" };
 export const paths = {
   fr: {
+    home: "/",
     collection: "/tables-a-manger/",
-    model: "/tables-a-manger/bords-naturels/",
+    coffee: "/tables-basses/",
+    project: "/projet-sur-mesure/",
+    workshop: "/atelier-et-commande/",
     delivery: "/livraison/",
+    guides: "/guides/",
     guide: "/guides/dimensions-table-a-manger/",
+    coffeeGuide: "/guides/dimensions-table-basse/",
+    budget: "/guides/prix-table-noyer/",
+    material: "/guides/noyer-naturel-ou-resine/",
+    contact: "/contact/",
+    legal: "/mentions-legales/",
+    privacy: "/confidentialite/",
+    projects: "/realisations/",
   },
   en: {
+    home: "/en/",
     collection: "/en/dining-tables/",
-    model: "/en/dining-tables/bords-naturels/",
+    coffee: "/en/coffee-tables/",
+    project: "/en/custom-project/",
+    workshop: "/en/workshop-and-orders/",
     delivery: "/en/delivery/",
+    guides: "/en/guides/",
     guide: "/en/dining-table-dimensions/",
+    coffeeGuide: "/en/coffee-table-dimensions/",
+    budget: "/en/guides/walnut-table-budget/",
+    material: "/en/guides/walnut-or-resin/",
+    contact: "/en/contact/",
+    legal: "/en/legal-notice/",
+    privacy: "/en/privacy/",
+    projects: "/en/completed-projects/",
   },
   ar: {
+    home: "/ar/",
     collection: "/ar/tawilat-taam/",
-    model: "/ar/tawilat-taam/bords-naturels/",
+    coffee: "/ar/tawilat-qahwa/",
+    project: "/ar/mashrou-khas/",
+    workshop: "/ar/alwarsha-wattalab/",
     delivery: "/ar/tawsil/",
+    guides: "/ar/adilla/",
     guide: "/ar/maqasat/",
+    coffeeGuide: "/ar/maqasat-tawilat-qahwa/",
+    budget: "/ar/adilla/taklifat-tawila/",
+    material: "/ar/adilla/jawz-aw-ratinj/",
+    contact: "/ar/tawasol/",
+    legal: "/ar/ishaar-qanouni/",
+    privacy: "/ar/khousoussiya/",
+    projects: "/ar/injazat/",
   },
 } as const;
 export type Equivalent = keyof typeof paths.fr;
-export function alternatives(key: Equivalent) {
+export type Links = Partial<Record<Language, string>>;
+export const pageIds = Object.keys(paths.fr) as Equivalent[];
+export function equivalents(key: Equivalent): Links {
   return Object.fromEntries(languages.map((lang) => [lang, paths[lang][key]]));
 }
-export function isPilot(m: { slug: string; category: string }) {
-  return m.category === "tables-a-manger" && m.slug === pilotSlug;
+export function pageId(path: string, lang: Language) {
+  return pageIds.find((key) => paths[lang][key] === path);
+}
+export function collectionId(category: Model["category"]) {
+  return category === "tables-basses" ? "coffee" : "collection";
+}
+export function tablePath(
+  model: Pick<Model, "category" | "slug">,
+  lang: Language,
+) {
+  return paths[lang][collectionId(model.category)] + model.slug + "/";
+}
+export function guideId(category: Model["category"]) {
+  return category === "tables-basses" ? "coffeeGuide" : "guide";
+}
+export function translationReady(m: Model, lang: Language) {
+  if (lang === "fr") return true;
+  const t = m.config.translations?.[lang];
+  return Boolean(
+    t?.title?.trim() &&
+      t.description?.trim() &&
+      t.wood?.trim() &&
+      m.config.images.every((photo) => t.alts?.[photo.path]?.trim()) &&
+      m.config.finishes.every((finish) => t.finishes?.[finish]?.trim()),
+  );
+}
+export function modelLinks(m: Model): Links {
+  return Object.fromEntries(
+    languages
+      .filter((l) => translationReady(m, l))
+      .map((l) => [l, tablePath(m, l)]),
+  );
 }

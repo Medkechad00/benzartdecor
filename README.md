@@ -1,6 +1,6 @@
 # Benzart Decor
 
-Site français de l’atelier de Marrakech, parcours pilotes en arabe et en anglais et espace privé de Mohamed et Mehdi. Les pages et vérifications V3 sont réunies dans la [revue éditoriale](docs/REVUE-V3.md). Le site utilise Next.js App Router, TypeScript, Tailwind, Supabase PostgreSQL, Auth et Storage. Le catalogue de revue contient sept modèles, des photos de Benzart et des prix fictifs en MAD.
+Site public de l’atelier de Marrakech en français, anglais et arabe, avec espace privé pour Mohamed et Mehdi. Le [tableau des routes, les captures et la recette trilingue](docs/REVUE-SITE-TRILINGUE.md) accompagnent cette version. Les pages et vérifications V3 sont réunies dans la [revue éditoriale](docs/REVUE-V3.md). Le site utilise Next.js App Router, TypeScript, Tailwind, Supabase PostgreSQL, Auth et Storage. Le catalogue de revue contient sept modèles, des photos de Benzart et des prix fictifs en MAD.
 
 ## Lancer la revue locale
 

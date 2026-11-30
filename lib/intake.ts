@@ -12,7 +12,7 @@ import {
   type Model,
 } from "./domain";
 import { hash, seal, unseal, quota } from "./http";
-export async function quote(input: unknown) {
+export async function quote(input: unknown, language?: "fr" | "en" | "ar") {
   const s = selectionSchema.parse(input);
   const { data: m, error } = await db()
     .from("models")
@@ -37,6 +37,14 @@ export async function quote(input: unknown) {
   const snapshot = estimate(m as Model, s, live, duo);
   return {
     snapshot,
+    ...(language && language !== "fr"
+      ? {
+          labels: {
+            wood: m.config.translations?.[language]?.wood,
+            finish: m.config.translations?.[language]?.finishes?.[s.finish],
+          },
+        }
+      : {}),
     token: seal({
       s,
       revision: m.version,
@@ -75,13 +83,15 @@ export async function submit(req: Request, input: unknown, actor?: string) {
   if (p.channel === "catalogue") {
     if (!p.token) throw new Problem(400, "Relisez votre estimation.");
     const signed = unseal(p.token),
-      current = await quote(signed.s);
+      current = await quote(signed.s, p.language);
     if (current.token !== p.token)
       throw new Problem(
         409,
         "L’estimation a changé. Vérifiez le nouveau montant et confirmez à nouveau.",
       );
-    snapshot = current.snapshot;
+    snapshot = current.labels
+      ? { ...current.snapshot, labels: current.labels }
+      : current.snapshot;
     model_id = signed.s.id;
     version = signed.revision;
   }

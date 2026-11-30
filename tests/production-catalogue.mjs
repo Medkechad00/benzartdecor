@@ -63,7 +63,7 @@ try {
     "/ar/tawilat-taam/bords-naturels/",
   ])
     assert.equal((await get(p)).status, 404);
-  assert.ok(!html.includes("hreflang=") && !html.includes("hrefLang="));
+  assert.match(html, /hrefLang="en"/i);
   const budget = await (await get("/guides/prix-table-noyer/")).text();
   assert.ok(!budget.includes("?format=") && !budget.includes("200 × 95"));
   console.log(

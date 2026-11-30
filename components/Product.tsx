@@ -4,17 +4,22 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { ArrowUpRight, Ruler } from "lucide-react";
 import {
-  dimensionGuides,
   estimate,
   fields,
-  modelPath,
   type Model,
   type Dims,
   type Snapshot,
   type Selection,
 } from "@/lib/domain";
+import { readFormState, forgetForm, rememberForm } from "@/lib/form-navigation";
 import { post, track } from "@/lib/web";
-import { paths, type Language } from "@/lib/languages";
+import {
+  paths,
+  tablePath,
+  guideId,
+  translationReady,
+  type Language,
+} from "@/lib/languages";
 import {
   words,
   priceText,
@@ -61,6 +66,7 @@ export function Product({
   const snapshot = preview ? estimate(m, sel, false, duo) : result.snapshot;
   useEffect(() => {
     try {
+      if (!preview && readFormState(m.id)) setOpen(true);
       const query = new URLSearchParams(location.search);
       if (query.has("format")) {
         const dims = Object.fromEntries(
@@ -122,6 +128,7 @@ export function Product({
   function change(s: Selection) {
     set(s);
     setOpen(false);
+    forgetForm();
     sessionStorage.setItem(
       "bd-selection-" + m.id,
       JSON.stringify({ version: m.version, sel: s }),
@@ -172,7 +179,7 @@ export function Product({
                   {photo + 1} / {c.images.length} ·{" "}
                 </span>
               )}
-              {t.photo} · {finishName(gallery.finish, lang)}
+              {photoAlt(m, photo, lang)} · {finishName(gallery.finish, lang, m)}
             </div>
             {c.images.length > 1 && (
               <div className="thumbs" role="group" aria-label={t.views}>
@@ -200,12 +207,12 @@ export function Product({
       </div>
       <div className="productInfo">
         <p className="eyebrow">
-          {lang === "fr" ? c.wood : t.walnut} ·{" "}
+          {lang === "fr" ? c.wood : c.translations?.[lang]?.wood} ·{" "}
           {m.category === "tables-basses" ? t.coffee : t.dining}
         </p>
         <h1>{m.name}</h1>
         <p>
-          {lang === "fr" ? c.description : t.modelTitle + ". " + t.modelIntro}
+          {lang === "fr" ? c.description : c.translations?.[lang]?.description}
         </p>
         <div className="customize">
           <h2>{t.configure}</h2>
@@ -215,6 +222,7 @@ export function Product({
               <label key={k}>
                 {t.dimensions[k]} ({t.cm})
                 <input
+                  dir="ltr"
                   type="number"
                   min="0.1"
                   max="1500"
@@ -232,16 +240,15 @@ export function Product({
           </div>
           <a
             className="guideLink"
-            href={
-              lang === "fr" ? dimensionGuides[m.category] : paths[lang].guide
-            }
+            href={paths[lang][guideId(m.category)]}
             onClick={() => {
               if (preview) sessionStorage.removeItem("bd-guide");
               else
                 sessionStorage.setItem(
                   "bd-guide",
                   JSON.stringify({
-                    path: lang === "fr" ? modelPath(m) : paths[lang].model,
+                    id: m.id,
+                    path: tablePath(m, lang),
                     name: m.name,
                   }),
                 );
@@ -263,7 +270,7 @@ export function Product({
             >
               {c.finishes.map((f) => (
                 <option key={f} value={f}>
-                  {finishName(f, lang)}
+                  {finishName(f, lang, m)}
                 </option>
               ))}
             </select>
@@ -286,10 +293,12 @@ export function Product({
                 />
                 {t.duo}
               </label>
-              <a href={modelPath(duo)}>
-                {t.partner} · {duo.name}
-                {lang === "fr" ? " seule" : " (FR)"} ↗
-              </a>
+              {translationReady(duo, lang) && (
+                <a href={tablePath(duo, lang)}>
+                  {t.partner} · {duo.name}
+                  {lang === "fr" ? " seule" : ""} ↗
+                </a>
+              )}
             </div>
           )}
         </div>
@@ -305,12 +314,12 @@ export function Product({
                 {Object.keys(sel.dims).length
                   ? measurements(sel.dims, lang)
                   : t.dimsMissing}{" "}
-                · {finishName(sel.finish, lang)}
+                · {finishName(sel.finish, lang, m)}
               </span>
               {!snapshot.price && snapshot.reference.price && (
                 <p>
                   {t.ref} · {measurements(c.reference, lang)},{" "}
-                  {finishName(c.finish, lang)} ·{" "}
+                  {finishName(c.finish, lang, m)} ·{" "}
                   {priceText(snapshot.reference.price, lang)}
                 </p>
               )}
@@ -343,7 +352,10 @@ export function Product({
             <button
               className="btn dark full"
               disabled={!ready || !result.token || !!error}
-              onClick={() => setOpen(true)}
+              onClick={() => {
+                rememberForm(m.id, "");
+                setOpen(true);
+              }}
             >
               {t.ask} <ArrowUpRight size={17} />
             </button>
@@ -363,7 +375,7 @@ export function Product({
                 ? measurements(sel.dims, lang)
                 : t.dimsMissing) +
               ", " +
-              finishName(sel.finish, lang) +
+              finishName(sel.finish, lang, m) +
               ")."
             }
           >

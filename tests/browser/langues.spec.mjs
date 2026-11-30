@@ -65,6 +65,7 @@ for (const c of cases) {
   test(
     "Parcours mobile jusqu’à la confirmation · " + c.lang,
     async ({ page }, info) => {
+      const note = c.note + " " + crypto.randomUUID();
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.goto(c.delivery);
@@ -91,9 +92,13 @@ for (const c of cases) {
         .first()
         .click();
       await expect(page).toHaveURL(base + c.model);
-      await expect(page.locator('.productPhoto source[type="image/avif"]')).toHaveCount(1);
+      await expect(
+        page.locator('.productPhoto source[type="image/avif"]'),
+      ).toHaveCount(1);
       if (c.lang !== "fr")
-        await expect(page.getByText("Présenter mon projet", { exact: true })).toHaveCount(0);
+        await expect(
+          page.getByText("Présenter mon projet", { exact: true }),
+        ).toHaveCount(0);
       const inputs = page.locator(".measureGrid input");
       await inputs.first().fill("217");
       await page.locator("a.guideLink").click();
@@ -117,13 +122,15 @@ for (const c of cases) {
       await form.getByRole("button", { name: c.send }).click();
       await expect(form.getByRole("alert")).toContainText(c.invalid);
       await form.locator("input[type=tel]").fill(c.phone);
-      await form.locator("textarea").fill(c.note);
+      await form.locator("textarea").fill(note);
       if (c.lang === "ar")
         await form
           .locator("input[type=file]")
           .setInputFiles("supabase/demo/photos/bords-naturels.webp");
       await form.getByRole("button", { name: c.send }).click();
-      await expect(page.locator(".success")).toContainText(c.success);
+      await expect(page.locator(".success")).toContainText(c.success, {
+        timeout: c.lang === "ar" ? 60000 : 20000,
+      });
       const ref = await page.locator(".success strong").innerText();
       const q = ok(
         await service
@@ -134,7 +141,7 @@ for (const c of cases) {
       );
       expect(q).toMatchObject({
         language: c.lang,
-        note: c.note,
+        note,
         landing_path: c.delivery,
         snapshot: {
           model: "Bords naturels",
@@ -150,7 +157,22 @@ for (const c of cases) {
       });
       expect(dash.status()).toBe(200);
       const dashboard = await dash.text();
-      expect(dashboard).toContain(c.note);
+      expect(dashboard).toContain(note);
+      const quote = await page.request.get(
+        "/dashboard/demandes/" + ref + "/devis/",
+        { headers: cookie },
+      );
+      expect(quote.status()).toBe(200);
+      expect(await quote.text()).toContain(
+        'class="quotePaper" lang="' +
+          c.lang +
+          '" dir="' +
+          (c.lang === "ar" ? "rtl" : "ltr") +
+          '"',
+      );
+      expect(
+        ok(await service.from("inquiries").select("id").eq("note", note)),
+      ).toHaveLength(1);
       expect(dashboard).toContain(">" + c.lang.toUpperCase() + "<");
       if (c.lang === "ar") {
         const image = ok(

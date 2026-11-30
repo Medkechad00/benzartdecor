@@ -1,18 +1,16 @@
+import nav from "@/lib/nav-copy.json";
 import { paths, type Language, type Equivalent } from "@/lib/languages";
 import { words } from "@/lib/words";
 import { WhatsApp } from "./PublicClient";
-import { LanguageLinks } from "./LanguageLinks";
 
 export function SectionNav({
   lang,
   page,
   title,
-  translated = true,
 }: {
   lang: Language;
   page: Equivalent;
   title: string;
-  translated?: boolean;
 }) {
   return (
     <div className="sectionHead pageNav">
@@ -22,32 +20,20 @@ export function SectionNav({
           { fr: "Fil d’Ariane", en: "Breadcrumb", ar: "مسار التنقل" }[lang]
         }
       >
-        {lang === "fr" && <a href="/">Accueil</a>}
+        <a href={paths[lang].home}>{nav[lang].home}</a>
         {page !== "collection" && (
           <a href={paths[lang].collection}>{words[lang].collection}</a>
         )}
         <span aria-current="page">{title}</span>
       </nav>
-      {translated && <LanguageLinks lang={lang} page={page} />}
     </div>
   );
 }
-export function Delivery({
-  lang = "fr",
-  translated = true,
-}: {
-  lang?: Language;
-  translated?: boolean;
-}) {
+export function Delivery({ lang = "fr" }: { lang?: Language }) {
   const t = words[lang];
   return (
     <div className="wrap">
-      <SectionNav
-        lang={lang}
-        page="delivery"
-        title={t.delivery}
-        translated={translated}
-      />
+      <SectionNav lang={lang} page="delivery" title={t.delivery} />
       <div className="pageIntro">
         <h1>{t.deliveryTitle}</h1>
       </div>
@@ -71,15 +57,8 @@ export function Delivery({
             <a className="btn dark" href={paths[lang].collection}>
               {t.collection}
             </a>
-            {lang === "fr" && (
-              <>
-                <a href="/tables-basses/">Voir les tables basses</a>
-                <a href="/projet-sur-mesure/">Présenter mon projet</a>
-              </>
-            )}
-            {lang !== "fr" && (
-              <a href={paths[lang].model}>{t.returnTo} Bords naturels</a>
-            )}
+            <a href={paths[lang].coffee}>{nav[lang].coffee}</a>
+            <a href={paths[lang].project}>{nav[lang].project}</a>
           </div>
         </article>
       </div>

@@ -1,5 +1,5 @@
-import { PilotLayout } from "@/components/PilotLayout";
+import { PublicLayout } from "@/components/PublicLayout";
 export { metadata } from "@/components/Document";
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <PilotLayout lang="en">{children}</PilotLayout>;
+  return <PublicLayout lang="en">{children}</PublicLayout>;
 }

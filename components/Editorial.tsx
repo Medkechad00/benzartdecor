@@ -1,7 +1,7 @@
 import { Crumbs, Action, CollectionLinks } from "./Site";
 import { WhatsApp, ReturnGuide } from "./PublicClient";
 import { InquiryForm } from "./InquiryForm";
-import { LanguageLinks } from "./LanguageLinks";
+
 import { modelPath } from "@/lib/domain";
 import { catalog, settings } from "@/lib/db";
 export const pages = {
@@ -19,9 +19,9 @@ export const pages = {
   ],
   "guides/dimensions-table-a-manger": [
     "Guide des dimensions",
-    "Quelle dimension choisir pour sa table à manger ?",
+    "Quelle longueur de table pour 6 à 8 personnes ?",
     "Mesurez votre pièce, vos chaises et le passage autour du plateau pour choisir les dimensions de votre table.",
-    "Quelle dimension choisir pour sa table à manger ?",
+    "Quelle longueur de table pour 6 à 8 personnes ?",
   ],
   "guides/dimensions-table-basse": [
     "Dimensions d’une table basse",
@@ -62,9 +62,7 @@ export async function Editorial({ id }: { id: keyof typeof pages }) {
   return (
     <div className="wrap">
       <Crumbs items={[[short]]} />
-      {id === "guides/dimensions-table-a-manger" && example && (
-        <LanguageLinks page="guide" />
-      )}
+
       <div className="pageIntro">
         <h1>{title}</h1>
       </div>

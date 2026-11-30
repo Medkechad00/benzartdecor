@@ -1,54 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Analytics } from "@vercel/analytics/next";
 import { attribution, track } from "@/lib/web";
 import { words } from "@/lib/words";
-import { paths, languages, type Language } from "@/lib/languages";
+import nav from "@/lib/nav-copy.json";
+import { paths, type Language } from "@/lib/languages";
 import { categories } from "@/lib/domain";
 import { usePathname } from "next/navigation";
-const nav = [
-  ["Tables basses", "/tables-basses/"],
-  ["Tables à manger", "/tables-a-manger/"],
-  ["L’atelier", "/atelier-et-commande/"],
-];
-export function Navigation() {
-  const [open, set] = useState(false);
-  const path = usePathname();
-  useEffect(() => {
-    set(false);
-  }, [path]);
-  return (
-    <>
-      <button
-        className="nav-toggle"
-        aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
-        aria-expanded={open}
-        aria-controls="navigation"
-        onClick={() => set(!open)}
-      >
-        {open ? <X /> : <Menu />}
-      </button>
-      <nav
-        id="navigation"
-        aria-label="Navigation principale"
-        className={open ? "nav open" : "nav"}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") set(false);
-        }}
-      >
-        {nav.map(([t, h]) => (
-          <a key={h} aria-current={path === h ? "page" : undefined} href={h}>
-            {t}
-          </a>
-        ))}
-        <a className="btn dark" href="/projet-sur-mesure/">
-          Projet sur mesure <ArrowUpRight size={17} />
-        </a>
-      </nav>
-    </>
-  );
-}
+import { useRoutes } from "./LocaleNavigation";
+import { collectionId } from "@/lib/languages";
 export function WhatsApp({
   phone,
   message,
@@ -66,8 +27,15 @@ export function WhatsApp({
 }) {
   if (!phone)
     return (
-      <a className="textlink" href="/projet-sur-mesure/">
-        Présenter mon projet <ArrowUpRight size={16} />
+      <a className="textlink" href={paths[lang].project}>
+        {
+          {
+            fr: "Présenter mon projet",
+            en: "Tell us about your project",
+            ar: "أرسل فكرة مشروعك",
+          }[lang]
+        }{" "}
+        <ArrowUpRight size={16} />
       </a>
     );
   return (
@@ -94,33 +62,32 @@ export function ReturnGuide({
   category: keyof typeof categories;
   lang?: Language;
 }) {
+  const routes = useRoutes();
   const [item, set] = useState<{ name: string; path: string } | null>(null);
   useEffect(() => {
     try {
       const v = JSON.parse(sessionStorage.getItem("bd-guide") || "null");
+      const route = routes.find(
+        (r) => r.id === v?.id || (!v?.id && r.links.fr === v?.path),
+      );
+      const path = route?.links[lang];
       if (
-        v &&
-        typeof v.name === "string" &&
-        (lang === "fr"
-          ? new RegExp("^/" + category + "/[a-z0-9-]+/$").test(v.path)
-          : v.path === paths[lang].model)
+        path?.startsWith(paths[lang][collectionId(category)]) &&
+        typeof v?.name === "string"
       )
-        set(v);
+        set({ name: v.name, path });
     } catch {}
-  }, [category, lang]);
+  }, [routes, lang, category]);
   return (
     <a
       className="btn dark"
-      href={
-        item?.path ||
-        (lang === "fr" ? "/" + category + "/" : paths[lang].collection)
-      }
+      href={item?.path || paths[lang][collectionId(category)]}
     >
       {item
         ? words[lang].returnTo + " " + item.name
         : lang === "fr"
           ? "Voir les " + categories[category].toLowerCase()
-          : words[lang].collection}{" "}
+          : nav[lang][collectionId(category)]}{" "}
       <ArrowUpRight size={16} />
     </a>
   );
@@ -168,8 +135,15 @@ export function PublicMeasure({ lang = "fr" }: { lang?: Language }) {
     if (!enabled || consent !== "oui") return;
     const m = path.match(/^\/(tables-basses|tables-a-manger)\/([a-z0-9-]+)\/$/);
     if (m) track("view_item", m[1], m[2], lang);
-    else if (languages.some((l) => paths[l].model === path))
-      track("view_item", "tables-a-manger", "bords-naturels", lang);
+    else
+      for (const category of ["tables-a-manger", "tables-basses"] as const) {
+        const prefix = paths[lang][collectionId(category)];
+        if (
+          path.startsWith(prefix) &&
+          /^[a-z0-9-]+\/$/.test(path.slice(prefix.length))
+        )
+          track("view_item", category, path.slice(prefix.length, -1), lang);
+      }
   }, [enabled, path, consent, lang]);
   if (!enabled) return null;
   const choose = (v: string) => {

@@ -1,16 +1,16 @@
 import {
-  PilotPage,
-  pilotMeta,
-  pilotParams,
-  type PilotProps,
-} from "@/components/PilotPage";
+  TranslatedPage,
+  staticParams,
+  translatedMeta,
+  type Props,
+} from "@/components/TranslatedPage";
 export const revalidate = 60;
 export function generateStaticParams() {
-  return pilotParams("ar");
+  return staticParams("ar");
 }
-export function generateMetadata(props: PilotProps) {
-  return pilotMeta("ar", props);
+export function generateMetadata(p: Props) {
+  return translatedMeta("ar", p);
 }
-export default function Page(props: PilotProps) {
-  return <PilotPage lang="ar" props={props} />;
+export default function Page(p: Props) {
+  return <TranslatedPage lang="ar" props={p} />;
 }

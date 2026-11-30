@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { catalog } from "@/lib/db";
-import { LanguageLinks } from "@/components/LanguageLinks";
-import { isPilot } from "@/lib/languages";
+
 import { categories, dimensionGuides, categorySchema } from "@/lib/domain";
 import { meta } from "@/lib/meta";
 import { Crumbs, ModelCard, ProjectBand } from "@/components/Site";
@@ -19,9 +18,6 @@ export async function generateMetadata({ params }: Props) {
       ? "Tables basses rondes, à bords libres ou en duo. Découvrez le noyer et la résine en détail, puis adaptez votre modèle aux dimensions du salon."
       : "Comparez nos tables à manger en noyer naturel ou en noyer et résine. Ouvrez un modèle pour choisir vos dimensions et consulter son estimation.",
     "/" + k.data + "/",
-    k.data === "tables-a-manger" && (await catalog()).some(isPilot)
-      ? "collection"
-      : undefined,
   );
 }
 export default async function Collection({ params }: Props) {
@@ -32,7 +28,7 @@ export default async function Collection({ params }: Props) {
   return (
     <div className="wrap">
       <Crumbs items={[[name]]} />
-      {list.some(isPilot) && <LanguageLinks page="collection" />}
+
       <div className="pageIntro">
         <h1>
           {name} en noyer massif
@@ -42,7 +38,7 @@ export default async function Collection({ params }: Props) {
           {k.data === "tables-basses"
             ? "Commencez par la forme qui convient à votre salon. Un plateau rond libère les angles devant le canapé. Deux tables indépendantes permettent de rapprocher la petite d’un fauteuil. Sur chaque fiche, retrouvez les photos, les dimensions personnalisables et l’estimation du modèle."
             : [
-                list.some(isPilot) &&
+                list.some((m) => m.slug === "bords-naturels") &&
                   "Sur le modèle Bords naturels, le regard suit le veinage du noyer jusqu’au bord du plateau.",
                 list.some((m) => m.slug === "rive-transparente") &&
                   "Sur Rive transparente, il suit la limite entre le bois et la résine.",

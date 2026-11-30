@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { unstable_cache } from "next/cache";
+import { translationReady } from "./languages";
 import type { Model } from "./domain";
 import { localReview, publicModel } from "./publication";
 export const review = localReview(process.env);
@@ -67,11 +68,24 @@ export async function published(): Promise<Model[]> {
     .order("created_at")
     .order("id");
   if (error) throw error;
-  return (data as Model[]).filter((m) => publicModel(m, review));
+  return (data as Model[])
+    .filter((m) => publicModel(m, review))
+    .map((m) => ({
+      ...m,
+      config: {
+        ...m.config,
+        translations: Object.fromEntries(
+          Object.entries(m.config.translations ?? {}).filter(
+            ([lang]) =>
+              (lang === "en" || lang === "ar") && translationReady(m, lang),
+          ),
+        ),
+      },
+    }));
 }
 export const catalog = unstable_cache(
   published,
-  ["bz-catalog-v3", review ? "local" : "public"],
+  ["bz-catalog-v4", review ? "local" : "public"],
   {
     tags: ["catalogue"],
     revalidate: 60,

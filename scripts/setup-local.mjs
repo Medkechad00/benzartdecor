@@ -113,16 +113,26 @@ for (const m of models) {
       .upsert(m, { onConflict: "id", ignoreDuplicates: true }),
   );
   const old = previousDemo[m.slug];
-  if (old) {
+  {
     const row = check(
       await db.from("models").select("config,version").eq("id", m.id).single(),
     );
     const config = structuredClone(row.config);
-    if (config.description === old.description)
+    if (config.translations === undefined)
+      config.translations = m.config.translations;
+    if (
+      m.slug === "ronde-fumee" &&
+      config.prices.some((p) => isDeepStrictEqual(p, m.config.prices[0])) &&
+      config.prices.every((p) => p.demo) &&
+      !config.prices.some((p) => p.dims.diametre === 85) &&
+      isDeepStrictEqual(config.reference, m.config.reference)
+    )
+      config.prices.push(m.config.prices[1]);
+    if (old && config.description === old.description)
       config.description = m.config.description;
     const p = config.prices[0];
     if (
-      old.dims &&
+      old?.dims &&
       config.prices.length === 1 &&
       p.demo &&
       p.min === old.min &&

@@ -3,8 +3,8 @@ import { catalog, settings, live } from "@/lib/db";
 import { categories, estimate, isDuoPartner, modelPath } from "@/lib/domain";
 import { meta } from "@/lib/meta";
 import { Crumbs, ModelCard } from "@/components/Site";
-import { isPilot } from "@/lib/languages";
-import { LanguageLinks } from "@/components/LanguageLinks";
+import { modelLinks } from "@/lib/languages";
+
 import { ProductNotes } from "@/components/Delivery";
 import { modelCopy } from "@/lib/editorial";
 import { Product } from "@/components/Product";
@@ -27,14 +27,15 @@ export async function generateMetadata(props: Props) {
   const { m } = await read(props);
   const copy = modelCopy[m.slug];
   return meta(
-    copy?.title ||
+    m.config.title ||
+      copy?.title ||
       (m.category === "tables-basses" ? "Table basse" : "Table à manger") +
         " " +
         m.name +
         " en noyer",
     copy?.meta || m.config.description.slice(0, 165),
     modelPath(m),
-    isPilot(m) ? "model" : undefined,
+    modelLinks(m),
   );
 }
 export default async function ModelPage(props: Props) {
@@ -47,7 +48,7 @@ export default async function ModelPage(props: Props) {
       <Crumbs
         items={[[categories[m.category], "/" + m.category + "/"], [m.name]]}
       />
-      {isPilot(m) && <LanguageLinks page="model" />}
+
       <Product
         m={m}
         initial={estimate(

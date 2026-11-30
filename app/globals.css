@@ -1447,9 +1447,51 @@ details[open] summary::after {
   align-items: center;
   padding-block-start: clamp(20px, 2.5vw, 40px);
 }
-.storySpread + .storySpread {
-  margin-block-start: 32px;
-  border-block-start: 1px solid var(--line);
+.storySectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-block-end: 16px;
+  border-block-end: 1px solid var(--line);
+}
+.storySectionHead .previewLabel,
+.storyCatalogue figcaption {
+  font-size: 16px;
+  color: var(--muted);
+}
+.projectNav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: fit-content;
+  margin-block-start: 6px;
+  font-size: 16px;
+}
+.projectNav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding-inline: 3px;
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .projectNav button:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+.projectNav span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.storyCatalogue {
+  margin: 0;
+}
+.storyCatalogue figcaption {
+  margin-block-start: 8px;
 }
 .storyWords {
   min-width: 0;
@@ -1458,8 +1500,7 @@ details[open] summary::after {
 .storyWords h3 {
   font-size: clamp(24px, 2.3vw, 36px);
 }
-.storyWords blockquote,
-.reviewSlot {
+.storyWords blockquote {
   margin: 20px 0 12px;
   border-inline-start: 2px solid #91734f;
   padding-inline-start: 16px;
@@ -1473,7 +1514,9 @@ details[open] summary::after {
 .storyWords .inlineLinks {
   margin-block-start: 14px;
 }
-.previewLabel,
+.previewLabel {
+  font-weight: 700;
+}
 .storyTranslation {
   font-weight: 700;
   margin-block-end: 10px;
@@ -1533,6 +1576,11 @@ details[open] summary::after {
   min-height: 0;
 }
 @media (max-width: 760px) {
+  .storySectionHead {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: start;
+  }
   .storySpread {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
@@ -1575,7 +1623,8 @@ html[dir="rtl"] .quotePaper,
 }
 html[dir="rtl"] .lucide-arrow-up-right,
 html[dir="rtl"] .lucide-arrow-right,
-html[dir="rtl"] .lucide-chevron-right {
+html[dir="rtl"] .lucide-chevron-right,
+html[dir="rtl"] .projectNav .lucide-chevron-left {
   transform: scaleX(-1);
 }
 @media (max-width: 1000px) {

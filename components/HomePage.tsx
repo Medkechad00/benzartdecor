@@ -1,6 +1,6 @@
 import type { Language } from "@/lib/languages";
 import { paths, tablePath, translationReady } from "@/lib/languages";
-import { catalog, review } from "@/lib/db";
+import { catalog } from "@/lib/db";
 import { publishedStories } from "@/lib/story-data";
 import { Picture, Action } from "./Site";
 import { ClientStories } from "./ClientStories";
@@ -27,11 +27,6 @@ export async function HomePage({ lang }: { lang: Language }) {
     natural = dining.find((m) => m.slug === "bords-naturels"),
     round = coffee.find((m) => m.slug === "ronde-fumee");
   const hero = clear ?? dining[0] ?? coffee[0];
-  const previewModel = review
-    ? (models.find(
-        (m) => m.slug === "rive-transparente" && m.config.images.length >= 3,
-      ) ?? models.find((m) => m.config.images.length))
-    : undefined;
   function photo(m: Model, path?: string) {
     const i = Math.max(
       0,
@@ -187,12 +182,7 @@ export async function HomePage({ lang }: { lang: Language }) {
           })}
         </ol>
       </section>
-      <ClientStories
-        lang={lang}
-        stories={stories}
-        models={allModels}
-        previewModel={previewModel}
-      />
+      <ClientStories lang={lang} stories={stories} models={allModels} />
       <section className="wrap section guideShelf">
         <h2>{t.guides}</h2>
         {[

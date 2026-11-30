@@ -1,6 +1,8 @@
 // Contrôle du build SITE_LIVE=true servi localement, avec la base de démonstration.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { models } from "../supabase/demo/catalogue.mjs";
 const origin = "http://127.0.0.1:3105";
@@ -36,13 +38,29 @@ try {
     await pause(200);
   }
   const get = (path) => fetch(origin + path);
+  // Les exemples locaux doivent rester hors du HTML, du flux React et du JavaScript public.
+  const sampleText =
+    /Sur la photo, je n’arrivais|I couldn’t quite picture|من الصورة، لم|On tenait à garder|We really wanted to keep|أردنا أن نحتفظ|الصالون عندنا شوية ضيق|Notre salon est un peu étroit|Our living room’s a bit narrow/;
+  const chunks = ".next/static/chunks";
+  for (const file of readdirSync(chunks, { recursive: true })) {
+    if (file.endsWith(".js"))
+      assert.doesNotMatch(
+        readFileSync(join(chunks, file), "utf8"),
+        sampleText,
+        file,
+      );
+  }
   for (const path of ["/", "/en/", "/ar/"]) {
     const home = await get(path);
     assert.equal(home.status, 200);
     const markup = await home.text();
+    assert.doesNotMatch(markup, sampleText);
+    const rsc = await fetch(origin + path, { headers: { RSC: "1" } });
+    assert.match(rsc.headers.get("content-type") ?? "", /text\/x-component/);
+    assert.doesNotMatch(await rsc.text(), sampleText);
     assert.doesNotMatch(
       markup,
-      /clientPreview|Aperçu de démonstration|Demo preview|معاينة تجريبية/,
+      /previewLabel|Témoignages de démonstration|Demo testimonials|آراء تجريبية/,
     );
     const section = markup.match(
       /<section id="chez-nos-clients"[^>]*>([\s\S]*?)<\/section>/,

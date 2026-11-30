@@ -13,7 +13,8 @@ import {
   guideId,
   type Language,
 } from "@/lib/languages";
-import { publishedStories, storyPath } from "@/lib/client-stories";
+import { publishedStories as readStories } from "@/lib/story-data";
+import { storyTitle, storyPath } from "@/lib/client-stories";
 import { meta } from "@/lib/meta";
 import labels from "@/lib/nav-copy.json";
 import articles from "@/lib/article-copy.json";
@@ -30,7 +31,10 @@ import { StoryPage } from "./StoryPage";
 type Lang = Exclude<Language, "fr">;
 export type Props = { params: Promise<{ segments: string[] }> };
 export async function staticParams(lang: Lang) {
-  const models = await catalog();
+  const [models, publishedStories] = await Promise.all([
+    catalog(),
+    readStories(),
+  ]);
   return [
     ...pageIds
       .filter(
@@ -44,6 +48,7 @@ export async function staticParams(lang: Lang) {
   ].map((p) => ({ segments: p.split("/").slice(2, -1) }));
 }
 async function resolve(lang: Lang, props: Props) {
+  const publishedStories = await readStories();
   const { segments } = await props.params,
     path = "/" + lang + "/" + segments.join("/") + "/",
     id = pageId(path, lang);
@@ -75,8 +80,8 @@ export async function translatedMeta(lang: Lang, props: Props) {
   if (r.kind === "story") {
     const s = r.story;
     return meta(
-      s.copy[lang].title,
-      s.copy[lang].description,
+      storyTitle(s, lang),
+      (s.translations[lang] || s.original).slice(0, 165),
       r.path,
       Object.fromEntries(languages.map((l) => [l, storyPath(s, l)])),
       lang,
@@ -161,7 +166,7 @@ export async function TranslatedPage({
       </div>
     );
   }
-  if (r.kind === "story") return <StoryPage lang={lang} slug={r.story.slug} />;
+  if (r.kind === "story") return <StoryPage lang={lang} slug={r.story.id} />;
   switch (r.id) {
     case "home":
       return <HomePage lang={lang} />;

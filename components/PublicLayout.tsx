@@ -11,7 +11,8 @@ import {
   modelLinks,
   type Language,
 } from "@/lib/languages";
-import { publishedStories, storyPath } from "@/lib/client-stories";
+import { publishedStories as readStories } from "@/lib/story-data";
+import { storyPath } from "@/lib/client-stories";
 import nav from "@/lib/nav-copy.json";
 export async function PublicLayout({
   lang,
@@ -20,7 +21,11 @@ export async function PublicLayout({
   lang: Language;
   children: React.ReactNode;
 }) {
-  const [models, s] = await Promise.all([catalog(), settings()]),
+  const [models, s, publishedStories] = await Promise.all([
+      catalog(),
+      settings(),
+      readStories(),
+    ]),
     t = nav[lang];
   const entries = [
     ...pageIds

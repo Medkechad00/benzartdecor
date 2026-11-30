@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { publicModel } from "@/lib/publication";
 import { admin, review, Problem, db, service } from "@/lib/db";
+import { storySchema, remainingPhotos } from "@/lib/client-stories";
 import { modelSchema, phoneSchema } from "@/lib/domain";
 import { json, fail, body, sameOrigin, noStore, quota } from "@/lib/http";
 import { quote, submit } from "@/lib/intake";
@@ -56,6 +57,17 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         return json(await quote(p));
       case "demande":
         return json(await submit(req, p));
+      case "admin/temoignage/photo/reserver":
+        return json(
+          await reserveUpload(
+            req,
+            p,
+            true,
+            z.object({ storyId: z.uuid() }).parse(p).storyId,
+          ),
+        );
+      case "admin/temoignage/photo/valider":
+        return json(await finishUpload(req, p, true, true));
       case "photo/reserver":
       case "admin/photo/reserver":
         return json(await reserveUpload(req, p, a.startsWith("admin")));
@@ -64,6 +76,29 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         return json(await finishUpload(req, p, a.startsWith("admin")));
     }
     const { client, user } = await admin();
+    if (a === "admin/temoignage") {
+      const story = storySchema.parse(p);
+      const saved = await client.rpc("save_client_story", { p_story: story });
+      if (saved.error) {
+        const cap = /story_capacity:(\d)/.exec(saved.error.message);
+        if (cap) throw new Problem(400, remainingPhotos(3 - Number(cap[1])));
+        if (saved.error.message.includes("story_incomplete"))
+          throw new Problem(
+            400,
+            "Pour publier, choisissez le modèle, saisissez le témoignage et ajoutez au moins une photo de la table installée chez ce client. Confirmez son accord pour le texte et les photos.",
+          );
+        if (saved.error.message.includes("status_conflict"))
+          throw new Problem(
+            409,
+            "Une autre modification a été enregistrée. Rechargez le témoignage avant de réessayer.",
+          );
+        throw saved.error;
+      }
+      revalidateTag("temoignages", { expire: 0 });
+      revalidatePath("/", "layout");
+      revalidatePath("/sitemap.xml");
+      return json({ version: saved.data });
+    }
     if (a === "admin/modele") {
       const m = modelSchema.parse(p);
       if (m.status === "publie" && !publicModel(m, review))
@@ -161,6 +196,25 @@ export async function GET(req: NextRequest, ctx: Ctx) {
   try {
     const action = (await ctx.params).action.join("/"),
       { client } = await admin();
+    if (action === "admin/temoignage-photo") {
+      const id = z.uuid().parse(req.nextUrl.searchParams.get("id"));
+      const photo = z.uuid().parse(req.nextUrl.searchParams.get("photo"));
+      const row = await client
+        .from("client_stories")
+        .select("id")
+        .eq("id", id)
+        .contains("photos", [photo])
+        .maybeSingle();
+      if (row.error) throw row.error;
+      if (!row.data) throw new Problem(404, "Photo introuvable.");
+      const file = await service()
+        .storage.from("temoignages")
+        .download(id + "/" + photo + ".webp");
+      if (file.error) throw new Problem(404, "Photo introuvable.");
+      return new Response(file.data, {
+        headers: { ...noStore, "Content-Type": "image/webp" },
+      });
+    }
     if (action === "admin/image") {
       const id = z.uuid().parse(req.nextUrl.searchParams.get("id"));
       const row = await client

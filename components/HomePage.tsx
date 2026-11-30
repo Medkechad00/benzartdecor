@@ -1,7 +1,7 @@
 import type { Language } from "@/lib/languages";
 import { paths, tablePath, translationReady } from "@/lib/languages";
 import { catalog, review } from "@/lib/db";
-import { stories, reviews } from "@/lib/client-stories";
+import { publishedStories } from "@/lib/story-data";
 import { Picture, Action } from "./Site";
 import { ClientStories } from "./ClientStories";
 import { photoAlt, words } from "@/lib/words";
@@ -14,9 +14,13 @@ export function splitCopy(s: string) {
   return match ? [match[1], match[2]] : [s, ""];
 }
 export async function HomePage({ lang }: { lang: Language }) {
+  const [allModels, stories] = await Promise.all([
+    catalog(),
+    publishedStories(),
+  ]);
   const t = text[lang],
     p = paths[lang],
-    models = (await catalog()).filter((m) => translationReady(m, lang));
+    models = allModels.filter((m) => translationReady(m, lang));
   const dining = models.filter((m) => m.category === "tables-a-manger"),
     coffee = models.filter((m) => m.category === "tables-basses");
   const clear = dining.find((m) => m.slug === "rive-transparente"),
@@ -24,8 +28,8 @@ export async function HomePage({ lang }: { lang: Language }) {
     round = coffee.find((m) => m.slug === "ronde-fumee");
   const hero = clear ?? dining[0] ?? coffee[0];
   const previewModel = review
-    ? (coffee.find(
-        (m) => m.slug === "riviere-fumee" && m.config.images.length,
+    ? (models.find(
+        (m) => m.slug === "rive-transparente" && m.config.images.length >= 3,
       ) ?? models.find((m) => m.config.images.length))
     : undefined;
   function photo(m: Model, path?: string) {
@@ -186,7 +190,7 @@ export async function HomePage({ lang }: { lang: Language }) {
       <ClientStories
         lang={lang}
         stories={stories}
-        reviews={reviews}
+        models={allModels}
         previewModel={previewModel}
       />
       <section className="wrap section guideShelf">

@@ -28,6 +28,7 @@ export default async function Layout({
             ["Vue d’ensemble", ""],
             ["Demandes", "demandes/"],
             ["Catalogue", "catalogue/"],
+            ["Chez nos clients", "temoignages/"],
             ["Coordonnées", "reglages/"],
           ].map(([n, u]) => (
             <a key={n} href={"/dashboard/" + u}>

@@ -111,9 +111,20 @@ export async function runMaintenance() {
       if (ack.error) throw ack.error;
     }
   }
-  const orphaned=await client.rpc("old_temporary_paths");
-  if(orphaned.error)throw orphaned.error;
-  if(orphaned.data.length){const d=await client.storage.from("temporaires").remove(orphaned.data);if(d.error)throw d.error}
+  const orphaned = await client.rpc("old_temporary_paths");
+  if (orphaned.error) throw orphaned.error;
+  if (orphaned.data.length) {
+    const d = await client.storage.from("temporaires").remove(orphaned.data);
+    if (d.error) throw d.error;
+  }
+  const abandonedStories = await client.rpc("old_story_photos");
+  if (abandonedStories.error) throw abandonedStories.error;
+  if (abandonedStories.data.length) {
+    const removed = await client.storage
+      .from("temoignages")
+      .remove(abandonedStories.data);
+    if (removed.error) throw removed.error;
+  }
   const oldest = await client
     .from("notification_outbox")
     .select("created_at")

@@ -11,6 +11,7 @@ export async function reserveUpload(
   req: Request,
   input: unknown,
   catalogue: boolean,
+  storyId?: string,
 ) {
   const p = z
     .object({
@@ -46,6 +47,7 @@ export async function reserveUpload(
       id,
       owner: hash(owner),
       who,
+      storyId,
       expires: Date.now() + 900000,
       type: p.type,
     }),
@@ -56,11 +58,13 @@ export async function finishUpload(
   req: Request,
   input: unknown,
   catalogue: boolean,
+  storyPhoto = false,
 ) {
   const { ticket } = z.object({ ticket: z.string().max(2048) }).parse(input);
   const t = unseal(ticket);
   const owner = (await cookies()).get("bd-photo")?.value;
   if (
+    Boolean(t.storyId) !== storyPhoto ||
     !owner ||
     t.owner !== hash(owner) ||
     t.expires < Date.now() ||
@@ -70,8 +74,10 @@ export async function finishUpload(
   await quota(req, "decodages", 24, 600);
   const client = service(),
     temp = client.storage.from("temporaires"),
-    final = client.storage.from(catalogue ? "catalogue" : "inspirations");
-  const path = t.id + ".webp";
+    final = client.storage.from(
+      storyPhoto ? "temoignages" : catalogue ? "catalogue" : "inspirations",
+    );
+  const path = (storyPhoto ? t.storyId + "/" : "") + t.id + ".webp";
   if (decoders >= 2)
     throw new Problem(
       429,

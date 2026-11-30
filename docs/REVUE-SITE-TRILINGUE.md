@@ -35,11 +35,18 @@ Les liens ouvrent le serveur de revue sur le port 3000.
 
 Les matières et la livraison dans le récit de fabrication ont des ancres stables `#matieres` et `#livraison` sur la page atelier. Les confirmations s’affichent sur la fiche ou la page projet après l’envoi. Le passage entre langues emporte la référence reçue. Le téléphone, les notes et les photos restent hors URL. Le dashboard et ses notifications sont en français. La préparation privée du PDF utilise la langue de la demande et les libellés de finition enregistrés à l’envoi.
 
-Aucune réalisation client ni aucun avis authentifié ne figurent dans le dossier. En revue locale, « Chez nos clients » présente une photo du catalogue et le modèle correspondant entre les étapes de commande et les guides. Le libellé de démonstration et l’emplacement du témoignage suivent la langue active. Le catalogue de démonstration fourni suffit pour relire cet aperçu. [Capture mobile](recette/chez-nos-clients/mobile.png) · [Capture desktop](recette/chez-nos-clients/desktop.png)
+Le [dashboard des témoignages](http://127.0.0.1:3000/dashboard/temoignages/) permet à Mohamed et Mehdi de créer un brouillon incomplet, associer un modèle, saisir les mots du client dans la langue d’origine et fournir les traductions. Pour publier, le responsable confirme que les photos montrent la table installée chez ce client et que celui-ci autorise la publication du texte et des photos. Le prénom, la ville et les dimensions sont facultatifs.
 
-En production, la publication d’une réalisation documentée ou d’un avis authentique dans `lib/client-stories.ts` active la section au build. Un avis indépendant apparaît sous sa propre rubrique. Lorsque les deux listes publiées sont vides, les guides suivent directement les étapes. L’aperçu local ne crée aucune entrée dans les réalisations ni dans le sitemap.
+La première des trois photos possibles sert de couverture. Les commandes Avancer, Reculer, Remplacer et Supprimer modifient la galerie avant son enregistrement. La publication actualise l’accueil, les réalisations et le sitemap. Repasser en brouillon retire le témoignage et ferme l’accès public à ses photos.
 
-Les deux builds et le contrôle TypeScript ont réussi. Les sept tests ciblés couvrent les trois langues à 390 et 1440 px, l’ordre des sections, le rendu des contenus publiés et le sitemap. Le build `SITE_LIVE=true` servi sur la machine locale a confirmé l’absence de la section sur les trois accueils avec les listes éditoriales vides.
+Le modèle **Rive transparente** fournit les trois vues de l’aperçu local. Le libellé de maquette occupe l’emplacement du texte client. Sur le site public, seuls les témoignages publiés sont présentés. Quand la liste est vide, les guides suivent les étapes de commande. [Capture mobile arabe](recette/temoignages/mobile-ar.png) · [Capture desktop française](recette/temoignages/desktop-fr.png)
+
+## Recette des témoignages
+
+- Les deux builds optimisés ont abouti, ainsi que `npm run typecheck`, les 4 tests d’intégration et les 22 tests Playwright. Chrome a vérifié les trois langues à 390 et 1440 px, les miniatures, le balayage et les flèches du clavier dans le sens de lecture.
+- La recette du dashboard couvre le brouillon vide, les conditions de publication, les galeries de 1 à 3 photos, le remplacement à capacité maximale, le changement de couverture et la suppression. À 2/3, l’ajout de deux fichiers affiche « Il reste une place » et conserve les deux photos. Deux écritures sur la même version ont donné une sauvegarde et un conflit HTTP 409.
+- Le contrôle de production simulée couvre les trois accueils, le sitemap et les URL de photos lors de la publication et du retour en brouillon. Le modèle du catalogue de démonstration y reste nommé sans lien. Pour le rejouer, préparer le build avec `SITE_LIVE=true` et `SITE_URL=http://127.0.0.1:3105`. Dans un terminal avec les variables habituelles de revue locale, exécuter `node tests/production-catalogue.mjs --temoignages`. Reconstruire ensuite le build de revue.
+- La restauration en base isolée a vérifié les empreintes SHA-256 de 42 objets, dont une photo privée associée à un brouillon. Le nettoyage a supprimé une photo ancienne détachée et conservé la photo attachée et la photo récente.
 
 ## Vérifications de la révision trilingue initiale (`442ff0a`)
 
@@ -63,5 +70,5 @@ Les deux builds et le contrôle TypeScript ont réussi. Les sept tests ciblés c
 
 - Faire relire les textes EN et AR, notamment les termes de menuiserie, les modalités de livraison et le devis client.
 - Valider avec l’atelier les dimensions, tarifs, finitions, légendes et droits des photos de chaque modèle destiné au catalogue public.
-- Réunir les photos et autorisations d’une réalisation ou le lien vers un avis authentique pour ouvrir « Chez nos clients ». Confirmer séparément toute ville affichée.
+- Recueillir un témoignage original, les photos de la table chez ce même client et son accord de publication. Vérifier toute traduction et les informations facultatives avec lui.
 - Compléter les identifiants légaux, la conservation des données, les formalités CNDP et les coordonnées de production. Les droits d’utilisation et de diffusion web des polices sont à confirmer pour l’hébergement public.

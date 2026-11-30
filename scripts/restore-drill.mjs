@@ -35,18 +35,23 @@ const start = Date.now(),
 const dump = archive(
   run("pg_dump", ["-U", "supabase_admin", "-Fc", "-d", "postgres"]),
 );
-for (const b of ["catalogue", "inspirations", "temporaires"]) {
+async function archiveBucket(b, prefix = "") {
   for (let offset = 0; ; offset += 100) {
     const batch = ok(
-      await service.storage.from(b).list("", { limit: 100, offset }),
+      await service.storage.from(b).list(prefix, { limit: 100, offset }),
     );
     for (const f of batch) {
+      const path = prefix ? prefix + "/" + f.name : f.name;
+      if (!f.id) {
+        await archiveBucket(b, path);
+        continue;
+      }
       const data = Buffer.from(
-        await ok(await service.storage.from(b).download(f.name)).arrayBuffer(),
+        await ok(await service.storage.from(b).download(path)).arrayBuffer(),
       );
       objects.push({
         bucket: b,
-        path: f.name,
+        path,
         hash: sum(data),
         archive: archive(data),
       });
@@ -54,6 +59,13 @@ for (const b of ["catalogue", "inspirations", "temporaires"]) {
     if (batch.length < 100) break;
   }
 }
+for (const bucketName of [
+  "catalogue",
+  "inspirations",
+  "temporaires",
+  "temoignages",
+])
+  await archiveBucket(bucketName);
 const psql = (db, query) =>
   run("psql", ["-U", "supabase_admin", "-At", "-d", db, "-c", query])
     .toString()
@@ -80,6 +92,7 @@ try {
   }
   for (const table of [
     "public.models",
+    "public.client_stories",
     "public.inquiries",
     "public.inspiration_images",
     "auth.users",
@@ -93,6 +106,13 @@ try {
       psql("postgres", "select count(*) from " + table),
     );
   }
+  assert.equal(
+    psql(
+      db,
+      "select count(*) from public.client_stories s cross join lateral unnest(s.photos) p where not exists(select from storage.objects o where o.bucket_id='temoignages' and o.name=s.id::text||'/'||p::text||'.webp')",
+    ),
+    "0",
+  );
   assert.equal(
     psql(
       db,

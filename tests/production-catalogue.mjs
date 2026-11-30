@@ -60,6 +60,10 @@ try {
         : "Étapes puis guides, sans section client",
     );
   }
+  if (process.argv.includes("--temoignages")) {
+    const { verifyLiveStory } = await import("./production-temoignage.mjs");
+    await verifyLiveStory(origin);
+  }
   const collection = await get("/tables-a-manger/");
   assert.equal(collection.status, 200);
   assert.equal(collection.headers.get("x-robots-tag"), null);

@@ -1,10 +1,14 @@
 import type { MetadataRoute } from "next";
 import { catalog, origin } from "@/lib/db";
 import { languages, paths, pageIds, modelLinks } from "@/lib/languages";
-import { publishedStories, storyPath } from "@/lib/client-stories";
+import { publishedStories as readStories } from "@/lib/story-data";
+import { storyPath } from "@/lib/client-stories";
 export const revalidate = 60;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const models = await catalog();
+  const [models, publishedStories] = await Promise.all([
+    catalog(),
+    readStories(),
+  ]);
   const urls = [
     ...languages.flatMap((l) =>
       pageIds

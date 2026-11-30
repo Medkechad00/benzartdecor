@@ -71,16 +71,18 @@ export function track(
   )
     vercelTrack(name, params);
 }
-export async function upload(file: File, isAdmin = false) {
+export async function upload(file: File, isAdmin = false, storyId?: string) {
   if (
     !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
     file.size > 8388608
   )
     throw Error("Choisissez un JPEG, PNG ou WebP de 8 Mio maximum.");
-  const prefix = (isAdmin ? "admin/" : "") + "photo/";
+  const prefix = storyId
+    ? "admin/temoignage/photo/"
+    : (isAdmin ? "admin/" : "") + "photo/";
   const { url, ticket } = await post<{ url: string; ticket: string }>(
     prefix + "reserver",
-    { type: file.type, size: file.size },
+    { type: file.type, size: file.size, storyId },
   );
   const put = await fetch(url, {
     method: "PUT",

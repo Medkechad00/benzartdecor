@@ -1,86 +1,73 @@
 import { test, expect } from "@playwright/test";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { ClientStories } from "@/components/ClientStories";
-import type { Review, Story } from "@/lib/client-stories";
 import copy from "@/lib/home-copy.json";
-
 for (const lang of ["fr", "en", "ar"] as const) {
-  test(`Aperçu local du témoignage · ${lang}`, async ({ page }) => {
-    const t = copy[lang];
-    for (const width of [390, 1440]) {
-      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-      await page.goto(lang === "fr" ? "/" : "/" + lang + "/");
-      const preview = page.locator(".orderSection + #chez-nos-clients");
-      await expect(preview.locator("h2")).toHaveText(t.clients);
-      await expect(preview.locator(".previewLabel")).toHaveText(t.demoPreview);
-      await expect(preview.locator("h3")).toHaveText("Rivière fumée");
-      await expect(preview.locator(".reviewSlot")).toHaveText(t.reviewSlot);
-      await expect(preview.locator("a, blockquote, q, cite")).toHaveCount(0);
-      await expect(
-        page.locator("#chez-nos-clients + .guideShelf h2"),
-      ).toHaveText(t.guides);
-      const photo = preview.locator("img");
-      await photo.scrollIntoViewIfNeeded();
-      expect(
-        await photo.evaluate(async (img) => {
-          if (!(img instanceof HTMLImageElement)) return false;
-          await img.decode();
-          return (
-            img.naturalWidth > 0 &&
-            img.alt.length > 0 &&
-            img.currentSrc.includes("riviere-fumee.webp")
+  test(
+    "Aperçu local et galerie à trois vues · " + lang,
+    async ({ browser }) => {
+      for (const width of [390, 1440]) {
+        const ctx = await browser.newContext({
+          viewport: { width, height: width === 390 ? 844 : 900 },
+          hasTouch: width === 390,
+          isMobile: width === 390,
+        });
+        try {
+          const page = await ctx.newPage();
+          await page.goto(
+            "http://127.0.0.1:3000/" + (lang === "fr" ? "" : lang + "/"),
           );
-        }),
-      ).toBe(true);
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBe(width);
-    }
-  });
-}
-
-test("Publication éditoriale · brouillon, projet seul, avis indépendant et avis associé", () => {
-  const text = {
-    title: "TITRE_TEST",
-    description: "DESCRIPTION_TEST",
-    alt: "ALT_TEST",
-  };
-  const story: Story = {
-    id: "test",
-    slug: "test",
-    published: true,
-    model: "MODELE_TEST",
-    dimensions: "",
-    image: "/test.webp",
-    copy: { fr: text, en: text, ar: text },
-  };
-  const review: Review = {
-    published: true,
-    original: "TEXTE_SOURCE_TEST",
-    language: "fr",
-    google: "https://example.test/",
-  };
-  const render = (stories: Story[], reviews: Review[]) =>
-    renderToStaticMarkup(
-      createElement(ClientStories, { lang: "fr", stories, reviews }),
-    );
-  expect(render([], [])).toBe("");
-  expect(
-    render([{ ...story, published: false }], [{ ...review, published: false }]),
-  ).toBe("");
-  const project = render([story], []);
-  expect(project).toContain(text.title);
-  expect(project).toContain("/realisations/test/");
-  expect(project).not.toContain("blockquote");
-  const independent = render([], [review]);
-  expect(independent).toContain("Avis de nos clients");
-  expect(independent).toContain(review.original);
-  expect(independent).not.toContain("/realisations/");
-  const linked = render([story], [{ ...review, storyId: story.id }]);
-  expect(linked).toMatch(
-    /<article>[\s\S]*<blockquote>[\s\S]*<\/blockquote><\/article>/,
+          const section = page.locator(".orderSection + #chez-nos-clients");
+          await expect(section.locator("h2")).toHaveText(copy[lang].clients);
+          await expect(section.locator(".previewLabel")).toHaveText(
+            copy[lang].demoPreview,
+          );
+          await expect(section.locator(".reviewSlot")).toHaveText(
+            copy[lang].reviewSlot,
+          );
+          await expect(section.locator("h3")).toHaveText("Rive transparente");
+          await expect(section.locator(".textlink")).toHaveAttribute(
+            "href",
+            new RegExp("rive-transparente/$"),
+          );
+          await expect(
+            page.locator("#chez-nos-clients + .guideShelf h2"),
+          ).toHaveText(copy[lang].guides);
+          const options = section.locator(".storyThumbs button"),
+            cover = section.locator(".storyCover");
+          await expect(options).toHaveCount(3);
+          if (width === 1440) {
+            await options.first().focus();
+            await page.keyboard.press(
+              lang === "ar" ? "ArrowLeft" : "ArrowRight",
+            );
+          } else {
+            await cover.scrollIntoViewIfNeeded();
+            const box = (await cover.boundingBox())!;
+            const y = box.y + box.height / 2,
+              x = box.x + box.width / 2,
+              delta = lang === "ar" ? 75 : -75;
+            const cdp = await ctx.newCDPSession(page);
+            for (const [type, offset] of [
+              ["touchStart", 0],
+              ["touchMove", delta / 2],
+              ["touchMove", delta],
+              ["touchEnd", delta],
+            ] as const)
+              await cdp.send("Input.dispatchTouchEvent", {
+                type,
+                touchPoints: type === "touchEnd" ? [] : [{ x: x + offset, y }],
+              });
+          }
+          await expect(options.nth(1)).toHaveAttribute("aria-pressed", "true");
+          await expect(cover).toHaveAttribute("src", /rive-detail/);
+          await options.last().click();
+          await expect(cover).toHaveAttribute("src", /rive-face/);
+          expect(
+            await page.evaluate(() => document.documentElement.scrollWidth),
+          ).toBe(width);
+        } finally {
+          await ctx.close();
+        }
+      }
+    },
   );
-  expect(linked).not.toContain("Avis de nos clients");
-  expect(linked).not.toContain(copy.fr.demoPreview);
-});
+}

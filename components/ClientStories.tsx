@@ -1,116 +1,148 @@
-import { storyPath, type Story, type Review } from "@/lib/client-stories";
+import { storyPath, type Story } from "@/lib/client-stories";
 import type { Model } from "@/lib/domain";
 import { photoAlt } from "@/lib/words";
-import { languageNames, type Language } from "@/lib/languages";
+import { languageNames, modelLinks, type Language } from "@/lib/languages";
 import copy from "@/lib/home-copy.json";
-import { Picture } from "./Site";
+import { StoryGallery } from "./StoryGallery";
 
+export function ClientStoryCard({
+  lang,
+  story,
+  model,
+  detail = false,
+}: {
+  lang: Language;
+  story?: Story;
+  model?: Model;
+  detail?: boolean;
+}) {
+  const t = copy[lang],
+    name = model?.name ?? story?.model_name ?? "";
+  const link = model && modelLinks(model)[lang];
+  const photos = story
+    ? story.photos.map((photo, i) => ({
+        src: "/photos-clients/" + story.id + "/" + photo + "/",
+        alt:
+          name +
+          " · " +
+          { fr: "Vue", en: "View", ar: "صورة" }[lang] +
+          " " +
+          (i + 1),
+      }))
+    : (model?.config.images ?? [])
+        .slice(0, 3)
+        .map((p, i) => ({
+          src: "/media/" + p.path,
+          alt: photoAlt(model!, i, lang),
+        }));
+  if (!photos.length) return null;
+  const translated =
+    story && story.language !== lang && story.translations[lang]?.trim()
+      ? story.translations[lang]
+      : null;
+  return (
+    <article className="storySpread">
+      <div className="storyWords">
+        {!story && <p className="previewLabel">{t.demoPreview}</p>}
+        <h3>
+          <bdi>{name}</bdi>
+        </h3>
+        {story ? (
+          <>
+            {translated && (
+              <p className="storyTranslation">
+                {{ fr: "Traduction", en: "Translation", ar: "ترجمة" }[lang]}
+              </p>
+            )}
+            <blockquote lang={translated ? lang : story.language} dir="auto">
+              {translated || story.original}
+            </blockquote>
+            {translated && (
+              <details>
+                <summary>
+                  {
+                    {
+                      fr: "Lire le texte original",
+                      en: "Read the original",
+                      ar: "اقرأ النص الأصلي",
+                    }[lang]
+                  }{" "}
+                  · {languageNames[story.language]}
+                </summary>
+                <p lang={story.language} dir="auto">
+                  {story.original}
+                </p>
+              </details>
+            )}
+            {(story.first_name || story.city || story.dimensions) && (
+              <p className="storySignature">
+                {[story.first_name, story.city, story.dimensions]
+                  .filter(Boolean)
+                  .map((v, i) => (
+                    <span key={i}>
+                      {i > 0 ? " · " : ""}
+                      <bdi>{v}</bdi>
+                    </span>
+                  ))}
+              </p>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="reviewSlot">{t.reviewSlot}</p>
+            <p>{t.cataloguePhoto}</p>
+          </>
+        )}
+        <div className="inlineLinks">
+          {link && (
+            <a className="textlink" href={link}>
+              {t.view} {lang === "ar" ? "↖" : "↗"}
+            </a>
+          )}
+          {story && !detail && <a href={storyPath(story, lang)}>{t.explore}</a>}
+        </div>
+      </div>
+      <StoryGallery
+        key={photos.map((p) => p.src).join("|")}
+        lang={lang}
+        photos={photos}
+      />
+    </article>
+  );
+}
 export function ClientStories({
   lang,
   stories,
-  reviews,
+  models,
   previewModel,
 }: {
   lang: Language;
   stories: Story[];
-  reviews: Review[];
+  models: Model[];
   previewModel?: Model;
 }) {
-  const t = copy[lang];
-  const publishedStories = stories.filter((s) => s.published);
-  const publishedReviews = reviews.filter((r) => r.published);
-  if (!publishedStories.length && !publishedReviews.length) {
-    if (!previewModel) return null;
-    return (
-      <section
-        id="chez-nos-clients"
-        className="clientPreview"
-        aria-labelledby="client-preview-title"
-      >
-        <div className="wrap clientPreviewLayout">
-          <div className="clientPreviewHeading">
-            <p className="previewLabel">{t.demoPreview}</p>
-            <h2 id="client-preview-title">{t.clients}</h2>
-          </div>
-          <div className="clientPreviewPhoto">
-            <Picture
-              photo={{
-                ...previewModel.config.images[0],
-                alt: photoAlt(previewModel, 0, lang),
-              }}
-            />
-          </div>
-          <div className="clientPreviewDetails">
-            <p>{t.cataloguePhoto}</p>
-            <h3>
-              <bdi>{previewModel.name}</bdi>
-            </h3>
-            <p className="reviewSlot">{t.reviewSlot}</p>
-          </div>
-        </div>
-      </section>
-    );
-  }
-  const review = (r: Review) => (
-    <blockquote key={r.google}>
-      {r.translation?.[lang] && r.language !== lang && (
-        <p>
-          {{ fr: "Traduction", en: "Translation", ar: "ترجمة" }[lang]} ·{" "}
-          {r.translation[lang]}
-        </p>
-      )}
-      <p lang={r.language} dir="auto">
-        {r.original}
-      </p>
-      <a href={r.google}>
-        {t.review} · {languageNames[r.language]}
-      </a>
-    </blockquote>
-  );
+  if (!stories.length && !previewModel) return null;
   return (
-    <section id="chez-nos-clients" className="wrap section">
-      {publishedStories.length > 0 && (
-        <>
-          <h2>{t.clients}</h2>
-          {publishedStories.map((s) => (
-            <article key={s.id}>
-              <img src={s.image} alt={s.copy[lang].alt} />
-              <h3>{s.copy[lang].title}</h3>
-              <p>
-                {s.model} · <bdi>{s.dimensions}</bdi>
-                {s.city &&
-                  " · " +
-                    {
-                      fr: "Livrée à ",
-                      en: "Delivered to ",
-                      ar: "تمّ التسليم في ",
-                    }[lang] +
-                    s.city}
-              </p>
-              <a href={storyPath(s, lang)}>{t.explore}</a>
-              {publishedReviews.filter((r) => r.storyId === s.id).map(review)}
-            </article>
-          ))}
-        </>
-      )}
-      {publishedReviews.some(
-        (r) => !publishedStories.some((s) => s.id === r.storyId),
-      ) && (
-        <>
-          <h2>
-            {
-              {
-                fr: "Avis de nos clients",
-                en: "Client reviews",
-                ar: "آراء زبنائنا",
-              }[lang]
-            }
-          </h2>
-          {publishedReviews
-            .filter((r) => !publishedStories.some((s) => s.id === r.storyId))
-            .map(review)}
-        </>
-      )}
+    <section
+      id="chez-nos-clients"
+      className="clientStorySection"
+      aria-labelledby="clients-heading"
+    >
+      <div className="wrap">
+        <h2 id="clients-heading">{copy[lang].clients}</h2>
+        {stories.length ? (
+          stories.map((story) => (
+            <ClientStoryCard
+              key={story.id}
+              lang={lang}
+              story={story}
+              model={models.find((m) => m.id === story.model_id)}
+            />
+          ))
+        ) : (
+          <ClientStoryCard lang={lang} model={previewModel} />
+        )}
+      </div>
     </section>
   );
 }

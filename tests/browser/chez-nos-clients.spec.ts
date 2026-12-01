@@ -102,6 +102,13 @@ for (const lang of ["fr", "en", "ar"] as const) {
           );
           await expect(counter).toHaveText("1 / 3");
           await expect(thumbs).toHaveCount(3);
+          if (mobile) {
+            // Exercise native taps before the synthetic CDP swipe sequence.
+            await next.tap();
+            await expect(heading).toHaveText("Bords naturels");
+            await previous.tap();
+            await expect(heading).toHaveText("Rive transparente");
+          }
           async function checkText(
             originalLocale: string,
             source: string,
@@ -138,7 +145,7 @@ for (const lang of ["fr", "en", "ar"] as const) {
           expect(nextBox.x > prevBox.x).toBe(!rtl);
           expect(await arrowPointsRight(previous)).toBe(rtl);
           expect(await arrowPointsRight(next)).toBe(!rtl);
-          if (mobile) await next.tap();
+          if (mobile) await next.click();
           else {
             await next.focus();
             await next.press("Enter");
@@ -156,7 +163,7 @@ for (const lang of ["fr", "en", "ar"] as const) {
             paths[lang].collection + "bords-naturels/",
           );
           await checkText("fr", bords, lang === "fr");
-          if (mobile) await next.tap();
+          if (mobile) await next.click();
           else await next.press(forwardKey);
           await expect(heading).toHaveText("Ronde fumée");
           await expect(counter).toHaveText("3 / 3");
@@ -167,7 +174,7 @@ for (const lang of ["fr", "en", "ar"] as const) {
             paths[lang].coffee + "ronde-fumee/",
           );
           await checkText("ary", darija, rtl);
-          if (mobile) await previous.tap();
+          if (mobile) await previous.click();
           else await previous.press(rtl ? "ArrowRight" : "ArrowLeft");
           await expect(counter).toHaveText("2 / 3");
           await previous.click();

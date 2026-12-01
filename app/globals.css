@@ -1519,7 +1519,7 @@ details[open] summary::after {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.storyWords h3 {
+.storyWords .storyName {
   font-size: clamp(24px, 2.3vw, 36px);
 }
 .storyWords blockquote {

@@ -23,9 +23,11 @@ const navigation = {
 export function StoryProjects({
   projects,
   lang,
+  heading = "h3",
 }: {
   projects: StoryProject[];
   lang: Language;
+  heading?: "h2" | "h3";
 }) {
   const [index, setIndex] = useState(0);
   const count = projects.length;
@@ -35,15 +37,16 @@ export function StoryProjects({
   const t = navigation[lang];
   const rtl = lang === "ar";
   const forwardKey = rtl ? "ArrowLeft" : "ArrowRight";
+  const Heading = heading;
   const move = (step: number) =>
     setIndex((i) => ((i < count ? i : 0) + step + count) % count);
 
   return (
     <article className="storySpread">
       <div className="storyWords">
-        <h3 aria-live="polite" aria-atomic="true">
+        <Heading className="storyName" aria-live="polite" aria-atomic="true">
           <bdi>{project.name}</bdi>
-        </h3>
+        </Heading>
         {count > 1 && (
           <div
             role="group"

@@ -134,6 +134,7 @@ export function ClientStoryCard({
   return (
     <StoryProjects
       lang={lang}
+      heading="h2"
       projects={[projectFor(lang, story, model, detail)]}
     />
   );

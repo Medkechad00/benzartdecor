@@ -20,7 +20,7 @@ import labels from "@/lib/nav-copy.json";
 import articles from "@/lib/article-copy.json";
 import home from "@/lib/home-copy.json";
 import { words, photoAlt } from "@/lib/words";
-import { Picture } from "./Site";
+import { Crumbs, DiningModels, Picture } from "./Site";
 import { Product } from "./Product";
 import { Delivery, ProductNotes } from "./Delivery";
 import { HomePage } from "./HomePage";
@@ -187,35 +187,46 @@ export async function TranslatedPage({
       const dining = r.id === "collection",
         guide = guideId(dining ? "tables-a-manger" : "tables-basses");
       return (
-        <div className="wrap">
-          <a className="crumb" href={p.home}>
-            {t.home}
-          </a>
+        <div className={dining ? "wrap diningCollection" : "wrap"}>
+          {dining ? (
+            <Crumbs lang={lang} items={[[t.collection]]} />
+          ) : (
+            <a className="crumb" href={p.home}>
+              {t.home}
+            </a>
+          )}
           <div className="pageIntro">
             <h1>{dining ? w.collectionTitle : articles[lang].coffee[0]}</h1>
             <p>{dining ? w.collectionIntro : articles[lang].coffee[1]}</p>
           </div>
-          <div className="modelGrid">
-            {models.map((m, i) => (
-              <a className="card" href={tablePath(m, lang)} key={m.id}>
-                <div className="cardPhoto">
-                  <Picture
-                    priority={i === 0}
-                    photo={{ ...m.config.images[0], alt: photoAlt(m, 0, lang) }}
-                  />
-                </div>
-                <div className="cardTitle">
-                  <h2>
-                    <bdi>{m.name}</bdi>
-                  </h2>
-                </div>
-                <p>{m.config.translations![lang]!.title}</p>
-                <span className="textlink">
-                  {w.view} {lang === "ar" ? "↖" : "↗"}
-                </span>
-              </a>
-            ))}
-          </div>
+          {dining ? (
+            <DiningModels lang={lang} models={models} />
+          ) : (
+            <div className="modelGrid">
+              {models.map((m, i) => (
+                <a className="card" href={tablePath(m, lang)} key={m.id}>
+                  <div className="cardPhoto">
+                    <Picture
+                      priority={i === 0}
+                      photo={{
+                        ...m.config.images[0],
+                        alt: photoAlt(m, 0, lang),
+                      }}
+                    />
+                  </div>
+                  <div className="cardTitle">
+                    <h2>
+                      <bdi>{m.name}</bdi>
+                    </h2>
+                  </div>
+                  <p>{m.config.translations![lang]!.title}</p>
+                  <span className="textlink">
+                    {w.view} {lang === "ar" ? "↖" : "↗"}
+                  </span>
+                </a>
+              ))}
+            </div>
+          )}
           <div className="noteBlock">
             <a className="textlink" href={p[guide]}>
               {t[guide]}

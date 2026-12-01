@@ -1,7 +1,8 @@
-import { paths, type Language } from "@/lib/languages";
+import { paths, tablePath, type Language } from "@/lib/languages";
 import nav from "@/lib/nav-copy.json";
 import Image from "next/image";
 import { ArrowUpRight, ArrowRight, ChevronRight } from "lucide-react";
+import { words, photoAlt } from "@/lib/words";
 import { categories, modelPath, type Model, type Photo } from "@/lib/domain";
 export function Action({
   href,
@@ -61,32 +62,93 @@ export function Picture({
     />
   );
 }
-export function Crumbs({ items }: { items: [string, string?][] }) {
+export function Crumbs({
+  items,
+  lang = "fr",
+}: {
+  items: [string, string?][];
+  lang?: Language;
+}) {
   return (
-    <nav className="crumb" aria-label="Fil d’Ariane">
-      <a href="/">Accueil</a>
+    <nav className="crumb" aria-label={words[lang].breadcrumbs}>
+      <a href={paths[lang].home}>{nav[lang].home}</a>
       {items.map(([t, h]) => (
         <span key={t}>
           <ChevronRight size={12} />
-          {h ? <a href={h}>{t}</a> : t}
+          {h ? <a href={h}>{t}</a> : <span aria-current="page">{t}</span>}
         </span>
       ))}
     </nav>
   );
 }
-export function ModelCard({ m }: { m: Model }) {
+export function ModelCard({
+  m,
+  lang = "fr",
+  priority = false,
+}: {
+  m: Model;
+  lang?: Language;
+  priority?: boolean;
+}) {
+  const view = words[lang].view;
   return (
-    <a className="card" href={modelPath(m)} aria-label={"Voir " + m.name}>
+    <a
+      className="card"
+      href={tablePath(m, lang)}
+      aria-label={lang === "fr" ? "Voir " + m.name : view + " · " + m.name}
+    >
       <div className="cardPhoto">
-        <Picture photo={m.config.images[0]} />
+        <Picture
+          photo={{ ...m.config.images[0], alt: photoAlt(m, 0, lang) }}
+          priority={priority}
+        />
       </div>
       <div className="cardTitle">
-        <h3>{m.name}</h3>
-        <ArrowUpRight size={24} />
+        <h3>
+          <bdi>{m.name}</bdi>
+        </h3>
+        <ArrowUpRight aria-hidden="true" size={24} />
       </div>
-      <p>{m.config.finish}</p>
-      <span className="textlink">Voir le modèle ↗</span>
+      <p>
+        {lang === "fr" ? m.config.finish : m.config.translations?.[lang]?.title}
+      </p>
+      <span className="textlink">
+        {view} {lang === "ar" ? "↖" : "↗"}
+      </span>
     </a>
+  );
+}
+
+export function DiningModels({
+  models,
+  lang,
+}: {
+  models: Model[];
+  lang: Language;
+}) {
+  const count = models.length;
+  const label = {
+    fr: count === 1 ? "1 modèle" : count + " modèles",
+    en: count === 1 ? "1 model" : count + " models",
+    ar:
+      "الطاولات المعروضة (" +
+      new Intl.NumberFormat("ar-MA", { numberingSystem: "arab" }).format(
+        count,
+      ) +
+      ")",
+  }[lang];
+  return (
+    <section aria-labelledby="dining-models-title">
+      <div className="sectionHead">
+        <h2 id="dining-models-title">{words[lang].models}</h2>
+        <span>{label}</span>
+      </div>
+      <div className="modelGrid">
+        {models.map((m, i) => (
+          <ModelCard m={m} lang={lang} priority={i === 0} key={m.id} />
+        ))}
+      </div>
+    </section>
   );
 }
 export function CollectionLinks() {

@@ -105,7 +105,9 @@ for (const c of cases) {
       await expect(page).toHaveURL(base + c.guide);
       await page.locator('article a.btn[href="' + c.model + '"]').click();
       await expect(inputs.first()).toHaveValue("217");
-      await expect(page.locator(".estimate strong")).not.toContainText("MAD");
+      await expect(page.locator(".estimate strong")).toContainText(
+        /14\D?714.*17\D?867.*MAD/,
+      );
       await inputs.first().fill("200");
       await expect(page.locator(".estimate strong")).toContainText("MAD");
       await expect(page.locator(".estimate")).toContainText(c.excluded);
@@ -235,7 +237,9 @@ test("Le guide budget compare à dimensions égales", async ({ page }) => {
   await expect(page.locator("article")).not.toContainText("14 000");
   await links.nth(1).click();
   await expect(page.getByLabel("Longueur (cm)")).toHaveValue("200");
-  await expect(page.locator(".estimate strong")).toContainText("sur devis");
+  await expect(page.locator(".estimate strong")).toHaveText(
+    /15\D?215 à 18\D?795 MAD/,
+  );
 });
 test("Projet sur mesure sans photo", async ({ page }) => {
   await page.goto("/projet-sur-mesure/");

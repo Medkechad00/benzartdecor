@@ -3,6 +3,8 @@ import type { Dims, Model } from "./domain";
 
 const fr = {
   collection: "Tables à manger",
+  models: "Les modèles",
+  breadcrumbs: "Fil d’Ariane",
   home: "Accueil",
   delivery: "Livraison",
   guide: "Guide des dimensions · table à manger",
@@ -11,7 +13,7 @@ const fr = {
   skip: "Aller au contenu",
   collectionTitle: "Tables à manger en noyer massif sur mesure",
   collectionIntro:
-    "Choisissez un plateau de noyer massif à bords naturels ou un modèle qui associe le bois à la résine transparente.",
+    "Fabriquées à Marrakech, nos tables associent le noyer massif à des bords naturels ou à la résine. Choisissez un modèle pour voir son estimation à vos dimensions.",
   modelTitle: "Table à manger en noyer massif à bords naturels",
   modelIntro:
     "Les contours du plateau suivent ceux du bois. De près, les veines se prolongent jusqu’aux rives, dont le dessin change avec chaque pièce de noyer.",
@@ -95,6 +97,8 @@ const fr = {
 type Words = typeof fr;
 const en: Words = {
   collection: "Dining tables",
+  models: "Models",
+  breadcrumbs: "Breadcrumb",
   home: "Home",
   delivery: "Delivery",
   guide: "Dining table size guide",
@@ -103,7 +107,7 @@ const en: Words = {
   skip: "Skip to content",
   collectionTitle: "Custom walnut dining tables made in Marrakech",
   collectionIntro:
-    "Choose a solid walnut top with natural edges or a design with clear resin. Open a model to see the grain up close, set your dimensions and view an estimate in Moroccan dirhams.",
+    "Made in Marrakech, our solid walnut dining tables come with natural edges or resin details. Choose a design to see an estimate for your dimensions.",
   modelTitle: "Live-edge walnut dining table",
   modelIntro:
     "The edge follows the outline of the wood. The grain and contours vary from one piece to the next.",
@@ -187,15 +191,17 @@ const en: Words = {
 };
 const ar: Words = {
   collection: "طاولات الطعام",
+  models: "التصاميم",
+  breadcrumbs: "مسار التنقل",
   home: "الرئيسية",
   delivery: "التوصيل",
   guide: "دليل مقاسات طاولة الطعام",
   guideLow: "دليل مقاسات طاولة الصالون",
   returnTo: "العودة إلى",
   skip: "انتقل إلى المحتوى",
-  collectionTitle: "طاولات طعام من خشب الجوز حسب الطلب في مراكش",
+  collectionTitle: "طاولات طعام من الجوز الصلب حسب الطلب",
   collectionIntro:
-    "اختر سطحاً من خشب الجوز الصلب بحواف طبيعية أو تصميماً يجمع الخشب والراتنج الشفاف. افتح صفحة الطاولة لمشاهدة التفاصيل وتحديد المقاسات والاطلاع على السعر التقديري بالدرهم المغربي.",
+    "نصنع طاولاتنا في مراكش من خشب الجوز الصلب بحواف طبيعية أو بتفاصيل من الراتنج. اختر التصميم للاطلاع على السعر التقديري حسب مقاساتك.",
   modelTitle: "طاولة طعام من خشب الجوز بحواف طبيعية",
   modelIntro:
     "تتبع الحافة شكل الخشب، وتختلف العروق والانحناءات من قطعة إلى أخرى.",

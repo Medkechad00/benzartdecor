@@ -48,15 +48,39 @@ const photo = z.object({
   width: z.number().int().positive(),
   height: z.number().int().positive(),
 });
+const priceLimit = 1000000000;
 const price = z
   .object({
     finish: text.max(80),
     dims: dimsSchema,
-    min: z.number().int().positive().max(1000000000),
-    max: z.number().int().positive().max(1000000000),
+    min: z.number().int().positive().max(priceLimit),
+    max: z.number().int().positive().max(priceLimit),
     demo: z.boolean(),
+    sizeRule: z
+      .object({
+        from: dimsSchema,
+        to: dimsSchema,
+        variablePercent: z.number().int().min(1).max(100),
+      })
+      .nullish(),
   })
   .refine((p) => p.min <= p.max, "La fourchette est inversée.");
+type Price = z.infer<typeof price>;
+function surface(shape: z.infer<typeof shapeSchema>, d: Dims) {
+  if (shape === "ronde") return (d.diametre ?? 0) ** 2;
+  if (shape === "carree") return (d.cote ?? 0) ** 2;
+  return (d.longueur ?? 0) * (d.largeur ?? 0);
+}
+function scaledPrice(shape: z.infer<typeof shapeSchema>, p: Price, dims: Dims) {
+  const share = p.sizeRule!.variablePercent / 100;
+  const factor =
+    1 + share * (surface(shape, dims) / surface(shape, p.dims) - 1);
+  return {
+    min: Math.max(1, Math.round(p.min * factor)),
+    max: Math.round(p.max * factor),
+    demo: p.demo,
+  };
+}
 export const configSchema = z
   .object({
     title: z.string().trim().max(150).optional(),
@@ -90,6 +114,30 @@ export const configSchema = z
       Object.keys(d).length === fields[v.shape].length;
     if (!valid(v.reference) || v.prices.some((p) => !valid(p.dims)))
       issue("Renseignez les mesures correspondant à la forme.");
+    const rules = v.prices.filter((p) => p.sizeRule);
+    if (new Set(rules.map((p) => p.finish)).size !== rules.length)
+      issue("Définissez une seule plage tarifaire par finition.");
+    for (const p of rules) {
+      const rule = p.sizeRule!;
+      if (
+        !valid(rule.from) ||
+        !valid(rule.to) ||
+        !fields[v.shape].every(
+          (k) => rule.from[k]! <= p.dims[k]! && p.dims[k]! <= rule.to[k]!,
+        )
+      ) {
+        issue(
+          "La plage tarifaire doit contenir toutes les dimensions du tarif de référence.",
+        );
+      } else if (
+        scaledPrice(v.shape, p, rule.from).max < 1 ||
+        scaledPrice(v.shape, p, rule.to).max > priceLimit
+      ) {
+        issue(
+          "La fourchette calculée dépasse les montants autorisés dans cette plage.",
+        );
+      }
+    }
     if (
       !v.finishes.includes(v.finish) ||
       v.prices.some((p) => !v.finishes.includes(p.finish)) ||
@@ -224,11 +272,23 @@ export function estimate(
   )
     throw new Error("selection_changed");
   const find = (d: Dims, f: string) => {
-    const p = c.prices.find(
-      (p) =>
-        p.finish === f && dimKey(p.dims) === dimKey(d) && (!live || !p.demo),
+    const eligible = c.prices.filter(
+      (p) => p.finish === f && (!live || !p.demo),
     );
-    return p ? { min: p.min, max: p.max, demo: p.demo } : null;
+    const key = dimKey(d);
+    const exact = eligible.find((p) => dimKey(p.dims) === key);
+    if (exact) return { min: exact.min, max: exact.max, demo: exact.demo };
+    const rule = eligible.find(
+      (p) =>
+        p.sizeRule &&
+        fields[c.shape].every(
+          (k) =>
+            d[k] !== undefined &&
+            p.sizeRule!.from[k]! <= d[k]! &&
+            d[k]! <= p.sizeRule!.to[k]!,
+        ),
+    );
+    return rule ? scaledPrice(c.shape, rule, d) : null;
   };
   const price = s.duo ? null : find(s.dims, s.finish);
   return {

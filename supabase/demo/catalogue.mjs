@@ -77,6 +77,44 @@ const rows = [
     6900,
   ],
 ];
+// Les plages et parts variables suivantes sont réservées à la recette locale.
+const sizing = {
+  "ronde-fumee": [
+    { diametre: 55, hauteur: 35 },
+    { diametre: 105, hauteur: 50 },
+    58,
+  ],
+  "cadre-geometrique": [
+    { cote: 60, hauteur: 35 },
+    { cote: 105, hauteur: 50 },
+    62,
+  ],
+  "riviere-fumee": [
+    { longueur: 85, largeur: 45, hauteur: 35 },
+    { longueur: 140, largeur: 80, hauteur: 50 },
+    65,
+  ],
+  "rive-transparente": [
+    { longueur: 170, largeur: 80, hauteur: 70 },
+    { longueur: 270, largeur: 120, hauteur: 80 },
+    77,
+  ],
+  "riviere-verte": [
+    { longueur: 140, largeur: 75, hauteur: 70 },
+    { longueur: 230, largeur: 110, hauteur: 80 },
+    72,
+  ],
+  "bords-naturels": [
+    { longueur: 155, largeur: 75, hauteur: 70 },
+    { longueur: 250, largeur: 115, hauteur: 80 },
+    60,
+  ],
+  "ronde-en-noyer": [
+    { diametre: 90, hauteur: 70 },
+    { diametre: 150, hauteur: 80 },
+    65,
+  ],
+};
 const id = (i) => "bd000000-0000-4000-8000-" + String(i + 1).padStart(12, "0");
 export const models = rows.map(
   (
@@ -100,6 +138,7 @@ export const models = rows.map(
       images.push(
         image("verte-detail", "Détail de la rivière de résine verte"),
       );
+    const [from, to, variablePercent] = sizing[slug];
     return {
       id: id(i),
       category,
@@ -124,6 +163,7 @@ export const models = rows.map(
             min: min * 100,
             max: max * 100,
             demo: true,
+            sizeRule: { from, to, variablePercent },
           },
         ],
         duo: null,
@@ -220,9 +260,10 @@ models.forEach((m, i) => {
   );
   if (m.slug === "ronde-fumee")
     m.config.prices.push({
-      ...m.config.prices[0],
+      finish: m.config.finish,
       dims: { ...m.config.reference, diametre: 85 },
       min: 290000,
       max: 350000,
+      demo: true,
     });
 });

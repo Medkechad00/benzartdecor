@@ -3,7 +3,13 @@ import { catalog } from "@/lib/db";
 
 import { categories, dimensionGuides, categorySchema } from "@/lib/domain";
 import { meta } from "@/lib/meta";
-import { Crumbs, ModelCard, ProjectBand } from "@/components/Site";
+import { words } from "@/lib/words";
+import {
+  Crumbs,
+  DiningModels,
+  ModelCard,
+  ProjectBand,
+} from "@/components/Site";
 export const revalidate = 60;
 export function generateStaticParams() {
   return Object.keys(categories).map((collection) => ({ collection }));
@@ -23,10 +29,11 @@ export async function generateMetadata({ params }: Props) {
 export default async function Collection({ params }: Props) {
   const k = categorySchema.safeParse((await params).collection);
   if (!k.success) notFound();
+  const dining = k.data === "tables-a-manger";
   const name = categories[k.data],
     list = (await catalog()).filter((m) => m.category === k.data);
   return (
-    <div className="wrap">
+    <div className={dining ? "wrap diningCollection" : "wrap"}>
       <Crumbs items={[[name]]} />
 
       <div className="pageIntro">
@@ -37,31 +44,27 @@ export default async function Collection({ params }: Props) {
         <p>
           {k.data === "tables-basses"
             ? "Commencez par la forme qui convient à votre salon. Un plateau rond libère les angles devant le canapé. Deux tables indépendantes permettent de rapprocher la petite d’un fauteuil. Sur chaque fiche, retrouvez les photos, les dimensions personnalisables et l’estimation du modèle."
-            : [
-                list.some((m) => m.slug === "bords-naturels") &&
-                  "Sur le modèle Bords naturels, le regard suit le veinage du noyer jusqu’au bord du plateau.",
-                list.some((m) => m.slug === "rive-transparente") &&
-                  "Sur Rive transparente, il suit la limite entre le bois et la résine.",
-                "Ouvrez la table qui vous plaît pour voir les détails du plateau, choisir vos dimensions et consulter son estimation.",
-              ]
-                .filter(Boolean)
-                .join(" ")}
+            : words.fr.collectionIntro}
         </p>
       </div>
-      <section>
-        <div className="sectionHead">
-          <h2>Les modèles</h2>
-          <span>{list.length} réalisations</span>
-        </div>
-        <div className="modelGrid">
-          {list.map((m) => (
-            <ModelCard m={m} key={m.id} />
-          ))}
-        </div>
-        {!list.length && (
-          <p>Les prochaines réalisations seront présentées ici.</p>
-        )}
-      </section>
+      {dining ? (
+        <DiningModels lang="fr" models={list} />
+      ) : (
+        <section>
+          <div className="sectionHead">
+            <h2>Les modèles</h2>
+            <span>{list.length} réalisations</span>
+          </div>
+          <div className="modelGrid">
+            {list.map((m) => (
+              <ModelCard m={m} key={m.id} />
+            ))}
+          </div>
+        </section>
+      )}
+      {!list.length && (
+        <p>Les prochaines réalisations seront présentées ici.</p>
+      )}
       <div className="noteBlock">
         <h2>
           {k.data === "tables-a-manger"

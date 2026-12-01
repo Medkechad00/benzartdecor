@@ -554,6 +554,28 @@ html[dir="rtl"] .measureGrid input {
 .cardTitle {
   margin-top: 18px;
 }
+.diningCollection .sectionHead > span {
+  color: var(--muted);
+}
+html[dir="rtl"] .diningCollection .cardTitle svg {
+  transform: scaleX(-1);
+}
+@media (max-width: 760px) {
+  .diningCollection .pageIntro {
+    padding-block: 12px 26px;
+  }
+  .diningCollection .pageIntro p {
+    margin-block-start: 12px;
+  }
+  .diningCollection .card {
+    display: flex;
+    flex-direction: column;
+  }
+  .diningCollection .cardTitle {
+    order: -1;
+    margin-block: 0 8px;
+  }
+}
 .cardTitle + p,
 .card > p {
   font-size: 15px;

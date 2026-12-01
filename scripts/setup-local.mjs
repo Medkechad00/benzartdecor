@@ -120,14 +120,24 @@ for (const m of models) {
     const config = structuredClone(row.config);
     if (config.translations === undefined)
       config.translations = m.config.translations;
+    const { sizeRule, ...referencePrice } = m.config.prices[0];
+    const baseline = config.prices.find(({ sizeRule: _, ...p }) =>
+      isDeepStrictEqual(p, referencePrice),
+    );
     if (
       m.slug === "ronde-fumee" &&
-      config.prices.some((p) => isDeepStrictEqual(p, m.config.prices[0])) &&
+      baseline &&
       config.prices.every((p) => p.demo) &&
       !config.prices.some((p) => p.dims.diametre === 85) &&
       isDeepStrictEqual(config.reference, m.config.reference)
     )
       config.prices.push(m.config.prices[1]);
+    if (
+      baseline &&
+      baseline.sizeRule === undefined &&
+      config.shape === m.config.shape
+    )
+      baseline.sizeRule = sizeRule;
     if (old && config.description === old.description)
       config.description = m.config.description;
     const p = config.prices[0];

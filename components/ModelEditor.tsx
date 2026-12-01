@@ -338,7 +338,11 @@ export function ModelEditor({
         </label>
       </fieldset>
       <fieldset>
-        <legend>Fourchettes validées par format</legend>
+        <legend>Tarifs par format et par plage de dimensions</legend>
+        <p>
+          Le tarif exact est prioritaire. Pour chaque finition, une fourchette
+          peut aussi servir de base aux formats compris dans une plage.
+        </p>
         {c.prices.map((p, i) => (
           <div className="priceRow" key={i}>
             <label>
@@ -384,6 +388,70 @@ export function ModelEditor({
               />
               Tarif de démonstration
             </label>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={Boolean(p.sizeRule)}
+                onChange={(e) =>
+                  updatePrice(i, {
+                    sizeRule: e.target.checked
+                      ? {
+                          from: { ...p.dims },
+                          to: { ...p.dims },
+                          variablePercent: 70,
+                        }
+                      : null,
+                  })
+                }
+              />
+              Calculer le tarif pour une plage de dimensions
+            </label>
+            {p.sizeRule && (
+              <div className="priceRule">
+                <p>
+                  La part variable suit la surface du plateau. La hauteur
+                  délimite la plage de fabrication.
+                </p>
+                <label>
+                  Part variable du tarif (%)
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    step="1"
+                    required
+                    value={p.sizeRule.variablePercent || ""}
+                    onChange={(e) =>
+                      updatePrice(i, {
+                        sizeRule: {
+                          ...p.sizeRule!,
+                          variablePercent: Number(e.target.value),
+                        },
+                      })
+                    }
+                  />
+                </label>
+                {(
+                  [
+                    ["from", "Dimensions minimales"],
+                    ["to", "Dimensions maximales"],
+                  ] as const
+                ).map(([key, title]) => (
+                  <fieldset key={key}>
+                    <legend>{title}</legend>
+                    <Measures
+                      shape={c.shape}
+                      value={p.sizeRule![key]}
+                      onChange={(dims) =>
+                        updatePrice(i, {
+                          sizeRule: { ...p.sizeRule!, [key]: dims },
+                        })
+                      }
+                    />
+                  </fieldset>
+                ))}
+              </div>
+            )}
             <button
               type="button"
               onClick={() =>

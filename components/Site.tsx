@@ -1,7 +1,22 @@
 import { paths, tablePath, type Language } from "@/lib/languages";
 import nav from "@/lib/nav-copy.json";
 import Image from "next/image";
-import { ArrowUpRight, ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ArrowRight } from "lucide-react";
+import { UiIcon } from "./BrandIcons";
+
+export function SectionTitle({
+  children,
+  id,
+}: {
+  children: React.ReactNode;
+  id?: string;
+}) {
+  return (
+    <h2 className="sectionTitle" id={id}>
+      <span className="sectionHighlight">{children}</span>
+    </h2>
+  );
+}
 import { words, photoAlt } from "@/lib/words";
 import { categories, modelPath, type Model, type Photo } from "@/lib/domain";
 export function Action({
@@ -74,8 +89,14 @@ export function Crumbs({
       <a href={paths[lang].home}>{nav[lang].home}</a>
       {items.map(([t, h]) => (
         <span key={t}>
-          <ChevronRight size={12} />
-          {h ? <a href={h}>{t}</a> : <span aria-current="page">{t}</span>}
+          <UiIcon kind="end" lang={lang} />
+          {h ? (
+            <a href={h}>{t}</a>
+          ) : (
+            <span aria-current="page">
+              <bdi>{t}</bdi>
+            </span>
+          )}
         </span>
       ))}
     </nav>
@@ -107,13 +128,12 @@ export function ModelCard({
         <h3>
           <bdi>{m.name}</bdi>
         </h3>
-        <ArrowUpRight aria-hidden="true" size={24} />
       </div>
       <p>
         {lang === "fr" ? m.config.finish : m.config.translations?.[lang]?.title}
       </p>
       <span className="textlink">
-        {view} {lang === "ar" ? "↖" : "↗"}
+        {view} <UiIcon kind="out" lang={lang} />
       </span>
     </a>
   );
@@ -140,7 +160,9 @@ export function DiningModels({
   return (
     <section aria-labelledby="dining-models-title">
       <div className="sectionHead">
-        <h2 id="dining-models-title">{words[lang].models}</h2>
+        <SectionTitle id="dining-models-title">
+          {words[lang].models}
+        </SectionTitle>
         <span>{label}</span>
       </div>
       <div className="modelGrid">

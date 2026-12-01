@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { UiIcon } from "./BrandIcons";
 import type { Language } from "@/lib/languages";
 
 export type StoryProject = {
@@ -56,15 +56,15 @@ export function StoryProjects({
             }}
           >
             <button type="button" onClick={() => move(-1)}>
-              <ChevronLeft aria-hidden="true" size={16} />
+              <UiIcon kind="start" lang={lang} />
               {t.previous}
             </button>
-            <span dir="ltr">
+            <span dir="ltr" role="status">
               {active + 1} / {count}
             </span>
             <button type="button" onClick={() => move(1)}>
               {t.next}
-              <ChevronRight aria-hidden="true" size={16} />
+              <UiIcon kind="end" lang={lang} />
             </button>
           </div>
         )}

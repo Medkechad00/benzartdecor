@@ -8,19 +8,23 @@ import {
   tablePath,
   translationReady,
   modelLinks,
-  languages,
   collectionId,
   guideId,
   type Language,
 } from "@/lib/languages";
 import { publishedStories as readStories } from "@/lib/story-data";
-import { storyTitle, storyPath } from "@/lib/client-stories";
+import {
+  storyTitle,
+  storyPath,
+  storyDescription,
+  storyLinks,
+} from "@/lib/client-stories";
 import { meta } from "@/lib/meta";
 import labels from "@/lib/nav-copy.json";
 import articles from "@/lib/article-copy.json";
 import home from "@/lib/home-copy.json";
-import { words, photoAlt } from "@/lib/words";
-import { Crumbs, DiningModels, Picture } from "./Site";
+import { words } from "@/lib/words";
+import { Crumbs, DiningModels } from "./Site";
 import { Product } from "./Product";
 import { Delivery, ProductNotes } from "./Delivery";
 import { HomePage } from "./HomePage";
@@ -81,9 +85,9 @@ export async function translatedMeta(lang: Lang, props: Props) {
     const s = r.story;
     return meta(
       storyTitle(s, lang),
-      (s.translations[lang] || s.original).slice(0, 165),
+      storyDescription(s, lang),
       r.path,
-      Object.fromEntries(languages.map((l) => [l, storyPath(s, l)])),
+      storyLinks(s, lang),
       lang,
     );
   }
@@ -101,7 +105,7 @@ export async function translatedMeta(lang: Lang, props: Props) {
               a[id as keyof typeof a][2] ?? a.coffee[1],
             ]
           : id === "guides"
-            ? [home[lang].guides, home[lang].dimensions.replace(/\*\*/g, "")]
+            ? [home[lang].guides, home[lang].sectionIntros.guides]
             : [t[id], t.footer];
   return meta(title, desc, r.path, undefined, lang);
 }
@@ -124,10 +128,7 @@ export async function TranslatedPage({
       duo = r.models.find((x) => isDuoPartner(m, x)) ?? null;
     return (
       <div className="wrap">
-        <nav className="crumb">
-          <a href={p.home}>{t.home}</a> /{" "}
-          <a href={p[category]}>{t[category]}</a> / <bdi>{m.name}</bdi>
-        </nav>
+        <Crumbs lang={lang} items={[[t[category], p[category]], [m.name]]} />
         <Product
           m={m}
           lang={lang}
@@ -188,45 +189,12 @@ export async function TranslatedPage({
         guide = guideId(dining ? "tables-a-manger" : "tables-basses");
       return (
         <div className={dining ? "wrap diningCollection" : "wrap"}>
-          {dining ? (
-            <Crumbs lang={lang} items={[[t.collection]]} />
-          ) : (
-            <a className="crumb" href={p.home}>
-              {t.home}
-            </a>
-          )}
+          <Crumbs lang={lang} items={[[t[r.id]]]} />
           <div className="pageIntro">
             <h1>{dining ? w.collectionTitle : articles[lang].coffee[0]}</h1>
             <p>{dining ? w.collectionIntro : articles[lang].coffee[1]}</p>
           </div>
-          {dining ? (
-            <DiningModels lang={lang} models={models} />
-          ) : (
-            <div className="modelGrid">
-              {models.map((m, i) => (
-                <a className="card" href={tablePath(m, lang)} key={m.id}>
-                  <div className="cardPhoto">
-                    <Picture
-                      priority={i === 0}
-                      photo={{
-                        ...m.config.images[0],
-                        alt: photoAlt(m, 0, lang),
-                      }}
-                    />
-                  </div>
-                  <div className="cardTitle">
-                    <h2>
-                      <bdi>{m.name}</bdi>
-                    </h2>
-                  </div>
-                  <p>{m.config.translations![lang]!.title}</p>
-                  <span className="textlink">
-                    {w.view} {lang === "ar" ? "↖" : "↗"}
-                  </span>
-                </a>
-              ))}
-            </div>
-          )}
+          <DiningModels lang={lang} models={models} />
           <div className="noteBlock">
             <a className="textlink" href={p[guide]}>
               {t[guide]}

@@ -29,10 +29,8 @@ export async function generateMetadata(props: Props) {
   return meta(
     m.config.title ||
       copy?.title ||
-      (m.category === "tables-basses" ? "Table basse" : "Table à manger") +
-        " " +
-        m.name +
-        " en noyer",
+      ((m.category === "tables-basses" ? "Table basse " : "Table à manger ") +
+        m.name),
     copy?.meta || m.config.description.slice(0, 165),
     modelPath(m),
     modelLinks(m),

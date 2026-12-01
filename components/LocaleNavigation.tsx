@@ -2,7 +2,7 @@
 import { transferForm } from "@/lib/form-navigation";
 import { createContext, useContext, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { UiIcon } from "./BrandIcons";
 import {
   languages,
   languageNames,
@@ -49,7 +49,7 @@ export function LocaleNavigation({ lang }: { lang: Language }) {
     >
       <details className="langMenu" ref={chooser}>
         <summary aria-label={t.language + " · " + languageNames[lang]}>
-          {languageNames[lang]} <ChevronDown size={15} />
+          {languageNames[lang]} <UiIcon kind="disclose" />
         </summary>
         <div>
           {languages.map((l) => {
@@ -82,9 +82,17 @@ export function LocaleNavigation({ lang }: { lang: Language }) {
                     }
                   }
                   if (
-                    ["#collections", "#matieres", "#livraison"].includes(
-                      location.hash,
-                    )
+                    [
+                      "#collections",
+                      "#matieres",
+                      "#materiaux",
+                      "#livraison",
+                      "#chez-nos-clients",
+                      "#etapes",
+                      "#guides",
+                      "#faq",
+                      "#projet",
+                    ].includes(location.hash)
                   )
                     target.hash = location.hash;
                   if (current && !e.ctrlKey && !e.metaKey && !e.shiftKey)
@@ -110,7 +118,7 @@ export function LocaleNavigation({ lang }: { lang: Language }) {
         aria-label={open ? t.close : t.open}
         onClick={() => set(!open)}
       >
-        {open ? <X /> : <Menu />}
+        <UiIcon kind={open ? "close" : "menu"} />
       </button>
       <nav
         id="navigation"

@@ -100,7 +100,11 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
     await chat.click();
     await (await popup).close();
     expect(events.filter((e) => e[1] === "whatsapp_click")).toEqual([
-      ["event", "whatsapp_click", { language: "fr", item_category: "tables-basses", item_id: slug }],
+      [
+        "event",
+        "whatsapp_click",
+        { language: "fr", item_category: "tables-basses", item_id: slug },
+      ],
     ]);
     expect(
       (
@@ -222,14 +226,19 @@ test("HTML, métadonnées, liens, visuels et navigation aux six largeurs", async
   const sitemap = await (await page.request.get("/sitemap.xml")).text();
   expect(sitemap).not.toMatch(/dashboard/);
   const models = ok(
-    await service.from("models").select("category,slug,status"),
+    await service.from("models").select("id,category,slug,status,config"),
   );
   for (const m of models) {
     const url = base + "/" + m.category + "/" + m.slug + "/";
-    if (m.status === "publie") expect(sitemap).toContain(url);
+    if (
+      m.status === "publie" &&
+      !m.id.startsWith("bd000000-0000-4000-8000-") &&
+      !m.config.prices.some((price) => price.demo)
+    )
+      expect(sitemap).toContain(url);
     else expect(sitemap).not.toContain(url);
   }
-  expect(sitemap).toContain("/ronde-fumee/");
+  expect(sitemap).not.toContain("/ronde-fumee/");
   expect(sitemap).toContain(base + "/guides/dimensions-table-basse/");
   expect((await page.request.get("/tables-basses/inexistant/")).status()).toBe(
     404,

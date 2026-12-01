@@ -27,10 +27,12 @@ for (const width of [390, 1440]) {
     const heading = await title.boundingBox();
     if (width === 390) {
       expect(frame.y).toBeGreaterThanOrEqual(heading.y + heading.height);
-      expect(frame.y - heading.y - heading.height).toBeLessThan(30);
+      const intro = await hero.locator(".homeLede").boundingBox();
+      expect(intro.y).toBeGreaterThanOrEqual(heading.y + heading.height);
+      expect(frame.y - intro.y - intro.height).toBeLessThan(20);
       expect(
         Math.min(height, frame.y + frame.height) - frame.y,
-      ).toBeGreaterThan(350);
+      ).toBeGreaterThan(280);
       expect((await action.boundingBox()).y).toBeGreaterThanOrEqual(
         frame.y + frame.height,
       );

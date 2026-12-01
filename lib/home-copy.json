@@ -38,7 +38,15 @@
     "project": "Vous avez déjà une idée de table ?",
     "projectIntro": "Envoyez-nous une photo, un croquis ou les dimensions que vous avez en tête. Nous étudierons votre projet avec vous.",
     "projectLink": "Présenter mon projet",
-    "back": "Revoir les modèles"
+    "back": "Revoir les modèles",
+    "sectionIntros": {
+      "collections": "Pour les repas, partez du nombre de convives. Pour le salon, partez de la place disponible devant le canapé.",
+      "steps": "Vous validez les dimensions et le devis avant que l’atelier commence à travailler le bois.",
+      "clients": "Une fois la table installée, on voit la place qu’elle prend dans la pièce. Nos clients racontent comment ils la vivent au quotidien.",
+      "faq": "Votre plateau aura-t-il le même veinage que sur la photo ? Qui s’occupe du montage ? Retrouvez ici les réponses de l’atelier.",
+      "selected": "Observez le dessin du bord naturel, la jonction entre le bois et la résine claire, puis le contraste de la résine fumée.",
+      "guides": "Comparez les plateaux pour préparer votre budget, puis vérifiez la place pour les chaises et le piètement."
+    }
   },
   "en": {
     "eyebrow": "Marrakech workshop",
@@ -79,7 +87,15 @@
     "project": "Have a table in mind?",
     "projectIntro": "Send us a photo, a sketch or the dimensions you have in mind. We’ll work through the details with you.",
     "projectLink": "Tell us about your project",
-    "back": "Browse the tables"
+    "back": "Browse the tables",
+    "sectionIntros": {
+      "collections": "For a dining table, start with how many people you seat. For a coffee table, start with the space in front of your sofa.",
+      "steps": "You approve the dimensions and the quote before our workshop starts shaping the wood.",
+      "clients": "See how each table fits into the room, and hear from the people who use it every day.",
+      "faq": "Will the grain match the photo? Who assembles the table? Find the workshop’s answers below.",
+      "selected": "Look at the grain along the natural edge, where the wood meets the clear resin, and how smoked resin changes the contrast.",
+      "guides": "Compare tabletops to plan your budget, then check the space for your chairs and the table legs."
+    }
   },
   "ar": {
     "eyebrow": "ورشتنا في مراكش",
@@ -120,6 +136,14 @@
     "project": "هل لديك تصميم معيّن في بالك؟",
     "projectIntro": "أرسل إلينا صورة أو رسماً أولياً أو المقاسات التي تفكّر فيها، وسندرس معك تفاصيل طاولتك.",
     "projectLink": "أرسل فكرة مشروعك",
-    "back": "تصفّح الطاولات"
+    "back": "تصفّح الطاولات",
+    "sectionIntros": {
+      "collections": "لطاولة الطعام، ابدأ بعدد الأشخاص حولها. ولطاولة القهوة، قِس المساحة المتاحة أمام الأريكة.",
+      "steps": "تعتمد المقاسات وعرض السعر قبل أن نبدأ تشكيل الخشب في الورشة.",
+      "clients": "شاهد كيف تبدو كل طاولة في مكانها، واقرأ تجربة أصحابها بعد استخدامها يومياً.",
+      "faq": "هل ستكون عروق الخشب مطابقة للصورة؟ ومن يتولى التركيب؟ إليك أجوبة الورشة.",
+      "selected": "لاحظ عروق الخشب عند الحافة الطبيعية، والتقاء الجوز بالراتنج الشفاف، ثم التباين الذي يضيفه الراتنج الدخاني.",
+      "guides": "قارن أسطح الطاولات لتقدير الميزانية، ثم تحقّق من المساحة اللازمة للكراسي وأرجل الطاولة."
+    }
   }
 }

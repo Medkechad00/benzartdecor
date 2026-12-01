@@ -7,7 +7,6 @@ import { words } from "@/lib/words";
 import {
   Crumbs,
   DiningModels,
-  ModelCard,
   ProjectBand,
 } from "@/components/Site";
 export const revalidate = 60;
@@ -47,21 +46,7 @@ export default async function Collection({ params }: Props) {
             : words.fr.collectionIntro}
         </p>
       </div>
-      {dining ? (
-        <DiningModels lang="fr" models={list} />
-      ) : (
-        <section>
-          <div className="sectionHead">
-            <h2>Les modèles</h2>
-            <span>{list.length} réalisations</span>
-          </div>
-          <div className="modelGrid">
-            {list.map((m) => (
-              <ModelCard m={m} key={m.id} />
-            ))}
-          </div>
-        </section>
-      )}
+      <DiningModels lang="fr" models={list} />
       {!list.length && (
         <p>Les prochaines réalisations seront présentées ici.</p>
       )}

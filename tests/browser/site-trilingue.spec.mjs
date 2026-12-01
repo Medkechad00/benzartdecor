@@ -127,6 +127,7 @@ test("Dashboard · traduction complète, manquante et rétablie", async ({
     version: 0,
   };
   const draftTitle = "Brouillon " + id;
+  m.config.prices = [];
   m.config.translations.ar = {
     title: draftTitle,
     description: "",

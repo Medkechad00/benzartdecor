@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { languages, paths, type Language } from "./languages";
+import { languages, paths, type Language, type Links } from "./languages";
 
 export const storySchema = z.object({
   id: z.uuid(),
@@ -36,6 +36,30 @@ export function newStory(id: string): Story {
 }
 export const storyPath = (s: Pick<Story, "id">, lang: Language) =>
   paths[lang].projects + s.id + "/";
+export function storyLinks(story: Story, lang: Language): Links {
+  const available = languages.filter(
+    (locale) => story.language === locale || story.translations[locale]?.trim(),
+  );
+  // A page that shows only the original quote has no translated equivalents.
+  return Object.fromEntries(
+    (available.includes(lang) ? available : [lang]).map((locale) => [
+      locale,
+      storyPath(story, locale),
+    ]),
+  );
+}
+export function storyDescription(story: Story, lang: Language) {
+  const quote =
+    story.language === lang ? story.original : story.translations[lang];
+  return (
+    quote?.trim() ||
+    {
+      fr: "Découvrez la table installée et lisez le témoignage dans sa langue d’origine.",
+      en: "See the table in its home and read the testimonial in its original language.",
+      ar: "شاهد الطاولة بعد تركيبها في المنزل واقرأ الشهادة بلغتها الأصلية.",
+    }[lang]
+  ).slice(0, 165);
+}
 export const storyTitle = (s: Story, lang: Language) =>
   ({
     fr: "Chez nos clients",

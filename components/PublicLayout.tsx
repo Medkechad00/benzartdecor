@@ -38,7 +38,7 @@ export async function PublicLayout({
     })),
   ];
   return (
-    <Document lang={lang}>
+    <Document lang={lang} publicSite>
       <RoutesProvider value={entries}>
         <header className="mast">
           <div className="wrap">

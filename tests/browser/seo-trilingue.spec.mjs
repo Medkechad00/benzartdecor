@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { base } from "../local.mjs";
+import { models } from "../../supabase/demo/catalogue.mjs";
 
 test("Les pages du sitemap ont des équivalents réciproques et des liens locaux valides", async ({
   page,
@@ -7,6 +8,19 @@ test("Les pages du sitemap ont des équivalents réciproques et des liens locaux
 }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  // Local review can crawl the demos via the catalogue, outside the sitemap.
+  for (const model of models) {
+    const dining = model.category === "tables-a-manger";
+    for (const root of [
+      model.category,
+      dining ? "en/dining-tables" : "en/coffee-tables",
+      dining ? "ar/tawilat-taam" : "ar/tawilat-qahwa",
+    ]) {
+      const path = base + "/" + root + "/" + model.slug + "/";
+      expect(urls).not.toContain(path);
+      urls.push(path);
+    }
+  }
   const pages = new Map();
   for (const url of urls) {
     expect(new URL(url).origin).toBe(base);

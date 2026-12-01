@@ -1,0 +1,531 @@
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/type/ibm-plex-sans-arabic-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/type/ibm-plex-sans-arabic-semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/type/ibm-plex-sans-arabic-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+.publicSite {
+  --display: var(--font);
+  --body: system-ui, "Segoe UI", sans-serif;
+  --arabic: "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
+  --bronze: #91734f;
+  --focus: #745900;
+  --gutter: clamp(1.25rem, 4.8vw, 4.5rem);
+  --space: clamp(3.25rem, 7vw, 6rem);
+  font: 400 1rem/1.6 var(--body);
+}
+html[dir="rtl"] .publicSite {
+  font-family: var(--arabic);
+  line-height: 1.7;
+}
+.publicSite :is(h1, h2, h3, .brand) {
+  font-family: var(--display);
+}
+.publicSite :is(h1, h2, h3) {
+  text-wrap: pretty;
+}
+.publicSite h1 {
+  font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+  line-height: 1.04;
+}
+.publicSite h2 {
+  font-size: clamp(1.95rem, 3.04vw, 3rem);
+  line-height: 1.15;
+}
+.publicSite h3 {
+  font-size: clamp(1.35rem, 1.8vw, 1.75rem);
+  line-height: 1.2;
+}
+html[dir="rtl"] .publicSite :is(h1, h2, h3, .langMenu summary, .quotePaper) {
+  font-family: var(--arabic);
+  letter-spacing: normal;
+}
+html[dir="rtl"] .publicSite h1 {
+  font-size: clamp(2.05rem, 3.8vw, 3.5rem);
+  line-height: 1.28;
+}
+html[dir="rtl"] .publicSite h2 {
+  font-size: clamp(1.65rem, 2.5vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+html[dir="rtl"] .publicSite h3 {
+  font-size: clamp(1.18rem, 1.6vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.45;
+}
+.publicSite :is(h1, h2, h3) bdi:dir(ltr) {
+  font-family: var(--display);
+  letter-spacing: -0.032em;
+}
+.publicSite .wrap {
+  max-inline-size: 90rem;
+}
+.publicSite :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+.publicSite .mast > .wrap {
+  min-block-size: 4.75rem;
+  height: auto;
+  gap: 0.25rem 1rem;
+}
+.publicSite .brand img {
+  width: 38px;
+  height: 34px;
+}
+.publicSite .brand span {
+  font-size: 1rem;
+}
+.publicSite .footgrid {
+  font-size: 1rem;
+  gap: 1rem 2.75rem;
+}
+.publicSite .foot {
+  margin-block-start: clamp(2.5rem, 6vw, 5rem);
+}
+.publicSite .footgrid > div > a:not(.brand) {
+  font-size: 0.9rem;
+}
+html[dir="rtl"] .publicSite .eyebrow {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.publicSite .btn {
+  min-block-size: 3.375rem;
+  padding: 0.74rem 1.35rem;
+  border: 1px solid transparent;
+  font-size: 0.94rem;
+  line-height: 1.4;
+  text-align: center;
+  transition:
+    background-color 0.18s,
+    color 0.18s,
+    border-color 0.18s;
+}
+html[dir="rtl"] .publicSite .btn {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.publicSite .btn:is(:hover, :active, :focus-visible) {
+  transform: none;
+}
+.publicSite .btn:is(.dark, .yellow) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.publicSite .btn:is(.dark, .yellow):hover {
+  background: #383934;
+}
+.publicSite .btn:is(.dark, .yellow):active {
+  background: #11120f;
+}
+.publicSite .btn.light {
+  background: var(--paper);
+  border-color: var(--ink);
+}
+.publicSite .btn.light:hover {
+  background: var(--wash);
+}
+.publicSite .btn.light:active {
+  background: #e8e8e2;
+}
+.publicSite .textlink {
+  gap: 0.3rem;
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+  text-decoration-thickness: 1px;
+}
+.publicSite .textlink:hover,
+.publicSite .card:is(:hover, :focus-visible) :is(h3, .textlink) {
+  color: var(--muted);
+}
+.publicSite .card,
+.publicSite .card img,
+.publicSite .heroPhoto img {
+  transition: none;
+}
+.publicSite .card:is(:hover, :active),
+.publicSite .card:is(:hover, :active) img {
+  transform: none;
+}
+.publicSite .card .cardPhoto {
+  aspect-ratio: 4 / 3;
+}
+.publicSite .card .cardPhoto img {
+  object-position: var(--photo-focus, 50% 55%);
+}
+.publicSite .uiIcon {
+  flex: none;
+  vertical-align: -0.15em;
+}
+.publicSite .crumb .uiIcon {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.publicSite .iconOpen,
+.publicSite details[open] > summary .iconClosed {
+  display: none;
+}
+.publicSite details[open] > summary .iconOpen {
+  display: inline;
+}
+.publicSite .sectionHighlight {
+  display: inline;
+  padding-inline: 0.11em;
+  background: var(--yellow);
+  color: var(--ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+html[dir="rtl"] .publicSite .sectionTitle {
+  line-height: 1.62;
+}
+.publicSite .sectionLead {
+  max-inline-size: 59ch;
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  font: inherit;
+}
+
+.homePage .hero {
+  display: grid;
+  grid-template: "copy photo" auto "actions photo" auto / minmax(0, 2fr) minmax(
+      0,
+      3fr
+    );
+  gap: 1rem clamp(2rem, 5vw, 4.75rem);
+  padding-block: clamp(1.4rem, 2.4vw, 2rem) clamp(2rem, 4vw, 3.5rem);
+}
+.homePage .heroCopy {
+  grid-area: copy;
+  align-self: end;
+}
+.homePage .hero .eyebrow {
+  margin-block-end: 0.7rem;
+}
+.publicSite .homePage .hero h1 {
+  max-inline-size: none;
+  margin: 0;
+  letter-spacing: -0.045em;
+}
+html[dir="rtl"] .publicSite .homePage .hero h1 {
+  letter-spacing: normal;
+}
+.homeLede {
+  max-inline-size: 32ch;
+  margin-block-start: 1rem;
+  font-size: clamp(1rem, 1.26vw, 1.125rem);
+}
+.homePage .heroPhoto {
+  grid-area: photo;
+  height: auto;
+  aspect-ratio: 1.12;
+}
+.homePage .heroPhoto img,
+.homePage .heroPhoto:hover img {
+  animation: none;
+  scale: 1;
+  object-position: 50% 56%;
+}
+.homePage .heroActions {
+  grid-area: actions;
+  align-self: start;
+  margin-block-start: 0;
+  gap: 0.55rem 1rem;
+}
+.homePage .hero:not(:has(.heroPhoto)) {
+  grid-template: "copy" auto "actions" auto / minmax(0, 36rem);
+}
+.homePage .section,
+.homePage .clientStorySection {
+  padding-block: var(--space);
+}
+.homePage .sectionTitle {
+  margin-block-end: 1.5rem;
+}
+.homePage .sectionTitle:has(+ .sectionLead) {
+  margin-block-end: 0.65rem;
+}
+.homePage .duoGrid {
+  gap: 1.5rem clamp(1rem, 2.5vw, 2rem);
+}
+.homeTile {
+  min-inline-size: 0;
+}
+.homeTileCopy {
+  padding-block-start: 0.7rem;
+}
+.homeTileCopy h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.homeTileCopy p {
+  margin: 0.3rem 0 0;
+  max-inline-size: 46ch;
+  font-size: 0.92rem;
+}
+.homeTileCopy .textlink {
+  margin-block-start: 0.25rem;
+}
+.homePage .selectedModels {
+  margin-block-start: 0;
+}
+.homePage .selectedModels > a {
+  grid-template-columns: minmax(0, 0.35fr) minmax(0, 0.65fr);
+  padding-block: 0.8rem;
+  gap: 1rem clamp(1.5rem, 4vw, 3.6rem);
+}
+.publicSite .selectedModels .cardPhoto {
+  aspect-ratio: 5 / 2;
+}
+.publicSite .selectedModels .cardPhoto img {
+  scale: 1.21;
+}
+.homePage .workshop {
+  padding-block: clamp(3rem, 5.4vw, 5.5rem);
+}
+.homePage .workshopWords {
+  padding-inline-start: clamp(1rem, 2.4vw, 2.5rem);
+  border-color: var(--bronze);
+  font: 400 clamp(1.06rem, 1.4vw, 1.3125rem)/1.55 var(--display);
+}
+html[dir="rtl"] .homePage .workshopWords {
+  font-family: var(--arabic);
+}
+.publicSite .workshopWords .sectionTitle {
+  margin-block: 0.875rem;
+  font-size: clamp(1.875rem, 3.4vw, 3.3125rem);
+  line-height: 1.07;
+}
+html[dir="rtl"] .publicSite .workshopWords .sectionTitle {
+  line-height: 1.35;
+}
+.homePage .workshopWords .sectionHighlight {
+  padding-inline: 0;
+  box-shadow:
+    -0.11em 0 var(--yellow),
+    0.11em 0 var(--yellow);
+}
+.atelierTitleEnd {
+  white-space: nowrap;
+}
+.homePage .atelierMosaic > div img {
+  object-position: 53% 59%;
+}
+.homePage .orderSection ol {
+  margin-block-start: 0;
+  gap: 1.25rem;
+}
+.homePage .orderSection li {
+  padding-block: 0.85rem 0;
+}
+.homePage .orderSection li::before {
+  content: none;
+}
+.homePage .stepMarker {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-end: 0.55rem;
+}
+.homePage .stepMarker::before {
+  content: counter(step, decimal-leading-zero);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.homePage .orderSection li p {
+  margin-block-start: 0.35rem;
+  font-size: 1rem;
+}
+
+.homePage .clientStorySection {
+  margin: 0;
+  background: var(--paper);
+}
+.homePage .storySectionHead {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+.homePage .storySectionHead .previewLabel {
+  width: fit-content;
+  padding: 0.55rem 0.75rem;
+  background: var(--wash);
+  font-size: 0.875rem;
+}
+.homePage .storySpread {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(1.25rem, 4vw, 3.5rem);
+  padding-block-start: 1rem;
+}
+.homePage .storyWords {
+  grid-area: 1 / 2;
+}
+.homePage .storyCover {
+  aspect-ratio: 4 / 3;
+  object-position: 50% 56%;
+}
+.homePage .storyWords blockquote {
+  font-size: clamp(1.06rem, 1.5vw, 1.4rem);
+}
+.publicSite .projectNav button {
+  border: 1px solid var(--line);
+  padding-inline: 0.7rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.publicSite .projectNav button:hover {
+  background: var(--wash);
+}
+.publicSite .projectNav button:active {
+  background: #e8e8e2;
+}
+.publicSite :is(.projectNav, .storyThumbs) button {
+  touch-action: manipulation;
+}
+.homePage .projectNav {
+  gap: 0.55rem;
+}
+.homeGuideGrid {
+  display: grid;
+  gap: 1rem 1.7rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.homeGuideGrid > .card {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 0.75rem;
+}
+.homePage .guideShelf a > svg {
+  position: static;
+}
+.homePage .faq details {
+  padding-block: 0.25rem 0.6rem;
+}
+.homePage .faq details > p {
+  font-size: inherit;
+  padding-block: 0.3rem;
+}
+.publicSite :is(.homePage .faq, .storyWords) summary:has(.uiIcon) {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.7rem;
+  min-block-size: 2.75rem;
+  padding-block: 0.55rem;
+  list-style: none;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.publicSite summary:has(.uiIcon)::-webkit-details-marker {
+  display: none;
+}
+.homePage .projectBand {
+  flex-wrap: wrap;
+  gap: 1.25rem 2rem;
+  border-inline: var(--gutter) solid transparent;
+  background:
+    linear-gradient(var(--line), var(--line)) padding-box top / 100% 1px
+      no-repeat,
+    linear-gradient(var(--line), var(--line)) padding-box bottom / 100% 1px
+      no-repeat;
+  border-block: 0;
+  padding: clamp(1.65rem, 5vw, 3.25rem) 0;
+  margin-block: 0;
+}
+.homePage .projectBand .sectionTitle {
+  margin-block-end: 0;
+}
+.homePage .projectBand p {
+  font-size: inherit;
+  max-inline-size: 58ch;
+}
+
+@media (max-width: 760px) {
+  .publicSite .mast > .wrap {
+    min-block-size: 3.75rem;
+  }
+  .publicSite .mast .brand img {
+    width: 1.9rem;
+  }
+  .publicSite .mast .brand span {
+    font-size: 0.77rem;
+    letter-spacing: 0.06em;
+  }
+  .homePage .hero {
+    grid-template: "copy" auto "photo" auto "actions" auto / minmax(0, 1fr);
+    gap: 0.8rem;
+    padding-block-start: 1.3rem;
+  }
+  .homePage .heroCopy {
+    align-self: start;
+  }
+  .homeLede {
+    max-inline-size: none;
+    margin-block-start: 0.65rem;
+  }
+  .homePage .heroPhoto {
+    aspect-ratio: 6 / 5;
+  }
+  .homePage .heroPhoto img,
+  .homePage .heroPhoto:hover img {
+    object-position: 48% 55%;
+  }
+  .homePage :is(.duoGrid, .homeGuideGrid, .storySpread) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .homePage .selectedModels > a,
+  .homePage .homeCollections .card {
+    display: grid;
+    grid-template: "title" auto "cover" auto "caption" auto "action" auto / minmax(
+        0,
+        1fr
+      );
+    gap: 0.35rem;
+  }
+  .homePage .duoGrid {
+    gap: 1.25rem;
+  }
+  .homePage :is(.selectedModels, .homeCollections) .homeTileCopy {
+    display: contents;
+  }
+  .homePage :is(.selectedModels, .homeCollections) .cardPhoto {
+    grid-area: cover;
+  }
+  .homePage :is(.selectedModels, .homeCollections) h3 {
+    grid-area: title;
+  }
+  .homePage :is(.selectedModels, .homeCollections) .homeTile p {
+    grid-area: caption;
+  }
+  .homePage :is(.selectedModels, .homeCollections) .homeTextLink {
+    grid-area: action;
+  }
+  .publicSite .selectedModels .cardPhoto {
+    aspect-ratio: 2 / 1;
+  }
+  .homePage .workshopSpread {
+    gap: 1.3rem;
+  }
+  .homePage .orderSection ol {
+    gap: 0.7rem;
+  }
+  .homePage .storyWords {
+    grid-area: 1 / 1;
+  }
+}

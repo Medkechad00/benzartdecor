@@ -216,7 +216,8 @@ test("Alternatives HTML, canoniques, retrait et sitemap", async ({
             "i",
           ),
         );
-      expect(sitemap).toContain(base + c[key]);
+      if (key === "model") expect(sitemap).not.toContain(base + c[key]);
+      else expect(sitemap).toContain(base + c[key]);
       expect(html).toContain("noindex");
     }
   for (const path of [

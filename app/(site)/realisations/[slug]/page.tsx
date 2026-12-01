@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import { StoryPage } from "@/components/StoryPage";
 import { publishedStories } from "@/lib/story-data";
-import { storyTitle, storyPath } from "@/lib/client-stories";
-import { languages } from "@/lib/languages";
+import { storyTitle, storyPath, storyDescription, storyLinks } from "@/lib/client-stories";
 import { meta } from "@/lib/meta";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props) {
@@ -11,9 +10,9 @@ export async function generateMetadata({ params }: Props) {
   if (!s) notFound();
   return meta(
     storyTitle(s, "fr"),
-    (s.translations.fr || s.original).slice(0, 165),
+    storyDescription(s, "fr"),
     storyPath(s, "fr"),
-    Object.fromEntries(languages.map((l) => [l, storyPath(s, l)])),
+    storyLinks(s, "fr"),
   );
 }
 export default async function Page({ params }: Props) {

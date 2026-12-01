@@ -4,9 +4,13 @@ import { review } from "@/lib/db";
 import type { Model } from "@/lib/domain";
 import { photoAlt } from "@/lib/words";
 import { languageNames, modelLinks, type Language } from "@/lib/languages";
+import { paths } from "@/lib/languages";
+import nav from "@/lib/nav-copy.json";
 import type { DemoTestimonial } from "@/supabase/demo/temoignages";
 import copy from "@/lib/home-copy.json";
 import { StoryGallery } from "./StoryGallery";
+import { SectionTitle } from "./Site";
+import { UiIcon } from "./BrandIcons";
 import { StoryProjects, type StoryProject } from "./StoryProjects";
 
 function projectFor(
@@ -86,7 +90,7 @@ function projectFor(
                   ar: "اقرأ النص الأصلي",
                 }[lang]
               }{" "}
-              · {originalLanguage}
+              · {originalLanguage} <UiIcon kind="disclose" />
             </summary>
             <p lang={story.language} dir="auto">
               {story.original}
@@ -106,7 +110,7 @@ function projectFor(
         <div className="inlineLinks">
           {link && (
             <a className="textlink" href={link}>
-              {t.view} {lang === "ar" ? "↖" : "↗"}
+              {t.view} <UiIcon kind="out" lang={lang} />
             </a>
           )}
           {!demo && !detail && <a href={storyPath(story, lang)}>{t.explore}</a>}
@@ -153,9 +157,8 @@ export async function ClientStories({
     ),
   );
   if (!projects.length && review) {
-    const { demoTestimonials, demoLabel } = await import(
-      "@/supabase/demo/temoignages"
-    );
+    const { demoTestimonials, demoLabel } =
+      await import("@/supabase/demo/temoignages");
     label = demoLabel[lang];
     projects = demoTestimonials.flatMap((sample) => {
       const model = models.find((m) => m.slug === sample.slug);
@@ -173,10 +176,16 @@ export async function ClientStories({
     >
       <div className="wrap">
         <header className="storySectionHead">
-          <h2 id="clients-heading">{copy[lang].clients}</h2>
+          <SectionTitle id="clients-heading">{copy[lang].clients}</SectionTitle>
+          <p className="sectionLead">{copy[lang].sectionIntros.clients}</p>
           {label && <p className="previewLabel">{label}</p>}
         </header>
         <StoryProjects lang={lang} projects={projects} />
+        {stories.length > 0 && (
+          <a className="textlink" href={paths[lang].projects}>
+            {nav[lang].projects} <UiIcon kind="out" lang={lang} />
+          </a>
+        )}
       </div>
     </section>
   );

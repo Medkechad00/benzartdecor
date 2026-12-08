@@ -159,6 +159,10 @@ test("FAQ · question partagée, classement, retrait ciblé et ancre depuis un g
     await expect(publicPage.locator("#faq")).toContainText("Question de recette publiée en FR");
     await publicPage.goto("/ar/");
     await expect(publicPage.locator("#faq")).not.toContainText("سؤال غير مكتمل");
+    await expect(publicPage.locator("#faq-home-confirmation summary")).toContainText("متى يتم تأكيد");
+    await publicPage.goto("/en/");
+    await expect(publicPage.locator("#faq-home-confirmation summary")).toContainText("When are the price and production timeframe confirmed?");
+    await expect(publicPage.locator("#faq")).not.toContainText("Question de recette publiée en FR");
     await publicPage.goto("/tables-a-manger/rive-transparente/");
     await expect(publicPage.locator("#faq-model-grain summary")).toHaveText(display);
 

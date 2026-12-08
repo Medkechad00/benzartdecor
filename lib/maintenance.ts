@@ -1,5 +1,8 @@
 import "server-only";
-import { internal, origin, live } from "./db";
+import { internal, origin, live, review } from "./db";
+const batchSize = 6;
+const emailTimeoutMs = 8000;
+const outboxOverdueMinutes = 10;
 type Job = { id: string; reference: string; lease: string; attempt: number };
 async function send(job: Job) {
   const text =
@@ -24,12 +27,12 @@ async function send(job: Job) {
         Subject: "Benzart Decor · " + job.reference,
         Text: text,
       }),
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(emailTimeoutMs),
     });
     if (!r.ok) throw Error("Mailpit");
     return "local-" + job.id;
   }
-  if (!process.env.RESEND_API_KEY || !process.env.ALERT_FROM || !to)
+  if (review || !process.env.RESEND_API_KEY || !process.env.ALERT_FROM || !to)
     throw Error("Email config");
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -44,14 +47,14 @@ async function send(job: Job) {
       subject: "Benzart Decor · " + job.reference,
       text,
     }),
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(emailTimeoutMs),
   });
   if (!r.ok) throw Error("Email provider");
   return (await r.json()).id;
 }
 export async function runMaintenance() {
   const client = internal("worker");
-  const { data, error } = await client.rpc("claim_alerts", { p_batch: 6 });
+  const { data, error } = await client.rpc("claim_alerts", { p_batch: batchSize });
   if (error) throw error;
   let sent = 0,
     retry = 0;
@@ -134,7 +137,9 @@ export async function runMaintenance() {
   if (oldest.error) throw oldest.error;
   const overdue =
     !!oldest.data[0] &&
-    Date.parse(oldest.data[0].created_at) < Date.now() - 600000;
-  if (overdue) console.warn("benzart_outbox_overdue", { thresholdMinutes: 10 });
+    Date.parse(oldest.data[0].created_at) < Date.now() - outboxOverdueMinutes * 60000;
+  if (overdue) console.warn("benzart_outbox_overdue", { thresholdMinutes: outboxOverdueMinutes });
+  const pruned = await client.rpc("prune_request_quotas");
+  if (pruned.error) throw pruned.error;
   return { sent, retry, expired: stale.data.length, overdue };
 }

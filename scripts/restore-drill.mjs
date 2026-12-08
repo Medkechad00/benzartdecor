@@ -1,146 +1,126 @@
-import { execFileSync } from "node:child_process";
-import {
-  randomBytes,
-  createCipheriv,
-  createDecipheriv,
-  createHash,
-} from "node:crypto";
 import assert from "node:assert/strict";
-import { service, ok } from "../tests/local.mjs";
-// Exercise only the explicitly named Benzart demo stack. No existing database or bucket is replaced.
-const container = "supabase_db_benzart-decor-v1",
-  db = "benzart_drill_" + randomBytes(6).toString("hex"),
-  bucket = db.replaceAll("_", "-");
-const run = (cmd, args, input) =>
-  execFileSync(
-    "docker",
-    ["exec", ...(input ? ["-i"] : []), container, cmd, ...args],
-    { input, maxBuffer: 128 * 1024 * 1024, stdio: ["pipe", "pipe", "pipe"] },
-  );
-const sum = (b) => createHash("sha256").update(b).digest("hex");
+import { execFileSync } from "node:child_process";
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { resolve, join } from "node:path";
+import { createClient } from "@supabase/supabase-js";
+import { TOTP } from "otpauth";
+import { keys, localContainer, ok, service } from "../tests/local.mjs";
+import { localStack, loopback } from "./local-stack.mjs";
+
+assert.ok(process.env.BENZART_RESTORE_WORKDIR, "Indiquez le dossier de la pile locale cible vide avec BENZART_RESTORE_WORKDIR.");
+const targetDir = resolve(process.env.BENZART_RESTORE_WORKDIR);
+const target = localStack(join(targetDir, "supabase/config.toml"));
+assert.notEqual(target.container, localContainer, "La restauration exige une autre pile.");
+const output = execFileSync(process.execPath, [
+  "node_modules/supabase/dist/supabase.js", "status", "--workdir", targetDir, "-o", "env",
+], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+const env = Object.fromEntries([...output.matchAll(/^([A-Z_]+)="?([^"\r\n]+)"?$/gm)].map((match) => [match[1], match[2]]));
+const targetApi = loopback(env.API_URL);
+assert.equal(targetApi.port, target.apiPort);
+assert.notEqual(targetApi.port, loopback(process.env.SUPABASE_URL).port);
+const auth = { autoRefreshToken: false, persistSession: false };
+const restored = createClient(targetApi.origin, env.SERVICE_ROLE_KEY, { auth });
+const visitor = createClient(targetApi.origin, env.ANON_KEY, { auth });
+const buckets = ["catalogue", "inspirations", "temporaires", "temoignages"];
+
+const docker = (container, command, args, input) => execFileSync(
+  "docker",
+  ["exec", ...(input ? ["-i"] : []), container, command, ...args],
+  { input, maxBuffer: 128 * 1024 * 1024, stdio: ["pipe", "pipe", "pipe"] },
+);
+const sql = (container, query) => docker(container, "psql", [
+  "-XAt", "-U", "supabase_admin", "-d", "postgres", "-v", "ON_ERROR_STOP=1",
+], query).toString().trim();
+const versions = "select version from supabase_migrations.schema_migrations order by version;";
+const migrations = sql(localContainer, versions);
+assert.equal(sql(target.container, versions), migrations, "Appliquez les mêmes migrations sur la cible.");
+assert.equal(sql(target.container, "select (select count(*) from auth.users) + (select count(*) from public.inquiries) + (select count(*) from public.models) + (select count(*) from storage.objects);"), "0",
+  "La cible doit être fraîchement migrée, sans comptes, catalogue, demandes ni objets.");
+
+const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const key = randomBytes(32);
-function archive(bytes) {
-  const iv = randomBytes(12),
-    cipher = createCipheriv("aes-256-gcm", key, iv);
+function encrypt(bytes) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
   const ciphertext = Buffer.concat([cipher.update(bytes), cipher.final()]);
   return { iv, tag: cipher.getAuthTag(), ciphertext };
 }
-function recover(a) {
-  const decipher = createDecipheriv("aes-256-gcm", key, a.iv);
-  decipher.setAuthTag(a.tag);
-  return Buffer.concat([decipher.update(a.ciphertext), decipher.final()]);
+function decrypt({ iv, tag, ciphertext }) {
+  const decipher = createDecipheriv("aes-256-gcm", key, iv);
+  decipher.setAuthTag(tag);
+  return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
 }
-const start = Date.now(),
-  objects = [];
-const dump = archive(
-  run("pg_dump", ["-U", "supabase_admin", "-Fc", "-d", "postgres"]),
-);
-async function archiveBucket(b, prefix = "") {
+
+const start = Date.now();
+const authTables = ["auth.users", "auth.identities", "auth.mfa_factors"];
+const tables = sql(localContainer, "select quote_ident(schemaname)||'.'||quote_ident(tablename) from pg_tables where schemaname in ('public','benzart') order by 1;")
+  .split(/\r?\n/).concat(authTables);
+const dump = encrypt(docker(localContainer, "pg_dump", [
+  "-U", "supabase_admin", "-d", "postgres", "--format=custom", "--data-only",
+  ...tables.flatMap((table) => ["--table=" + table]),
+]));
+const objects = [];
+async function archiveObjects(bucket, prefix = "") {
   for (let offset = 0; ; offset += 100) {
-    const batch = ok(
-      await service.storage.from(b).list(prefix, { limit: 100, offset }),
-    );
-    for (const f of batch) {
-      const path = prefix ? prefix + "/" + f.name : f.name;
-      if (!f.id) {
-        await archiveBucket(b, path);
+    const files = ok(await service.storage.from(bucket).list(prefix, { limit: 100, offset }));
+    for (const file of files) {
+      const path = prefix ? prefix + "/" + file.name : file.name;
+      if (!file.id) {
+        await archiveObjects(bucket, path);
         continue;
       }
-      const data = Buffer.from(
-        await ok(await service.storage.from(b).download(path)).arrayBuffer(),
-      );
-      objects.push({
-        bucket: b,
-        path,
-        hash: sum(data),
-        archive: archive(data),
-      });
+      const blob = ok(await service.storage.from(bucket).download(path));
+      const bytes = Buffer.from(await blob.arrayBuffer());
+      objects.push({ bucket, path, type: file.metadata?.mimetype || blob.type, hash: digest(bytes), archive: encrypt(bytes) });
     }
-    if (batch.length < 100) break;
+    if (files.length < 100) break;
   }
 }
-for (const bucketName of [
-  "catalogue",
-  "inspirations",
-  "temporaires",
-  "temoignages",
-])
-  await archiveBucket(bucketName);
-const psql = (db, query) =>
-  run("psql", ["-U", "supabase_admin", "-At", "-d", db, "-c", query])
-    .toString()
-    .trim();
-run("createdb", ["-U", "supabase_admin", "--template=template0", db]);
-let madeBucket = false;
-try {
-  run(
-    "pg_restore",
-    ["-U", "supabase_admin", "--exit-on-error", "-d", db],
-    recover(dump),
-  );
-  ok(await service.storage.createBucket(bucket, { public: false }));
-  madeBucket = true;
-  for (const f of objects) {
-    const path = f.bucket + "/" + f.path;
-    ok(
-      await service.storage.from(bucket).upload(path, recover(f.archive), {
-        contentType: "application/octet-stream",
-      }),
-    );
-    const check = ok(await service.storage.from(bucket).download(path));
-    assert.equal(sum(Buffer.from(await check.arrayBuffer())), f.hash);
-  }
-  for (const table of [
-    "public.models",
-    "public.client_stories",
-    "public.inquiries",
-    "public.inspiration_images",
-    "auth.users",
-    "auth.mfa_factors",
-    "benzart.submission_keys",
-    "public.inquiry_events",
-    "public.notification_outbox",
-  ]) {
-    assert.equal(
-      psql(db, "select count(*) from " + table),
-      psql("postgres", "select count(*) from " + table),
-    );
-  }
-  assert.equal(
-    psql(
-      db,
-      "select count(*) from public.client_stories s cross join lateral unnest(s.photos) p where not exists(select from storage.objects o where o.bucket_id='temoignages' and o.name=s.id::text||'/'||p::text||'.webp')",
-    ),
-    "0",
-  );
-  assert.equal(
-    psql(
-      db,
-      "select count(*) from public.inspiration_images i where i.state='rattachee' and not exists(select from storage.objects o where o.bucket_id='inspirations' and o.name=i.private_path)",
-    ),
-    "0",
-  );
-  assert.equal(
-    psql(
-      db,
-      "select count(*) from (select inquiry_id from public.inquiry_events where new_status='acompte' group by inquiry_id having count(*)>1) d",
-    ),
-    "0",
-  );
-  console.log(
-    JSON.stringify({
-      duration_s: (Date.now() - start) / 1000,
-      objects: objects.length,
-      database: "restaurée dans une base isolée",
-      sha256: "tous vérifiés",
-      alerts: "worker non démarré sur la copie",
-    }),
-  );
-} finally {
-  if (madeBucket) {
-    for (const f of objects)
-      await service.storage.from(bucket).remove([f.bucket + "/" + f.path]);
-    ok(await service.storage.deleteBucket(bucket));
-  }
-  run("dropdb", ["-U", "supabase_admin", db]);
+for (const bucket of buckets) await archiveObjects(bucket);
+
+const restoreSql = docker(target.container, "pg_restore", [
+  "--data-only", "--disable-triggers", "--no-owner", "--no-privileges", "--file=-",
+], decrypt(dump));
+sql(target.container, Buffer.concat([
+  Buffer.from("begin;\ntruncate " + tables.join(", ") + " restart identity cascade;\n"),
+  restoreSql,
+  Buffer.from("\ncommit;\n"),
+]));
+const counts = tables.map((table) => "select '" + table + "', count(*) from " + table).join(" union all ") + " order by 1;";
+assert.equal(sql(target.container, counts), sql(localContainer, counts), "Volumes PostgreSQL source et cible");
+
+for (const object of objects) {
+  const bucket = restored.storage.from(object.bucket);
+  ok(await bucket.upload(object.path, decrypt(object.archive), { contentType: object.type, cacheControl: "0" }));
+  const test = ok(await bucket.download(object.path));
+  assert.equal(digest(Buffer.from(await test.arrayBuffer())), object.hash, object.bucket + "/" + object.path);
 }
+
+const byBucket = Object.fromEntries(buckets.map((bucket) => [bucket, objects.filter((object) => object.bucket === bucket).length]));
+assert.equal(sql(target.container, "select count(*) from storage.objects;"), String(objects.length));
+for (const relation of [
+  "select count(*) from public.client_stories s cross join lateral unnest(s.photos) p where not exists(select from storage.objects o where o.bucket_id='temoignages' and o.name=s.id::text||'/'||p::text||'.webp');",
+  "select count(*) from public.inspiration_images i where i.state='rattachee' and not exists(select from storage.objects o where o.bucket_id='inspirations' and o.name=i.private_path);",
+  "select count(*) from (select inquiry_id from public.inquiry_events where new_status='acompte' group by inquiry_id having count(*)>1) d;",
+]) assert.equal(sql(target.container, relation), "0", relation);
+
+const catalogue = ok(await visitor.from("models").select("config").eq("status", "publie").limit(1))[0];
+assert.ok(catalogue, "Une fiche publiée est nécessaire à la recette.");
+ok(await visitor.storage.from("catalogue").download(catalogue.config.images[0].path));
+for (const object of objects.filter((item) => item.bucket !== "catalogue")) {
+  assert.ok((await visitor.storage.from(object.bucket).download(object.path)).error, "Objet privé " + object.bucket);
+}
+const account = keys.users.mohamed;
+ok(await visitor.auth.signInWithPassword({ email: account.email, password: account.password }));
+assert.equal(ok(await visitor.rpc("is_admin")), false);
+const factor = ok(await visitor.auth.mfa.listFactors()).totp[0];
+ok(await visitor.auth.mfa.challengeAndVerify({ factorId: factor.id, code: new TOTP({ secret: account.secret }).generate() }));
+assert.equal(ok(await visitor.rpc("is_admin")), true);
+
+console.log(JSON.stringify({
+  duration_s: (Date.now() - start) / 1000,
+  migration: migrations.split(/\r?\n/).at(-1),
+  tables: tables.length, objects: byBucket, hashes: objects.length,
+  admin: "reconnexion TOTP dans la cible",
+  worker: "arrêté dans la pile cible",
+}, null, 2));

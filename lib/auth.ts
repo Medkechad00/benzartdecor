@@ -9,7 +9,7 @@ const cookie = {
   path: "/",
 };
 export async function login(req: Request, input: unknown) {
-  await quota(req, "auth", 30, 600);
+  await quota(req, "auth");
   const p = z
     .object({ email: z.email().max(200), password: z.string().min(1).max(256) })
     .parse(input);
@@ -49,7 +49,7 @@ export async function login(req: Request, input: unknown) {
   return { mfa: true, uri };
 }
 export async function verify(req: Request, input: unknown) {
-  await quota(req, "totp", 25, 600);
+  await quota(req, "totp");
   const code = z
     .object({ code: z.string().regex(/^\d{6}$/) })
     .parse(input).code;

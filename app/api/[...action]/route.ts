@@ -20,7 +20,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       case "connexion":
         return json(await login(req, p));
       case "activation": {
-        await quota(req, "activation", 12, 600);
+        await quota(req, "activation");
         const v = z
           .object({
             token: z.string().min(16).max(400),
@@ -48,12 +48,13 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       case "deconnexion": {
         const c = await cookies();
         const token = c.get("bd-access")?.value;
-        if (token) await service().auth.admin.signOut(token, "local");
+        if (token) await db().auth.admin.signOut(token, "local");
         c.delete("bd-access");
         c.delete("bd-pending");
         return json({ ok: true });
       }
       case "estimation":
+        await quota(req, "estimation");
         return json(await quote(p));
       case "demande":
         return json(await submit(req, p));
@@ -198,9 +199,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     }
     throw new Problem(404, "Page introuvable.");
   } catch (e) {
-    const r = fail(e);
-    if (r.status === 429) r.headers.set("Retry-After", "600");
-    return r;
+    return fail(e);
   }
 }
 export async function GET(req: NextRequest, ctx: Ctx) {

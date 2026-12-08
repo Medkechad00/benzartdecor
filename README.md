@@ -55,10 +55,11 @@ npm run test:e2e
 npm test
 npm run test:mobile
 npm run test:capacite
+$env:BENZART_RESTORE_WORKDIR = "C:\chemin\pile-supabase-cible"
 npm run test:restauration
 ```
 
-Les tests utilisent exclusivement les ports locaux de Benzart et des données fictives. La recette navigateur conserve ses captures et un PDF témoin dans `test-results/`. La recette d’accès suspend brièvement le seul conteneur Mailpit du projet et le réactive dans un bloc de nettoyage. La restauration crée une base et un bucket privés distincts, vérifie les objets puis supprime cette copie de test.
+Les tests utilisent exclusivement les ports locaux du projet et des données fictives. La recette navigateur conserve ses captures et un PDF témoin dans `test-results/`. La recette d’accès suspend brièvement le conteneur Mailpit de la pile testée et le réactive. Pour la restauration, démarrer une deuxième pile fraîchement migrée, avec un identifiant et des ports distincts. Le résultat restauré reste sur cette pile pour vérification. [Préparer la pile de restauration](docs/EXPLOITATION.md#conservation-et-sauvegarde)
 
 Les [résultats de recette](docs/RECETTE.md) et le [guide de mise en production et d’exploitation](docs/EXPLOITATION.md) précisent les contrôles effectués et les décisions du propriétaire. Les migrations se trouvent dans `supabase/migrations/`. Les fixtures et les originaux redimensionnés de démonstration sont isolés dans `supabase/demo/`.
 

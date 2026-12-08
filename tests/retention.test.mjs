@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
-import { client } from "./local.mjs";
+import { client, localContainer } from "./local.mjs";
 test("Les rôles techniques ne lisent pas les coordonnées des clients", async () => {
   for (const key of ["INTAKE_JWT", "WORKER_JWT"]) {
     const db = client(undefined, process.env[key]);
@@ -46,7 +46,7 @@ test("La purge distingue un prospect échu, un échange récent et une commande 
     [
       "exec",
       "-i",
-      "supabase_db_benzart-decor-v1",
+      localContainer,
       "psql",
       "-v",
       "ON_ERROR_STOP=1",

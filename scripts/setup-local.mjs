@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { models } from "../supabase/demo/catalogue.mjs";
 import { isDeepStrictEqual } from "node:util";
 import { roleToken } from "./service-tokens.mjs";
+import { localStack, loopback } from "./local-stack.mjs";
 import { TOTP, Secret } from "otpauth";
 const cli = ["node_modules/supabase/dist/supabase.js"];
 function run(...args) {
@@ -20,8 +21,10 @@ const env = Object.fromEntries(
     m[2],
   ]),
 );
-if (!env.API_URL?.match(/^http:\/\/(127\.0\.0\.1|localhost):55421$/))
-  throw Error("Démarrez la pile locale Benzart sur le port 55421.");
+const stack = localStack();
+if (!env.API_URL || loopback(env.API_URL).port !== stack.apiPort)
+  throw Error("Démarrez la pile Supabase correspondant à supabase/config.toml.");
+const mailbox = loopback(env.MAILPIT_URL || env.INBUCKET_URL).origin;
 run("migration", "up", "--local");
 fs.mkdirSync(".local", { recursive: true });
 const configPath = ".local/access.json";
@@ -55,7 +58,7 @@ fs.writeFileSync(
   ".env.local",
   [
     "# Benzart local",
-    "SITE_URL=http://127.0.0.1:3000",
+    "SITE_URL=" + stack.site,
     "SITE_LIVE=false",
     "NEXT_PUBLIC_LICENSED_FONTS=" + hasFonts,
     "SUPABASE_URL=" + env.API_URL,
@@ -65,7 +68,7 @@ fs.writeFileSync(
     "WORKER_JWT=" + roleToken("benzart_worker", env.JWT_SECRET),
     "SELECTION_SECRET=" + credentials.sign,
     "CRON_SECRET=" + credentials.cron,
-    "MAILPIT_URL=http://127.0.0.1:55424",
+    "MAILPIT_URL=" + mailbox,
     "ALERT_TO=atelier@example.test",
   ].join("\n") + "\n",
   { mode: 0o600 },

@@ -1,11 +1,16 @@
 import { defineConfig } from "@playwright/test";
+const localSite = new URL(process.env.BENZART_TEST_SITE_URL || "http://127.0.0.1:3000");
+if (localSite.protocol !== "http:" || !["127.0.0.1", "localhost"].includes(localSite.hostname)) {
+  throw Error("La recette Playwright exige une URL locale.");
+}
+
 export default defineConfig({
   testDir: "./tests/browser",
   workers: 1,
   timeout: 150000,
   expect: { timeout: 20000 },
   use: {
-    baseURL: "http://127.0.0.1:3000",
+    baseURL: localSite.origin,
     channel: "chrome",
     headless: true,
     viewport: { width: 1440, height: 900 },

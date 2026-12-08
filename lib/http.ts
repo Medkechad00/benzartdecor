@@ -5,19 +5,29 @@ import {
   timingSafeEqual,
   randomBytes,
 } from "node:crypto";
+import { isIP } from "node:net";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { internal, Problem, origin } from "./db";
+import { internal, Problem, origin, review } from "./db";
 export const noStore = {
   "Cache-Control": "private, no-store",
   "X-Robots-Tag": "noindex, nofollow",
 };
 export const json = (data: unknown, status = 200) =>
   NextResponse.json(data, { status, headers: noStore });
+export class RateLimited extends Problem {
+  constructor(public retryAfter: number, message = "Trop de tentatives. Réessayez dans un instant.") {
+    super(429, message);
+  }
+}
 export function fail(e: unknown) {
   if (e instanceof z.ZodError)
     return json({ error: e.issues[0]?.message || "Vérifiez les champs." }, 400);
-  if (e instanceof Problem) return json({ error: e.message }, e.status);
+  if (e instanceof Problem) {
+    const response = json({ error: e.message }, e.status);
+    if (e instanceof RateLimited) response.headers.set("Retry-After", String(e.retryAfter));
+    return response;
+  }
   const m =
     typeof e === "object" && e && "message" in e ? String(e.message) : "";
   if (
@@ -99,24 +109,30 @@ export function unseal(token: string) {
   return JSON.parse(Buffer.from(s, "base64url").toString());
 }
 export const nonce = () => randomBytes(32).toString("hex");
-export async function quota(
-  req: Request,
-  kind: string,
-  limit: number,
-  seconds: number,
-) {
-  const ip = process.env.VERCEL
-    ? req.headers.get("x-vercel-forwarded-for")?.split(",")[0]
-    : "local";
-  const { data, error } = await internal("intake").rpc("take_quota", {
-    p_bucket: sign(kind + ":" + ip),
-    p_limit: limit,
+const limits = {
+  activation: { hits: 12, seconds: 600 },
+  auth: { hits: 30, seconds: 600 },
+  totp: { hits: 25, seconds: 600 },
+  estimation: { hits: 120, seconds: 120 },
+  demandes: { hits: 25, seconds: 600 },
+  uploads: { hits: 18, seconds: 600 },
+  decodages: { hits: 24, seconds: 600 },
+};
+export async function quota(req: Request, kind: keyof typeof limits) {
+  const forwarded = process.env.VERCEL === "1"
+    ? req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()
+    : undefined;
+  // An untrusted or unavailable address shares a bounded fallback window.
+  const network = forwarded && isIP(forwarded)
+    ? forwarded
+    : review && process.env.VERCEL !== "1" ? "local" : "unknown";
+  const { hits, seconds } = limits[kind];
+  const { data, error } = await internal("intake").rpc("take_request_quota", {
+    p_bucket: sign(kind + ":" + network),
+    p_limit: hits,
     p_seconds: seconds,
   });
   if (error) throw error;
-  if (!data)
-    throw new Problem(
-      429,
-      "Trop de tentatives. Réessayez dans quelques minutes.",
-    );
+  if (data == null) throw Error("Missing quota result");
+  if (data > 0) throw new RateLimited(data);
 }

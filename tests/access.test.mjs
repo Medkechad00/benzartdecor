@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { models } from "../supabase/demo/catalogue.mjs";
-import { client, service, loginAs, api, ok, base } from "./local.mjs";
+import { client, service, loginAs, api, ok, base, localContainer } from "./local.mjs";
 test("Accès, prix, écriture atomique, photos, révocation et reprise de la messagerie", async (t) => {
   const admin = await loginAs("mehdi"),
     ordinary = await loginAs("visiteur"),
@@ -268,7 +268,7 @@ test("Accès, prix, écriture atomique, photos, révocation et reprise de la mes
     "Pièce de recette",
   );
   const headers = { authorization: "Bearer " + process.env.CRON_SECRET },
-    mail = "supabase_inbucket_benzart-decor-v1";
+    mail = localContainer.replace("supabase_db_", "supabase_inbucket_");
   execFileSync("docker", ["pause", mail], { stdio: "ignore" });
   try {
     const r = await fetch(base + "/api/maintenance/", { headers });

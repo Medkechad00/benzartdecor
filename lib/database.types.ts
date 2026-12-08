@@ -359,6 +359,14 @@ isOneToOne: true
                   Relationships: [
 
                   ]
+                },"published_order_content": {
+                  Row: {
+                    "payload": Json | null,"slot": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+
+                  ]
                 }
           }
           Functions: {
@@ -390,6 +398,9 @@ isOneToOne: true
 "old_temporary_paths":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
+"prune_request_quotas":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "record_contact":
 { Args: { "p_id": string,"p_version": number }; Returns: undefined
                            },
@@ -417,6 +428,9 @@ isOneToOne: true
                            },
 "take_quota":
 { Args: { "p_bucket": string,"p_limit": number,"p_seconds": number }; Returns: boolean
+                           },
+"take_request_quota":
+{ Args: { "p_bucket": string,"p_limit": number,"p_seconds": number }; Returns: number
                            },
 "unused_story_photo":
 { Args: { "object_name": string }; Returns: boolean

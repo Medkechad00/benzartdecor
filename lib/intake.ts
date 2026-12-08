@@ -88,7 +88,7 @@ export async function submit(req: Request, input: unknown, actor?: string) {
   });
   if (previous.error) throw previous.error;
   if (previous.data) return { reference: previous.data, created: false };
-  await quota(req, "demandes", 25, 600);
+  await quota(req, "demandes");
   let snapshot: InquirySnapshot = { dimensions: p.measurements || null },
     model_id: string | null = null,
     version: number | null = null;

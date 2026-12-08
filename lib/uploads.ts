@@ -113,6 +113,8 @@ export async function finishUpload(
         .toBuffer({ resolveWithObject: true });
       const saved = await final.upload(path, clean, {
         contentType: "image/webp",
+        // A direct Storage response must recheck publication after withdrawal.
+        ...(catalogue && !storyPhoto ? { cacheControl: "0" } : {}),
         upsert: false,
       });
       if (saved.error) throw saved.error;

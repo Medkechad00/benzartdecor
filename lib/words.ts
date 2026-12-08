@@ -73,7 +73,7 @@ const fr = {
   deliveryTitle: "Où souhaitez-vous recevoir votre table ?",
   nationalTitle: "Recevoir votre table au Maroc",
   national:
-    "Nous livrons partout au Maroc. Le délai habituel est de 4 à 5 semaines à partir de la réception de l’acompte. À Marrakech, nous pouvons assurer le montage. Dans les autres villes, nous pouvons vous accompagner à distance ou vous pouvez confier le montage à un artisan de votre choix.",
+    "Nous livrons partout au Maroc. {{moroccoTiming}} À Marrakech, nous pouvons assurer le montage. Dans les autres villes, nous pouvons vous accompagner à distance ou vous pouvez confier le montage à un artisan de votre choix.",
   remoteTitle: "Commander depuis l’étranger pour une adresse au Maroc",
   remote:
     "Vous choisissez votre modèle à distance et recevez votre devis en PDF. Pendant nos échanges, nous convenons de l’adresse et de la personne qui réceptionnera la table au Maroc.",
@@ -168,7 +168,7 @@ const en: Words = {
   deliveryTitle: "Where would you like your table delivered?",
   nationalTitle: "Delivery within Morocco",
   national:
-    "Delivery across Morocco usually takes 4–5 weeks from receipt of the deposit. We offer assembly in Marrakech and remote guidance elsewhere in Morocco.",
+    "We deliver across Morocco. {{moroccoTiming}} We offer assembly in Marrakech and remote guidance elsewhere in Morocco.",
   remoteTitle: "Order from abroad for delivery in Morocco",
   remote:
     "Ordering from abroad for a home in Morocco? We can arrange delivery with you and the person receiving the table.",
@@ -259,7 +259,7 @@ const ar: Words = {
   deliveryTitle: "أين تودّ استلام طاولتك؟",
   nationalTitle: "التوصيل داخل المغرب",
   national:
-    "نوصّل إلى جميع أنحاء المغرب، وعادةً ما يتم التسليم خلال 4 إلى 5 أسابيع من استلام العربون. نوفر التركيب في مراكش والمساعدة عن بُعد في باقي المدن المغربية.",
+    "نوصّل إلى جميع أنحاء المغرب. {{moroccoTiming}} نوفر التركيب في مراكش والمساعدة عن بُعد في باقي المدن المغربية.",
   remoteTitle: "الطلب من الخارج للاستلام داخل المغرب",
   remote:
     "هل تطلب من الخارج لمنزل داخل المغرب؟ ننسّق معك ومع الشخص الذي سيستلم الطاولة.",
@@ -325,4 +325,16 @@ export function measurements(d: Dims, lang: Language) {
     " " +
     words[lang].cm
   );
+}
+
+export function dimensionLabel(key: keyof Dims, lang: Language) {
+  return `${words[lang].dimensions[key]} (${words[lang].cm})`;
+}
+
+export function namedRoundMeasurements(d: Dims, lang: Language) {
+  const number = new Intl.NumberFormat(lang);
+  return (["diametre", "hauteur"] as const).flatMap((key) => {
+    const value = d[key];
+    return value == null ? [] : [`${dimensionLabel(key, lang)} : ${number.format(value)}`];
+  }).join(" · ");
 }

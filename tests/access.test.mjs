@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { models } from "../supabase/demo/catalogue.mjs";
 import { client, service, loginAs, api, ok, base } from "./local.mjs";
 test("Accès, prix, écriture atomique, photos, révocation et reprise de la messagerie", async (t) => {
   const admin = await loginAs("mehdi"),
     ordinary = await loginAs("visiteur"),
     anon = client();
-  const source = ok(
-    await service.from("models").select("*").eq("slug", "ronde-fumee").single(),
-  );
+  const source = models.find((model) => model.slug === "ronde-fumee");
+  assert.ok(source);
   const id = randomUUID(),
     draftPath = id + ".webp",
     bytes = fs.readFileSync("supabase/demo/photos/ronde-fumee.webp");
@@ -125,7 +125,8 @@ test("Accès, prix, écriture atomique, photos, révocation et reprise de la mes
       .eq("reference", created[0])
       .single(),
   );
-  assert.deepEqual(row.snapshot, q.snapshot);
+  assert.ok(q.deliveryLabels.fr);
+  assert.deepEqual(row.snapshot, { ...q.snapshot, deliveryLabel: q.deliveryLabels.fr });
   const change = (status, version) =>
     api("admin/statut", { id: row.id, status, version }, admin.token);
   assert.equal((await change("devis", 1)).status, 200);

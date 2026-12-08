@@ -3,10 +3,15 @@ import { randomUUID } from "node:crypto";
 import { api, base, loginAs, ok, service } from "../local.mjs";
 import { models } from "../../supabase/demo/catalogue.mjs";
 const names = { en: "English", ar: "العربية", fr: "Français" };
-async function switchTo(page, lang) {
-  const menu = page.locator(".langMenu");
+function headerLanguageMenu(page) {
+  return page.locator(".reviewHeaderActions > .langMenu:visible");
+}
+async function switchTo(page, lang, destination) {
+  const menu = headerLanguageMenu(page);
+  await expect(menu).toHaveCount(1);
   await menu.locator("summary").click();
   await menu.getByRole("link", { name: names[lang], exact: true }).click();
+  await expect(page).toHaveURL(base + destination);
   await expect(page.locator("html")).toHaveAttribute("lang", lang);
 }
 test("Ronde fumée · diamètre 85, guide, confirmation et devis anglais", async ({
@@ -23,8 +28,7 @@ test("Ronde fumée · diamètre 85, guide, confirmation et devis anglais", async
     ["ar", "/ar/tawilat-qahwa/ronde-fumee/"],
     ["en", "/en/coffee-tables/ronde-fumee/"],
   ]) {
-    await switchTo(page, lang);
-    await expect(page).toHaveURL(base + url);
+    await switchTo(page, lang, url);
     await expect(page.locator("h1")).toHaveText("Ronde fumée");
     await expect(page.locator(".measureGrid input").first()).toHaveValue("85");
     await expect
@@ -37,11 +41,11 @@ test("Ronde fumée · diamètre 85, guide, confirmation et devis anglais", async
     await expect(amount).toContainText("MAD");
   }
   await page.locator(".guideLink").click();
-  await expect(page).toHaveURL(base + "/en/coffee-table-dimensions/");
-  await switchTo(page, "ar");
-  await page.locator("article a.btn").click();
+  await expect(page).toHaveURL(base + "/en/guides/coffee-table-dimensions/");
+  await switchTo(page, "ar", "/ar/adilla/maqasat-tawilat-qahwa/");
+  await page.locator("a.guideReturn").click();
   await expect(page).toHaveURL(base + "/ar/tawilat-qahwa/ronde-fumee/");
-  await switchTo(page, "en");
+  await switchTo(page, "en", "/en/coffee-tables/ronde-fumee/");
   await page.reload();
   await expect(page.locator(".measureGrid input").first()).toHaveValue("85");
   await expect(amount).toContainText(/2\D?900.*3\D?500.*MAD/);
@@ -55,7 +59,7 @@ test("Ronde fumée · diamètre 85, guide, confirmation et devis anglais", async
     "We’ve received your request",
   );
   const reference = await page.locator(".success strong").innerText();
-  await switchTo(page, "ar");
+  await switchTo(page, "ar", "/ar/tawilat-qahwa/ronde-fumee/");
   await expect(page.locator(".success strong")).toHaveText(reference);
   const rows = ok(
     await service
@@ -93,21 +97,20 @@ test("L’article et la livraison gardent leurs équivalents et le clavier", asy
     ["/livraison/", "/ar/tawsil/", "/en/delivery/"],
   ]) {
     await page.goto(fr);
-    const chooser = page.locator(".langMenu summary");
+    const menu = headerLanguageMenu(page);
+    const chooser = menu.locator("summary");
     await chooser.focus();
     await page.keyboard.press("Enter");
-    await expect(page.locator(".langMenu a[lang=en]")).toBeVisible();
+    await expect(menu.locator("a[lang=en]")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(chooser).toBeFocused();
-    await switchTo(page, "ar");
-    await expect(page).toHaveURL(base + ar);
+    await switchTo(page, "ar", ar);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator("footer")).toContainText("الخصوصية");
     await expect(page.locator("h1")).toContainText(/[\u0600-\u06ff]/);
-    await switchTo(page, "en");
-    await expect(page).toHaveURL(base + en);
+    await switchTo(page, "en", en);
     await expect(page.locator("footer")).toContainText("Privacy");
-    await expect(page.locator("header")).toContainText("The workshop");
+    await expect(page.getByRole("banner")).toContainText("The workshop");
     await page.goBack();
     await expect(page).toHaveURL(base + ar);
   }
@@ -164,9 +167,8 @@ test("Dashboard · traduction complète, manquante et rétablie", async ({
     await page.getByRole("button", { name: "Enregistrer le modèle" }).click();
     await expect(page).toHaveURL(base + "/dashboard/catalogue/");
     await page.goto(enPath);
-    await switchTo(page, "ar");
-    await expect(page).toHaveURL(base + arPath);
-    await expect(page.locator(".productInfo")).toContainText(a.description);
+    await switchTo(page, "ar", arPath);
+    await expect(page.locator(".productIdentity")).toContainText(a.description);
     await expect
       .poll(async () => await (await page.request.get("/sitemap.xml")).text())
       .toContain(base + arPath);

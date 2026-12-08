@@ -30,6 +30,38 @@ html[dir="rtl"] .publicSite {
   font-family: var(--arabic);
   line-height: 1.7;
 }
+.publicSite.componentReview {
+  --body: var(--display);
+  font-size: 1.125rem;
+  font-synthesis: none;
+}
+.publicSite.componentReview:lang(ar) {
+  --display: var(--arabic);
+  --font: var(--arabic);
+  font-size: 1rem;
+}
+.publicSite.componentReview:lang(ar) .brand {
+  font-family: "Champagne & Limousines", Fahkwang, Arial, sans-serif;
+}
+.publicSite.componentReview.licensed:lang(ar) .brand {
+  font-family: BenzartWeb, "Champagne & Limousines", Arial, sans-serif;
+}
+.publicSite.componentReview
+  :is(
+    .nav,
+    .langMenu summary,
+    .btn,
+    .textlink,
+    .reviewSplit,
+    .reviewCard p,
+    .crumb
+  ) {
+  font-size: 1.0625rem;
+}
+.publicSite.componentReview :is(input, select, textarea) {
+  font-family: inherit;
+  font-size: max(1rem, 1em);
+}
 .publicSite :is(h1, h2, h3, .brand) {
   font-family: var(--display);
 }
@@ -44,7 +76,7 @@ html[dir="rtl"] .publicSite {
   font-size: clamp(1.95rem, 3.04vw, 3rem);
   line-height: 1.15;
 }
-.publicSite h3 {
+.publicSite :is(h3, .guideCardTitle) {
   font-size: clamp(1.35rem, 1.8vw, 1.75rem);
   line-height: 1.2;
 }
@@ -61,7 +93,7 @@ html[dir="rtl"] .publicSite h2 {
   font-weight: 600;
   line-height: 1.35;
 }
-html[dir="rtl"] .publicSite h3 {
+html[dir="rtl"] .publicSite :is(h3, .guideCardTitle) {
   font-size: clamp(1.18rem, 1.6vw, 1.5rem);
   font-weight: 600;
   line-height: 1.45;
@@ -435,6 +467,46 @@ html[dir="rtl"] .publicSite .workshopWords .sectionTitle {
 .publicSite summary:has(.uiIcon)::-webkit-details-marker {
   display: none;
 }
+
+details:has(> .faqSummary) { padding-block: 0; }
+summary.faqSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-block-size: 2.75rem;
+  list-style: none;
+  cursor: pointer;
+}
+summary.faqSummary::marker { content: ""; }
+summary.faqSummary::-webkit-details-marker { display: none; }
+details > summary.faqSummary::after,
+details[open] > summary.faqSummary::after { content: none; }
+summary.faqSummary:focus-visible {
+  outline: 2px solid var(--focus, #745900);
+  outline-offset: 3px;
+}
+.faqSummary > span:first-child { min-inline-size: 0; }
+:is(.reviewFaqQuestions, [data-faq-journey="product"]) summary.faqSummary {
+  font: 400 clamp(1.125rem, 1.5vw, 1.35rem)/1.35 var(--display, var(--font));
+}
+:is(.reviewFaqQuestions, [data-faq-journey="product"]):dir(rtl) summary.faqSummary {
+  font-family: var(--arabic, "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif);
+}
+:is(.reviewFaqQuestions, [data-faq-journey="product"]) details[open] > summary.faqSummary {
+  font-weight: 700;
+}
+.faqIndicator {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  font: 400 1.25rem/1 system-ui, sans-serif;
+}
+.faqIndicator::before { content: "+"; }
+details[open] > .faqSummary .faqIndicator::before { content: "−"; }
+
 .homePage .projectBand {
   flex-wrap: wrap;
   gap: 1.25rem 2rem;

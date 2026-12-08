@@ -33,7 +33,7 @@ const cases = [
     collection: "/ar/tawilat-taam/",
     model: "/ar/tawilat-taam/bords-naturels/",
     delivery: "/ar/tawsil/",
-    guide: "/ar/maqasat/",
+    guide: "/ar/adilla/maqasat/",
     phone: "+١٢٠٢٥٥٥٠١٢٨",
     note: "طلب تجريبي من خارج المغرب لمنزل في طنجة.",
     heading: "الطلب من الخارج للاستلام داخل المغرب",
@@ -49,7 +49,7 @@ const cases = [
     collection: "/en/dining-tables/",
     model: "/en/dining-tables/bords-naturels/",
     delivery: "/en/delivery/",
-    guide: "/en/dining-table-dimensions/",
+    guide: "/en/guides/dining-table-dimensions/",
     phone: "+12025550129",
     note: "Test order from Canada for delivery in Ghana.",
     heading: "International shipping",
@@ -78,11 +78,7 @@ for (const c of cases) {
         page.getByRole("heading", { name: c.heading, exact: true }),
       ).toBeVisible();
       await expect(page.locator("article")).toContainText(c.detail);
-      await page
-        .locator("article a")
-        .filter({ hasNotText: "basses" })
-        .first()
-        .click();
+      await page.goto(c.collection);
       await expect(page).toHaveURL(base + c.collection);
       await expect(page.locator("main")).not.toContainText(
         /14[\s.,]?000|17[\s.,]?000/,
@@ -103,7 +99,7 @@ for (const c of cases) {
       await inputs.first().fill("217");
       await page.locator("a.guideLink").click();
       await expect(page).toHaveURL(base + c.guide);
-      await page.locator('article a.btn[href="' + c.model + '"]').click();
+      await page.locator('a.guideReturn[href="' + c.model + '"]').click();
       await expect(inputs.first()).toHaveValue("217");
       await expect(page.locator(".estimate strong")).toContainText(
         /14\D?714.*17\D?867.*MAD/,
@@ -123,6 +119,7 @@ for (const c of cases) {
       await expect(form.locator("[required]")).toHaveCount(1);
       await form.getByRole("button", { name: c.send }).click();
       await expect(form.getByRole("alert")).toContainText(c.invalid);
+      await expect(form.locator("input[type=tel]")).toBeFocused();
       await form.locator("input[type=tel]").fill(c.phone);
       await form.locator("textarea").fill(note);
       if (c.lang === "ar")

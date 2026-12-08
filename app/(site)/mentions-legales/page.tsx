@@ -1,7 +1,14 @@
-import { Editorial, pages } from "@/components/Editorial";
+import { PolicyPage } from "@/components/PublicInformation";
 import { meta } from "@/lib/meta";
-const id = "mentions-legales";
-export const metadata = meta(pages[id][1], pages[id][2], "/" + id + "/");
+import { paths } from "@/lib/languages";
+import { legalCopy } from "@/lib/legal-copy";
+
+export const metadata = meta(
+  legalCopy.fr.legal.title,
+  legalCopy.fr.legal.meta,
+  paths.fr.legal,
+);
+
 export default function Page() {
-  return <Editorial id={id} />;
+  return <PolicyPage id="legal" />;
 }

@@ -1,0 +1,72 @@
+import { ArrowDownRight, ArrowRight } from "lucide-react";
+import { WorkshopPhoto } from "./WorkshopPhoto";
+import type { InquirySnapshot } from "@/lib/database";
+import { date } from "@/lib/dashboard";
+import { categories, statuses, type Model } from "@/lib/domain";
+import { translationReady } from "@/lib/languages";
+
+export const modelStatus = { brouillon: "Brouillon", publie: "Publié", retire: "Retiré" };
+const sizeLabels = { longueur: "Longueur", largeur: "Largeur", hauteur: "Hauteur", diametre: "Diamètre", cote: "Côté" };
+
+export function requestMeasurements(snapshot: InquirySnapshot) {
+  if (!snapshot.model) return snapshot.dimensions;
+  const values = Object.entries(sizeLabels).flatMap(([key, label]) => {
+    const value = snapshot.dims[key as keyof typeof snapshot.dims];
+    return value == null ? [] : [{ label, value }];
+  });
+  if (!values.length) return null;
+  const display = (value: number) => new Intl.NumberFormat("fr-MA").format(value);
+  return <span className="deskMeasures">
+    <span aria-hidden="true">{values.map(({ value }) => display(value)).join(" × ")} cm</span>
+    <span className="deskScreenReader">{values.map(({ label, value }) => `${label} ${display(value)} cm`).join(", ")}</span>
+  </span>;
+}
+
+export function DeskTitle({ title, eyebrow, action }: { title: string; eyebrow?: string; action?: React.ReactNode }) {
+  return <div className="deskHeading">
+    <div>{eyebrow && <p className="deskOverline">{eyebrow}</p>}<h1><span>{title}</span></h1></div>
+    {action}
+  </div>;
+}
+
+export function DeskStatus({ status, model = false }: { status: string; model?: boolean }) {
+  const labels: Record<string, string> = model ? modelStatus : statuses;
+  return <span className="deskStatus" data-state={status}>{labels[status] ?? status}</span>;
+}
+
+export function EmptyDesk({ children }: { children: React.ReactNode }) {
+  return <div className="deskEmpty"><ArrowDownRight size={26} aria-hidden="true" /><div>{children}</div></div>;
+}
+
+type RequestRow = { id: string; reference: string; status: string; created_at: string; snapshot: InquirySnapshot };
+
+export function RequestList({ rows, selected, query = "" }: { rows: RequestRow[]; selected?: string; query?: string }) {
+  return <ul className="deskRequestList">{rows.map((row) => {
+    const active = row.reference === selected;
+    return <li id={`demande-${row.reference}`} key={row.id}>
+      <a href={`/dashboard/demandes/${row.reference}/${query ? `?${query}` : ""}`} aria-current={active ? "page" : undefined}>
+        <div className="deskRequestName"><strong>{row.snapshot.model || "Projet sur mesure"}</strong><small>{row.reference}</small></div>
+        <div className="deskRequestDimensions">{requestMeasurements(row.snapshot) || "Cotes à préciser"}</div>
+        <DeskStatus status={row.status} />
+        <time dateTime={row.created_at}>{date(row.created_at)}</time>
+        <ArrowRight className="deskRequestArrow" size={17} aria-hidden="true" />
+      </a>
+    </li>;
+  })}</ul>;
+}
+
+export function ModelCard({ model, compact = false }: { model: Model; compact?: boolean }) {
+  const photo = model.config.images[0];
+  const href = `/dashboard/catalogue/${model.id}/`;
+  const missing = (["en", "ar"] as const).filter((language) => !translationReady(model, language));
+  return <article className="deskModelCard">
+    <a className="deskModelMain" href={href}>
+      <div className="deskModelImage"><WorkshopPhoto path={photo?.path} alt={photo?.alt} lazy /></div>
+      <div className="deskModelDetails"><div><span className="deskOverline">{categories[model.category]}</span><h3>{model.name}</h3></div><DeskStatus model status={model.status} /></div>
+    </a>
+    {!compact && <div className="deskModelFooter">
+      {missing.length > 0 && <small>{missing.join(" / ").toUpperCase()} à compléter</small>}
+      <a className="textlink" href={`${href}apercu/`}>Aperçu <span aria-hidden="true">↗</span><span className="deskScreenReader"> de {model.name}</span></a>
+    </div>}
+  </article>;
+}

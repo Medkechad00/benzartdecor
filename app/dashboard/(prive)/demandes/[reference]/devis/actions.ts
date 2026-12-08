@@ -1,0 +1,46 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { staff } from "@/lib/dashboard";
+import { settings } from "@/lib/db";
+import { quoteFieldsSchema } from "@/lib/quote";
+import { quotePaper } from "@/lib/quote-paper";
+import { orderConditions } from "@/lib/order-content-data";
+
+const inputSchema = z.object({
+  reference: z.string().regex(/^BD-[A-F0-9]{14}$/),
+  expected: z.number().int().min(0).max(2147483646),
+  fields: quoteFieldsSchema,
+  finalize: z.boolean(),
+  depositBasisPoints: z.number().int().min(100).max(9900).optional(),
+});
+
+export async function saveQuote(input: unknown) {
+  const { client } = await staff();
+  const parsed = inputSchema.safeParse(input);
+  if (!parsed.success) return { error: "Vérifiez les montants et la longueur des champs." } as const;
+  const { reference, expected, fields, finalize } = parsed.data;
+  if (finalize && (fields.tableCents === null || fields.deliveryCents === null || !fields.detail || !fields.schedule))
+    return { error: "Renseignez la désignation, les deux montants, la destination et le délai pour finaliser." } as const;
+
+  const [inquiry, contacts, terms] = await Promise.all([
+    client.from("inquiries").select("id,snapshot,language").eq("reference", reference).maybeSingle(),
+    finalize ? settings() : null,
+    finalize ? orderConditions() : null,
+  ]);
+  if (inquiry.error || !inquiry.data) return { error: "Le dossier n’est plus disponible." } as const;
+  if (terms && terms.depositPercent * 100 !== parsed.data.depositBasisPoints)
+    return { error: "Le taux d’acompte a changé. Enregistrez le brouillon puis rechargez le devis avant de le finaliser." } as const;
+  const { data, error } = await client.rpc("save_inquiry_quote", {
+    p_inquiry: inquiry.data.id, p_expected: expected,
+    p_detail: fields.detail, p_schedule: fields.schedule, p_table: fields.tableCents,
+    p_delivery: fields.deliveryCents,
+    p_paper: contacts && terms ? quotePaper(reference, inquiry.data.snapshot, inquiry.data.language, contacts.email, terms.depositPercent) : null,
+  }).single();
+  if (error?.code === "40001")
+    return { error: "Un autre compte a enregistré ce devis. Vos modifications sont toujours affichées. Rechargez pour retrouver la dernière version.", conflict: true } as const;
+  if (error || !data) return { error: "Le devis n’a pas été enregistré. Réessayez." } as const;
+  revalidatePath(`/dashboard/demandes/${reference}/devis/`);
+  return { revision: data.revision, number: data.finalized_number } as const;
+}

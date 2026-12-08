@@ -49,6 +49,11 @@ const photo = z.object({
   height: z.number().int().positive(),
 });
 const priceLimit = 1000000000;
+export const baseMaterials = ["metal", "wood"] as const;
+const baseMaterial = z.enum(baseMaterials);
+export const deliveryDestinations = ["morocco", "abroad"] as const;
+const deliveryDestination = z.enum(deliveryDestinations);
+export type DeliveryDestination = z.infer<typeof deliveryDestination>;
 const price = z
   .object({
     finish: text.max(80),
@@ -104,6 +109,12 @@ export const configSchema = z
     finishes: z.array(text.max(80)).min(1).max(20),
     images: z.array(photo).max(15),
     prices: z.array(price).max(120),
+    startingOffer: z.object({
+      amountCents: z.number().int().positive().max(priceLimit),
+      baseMaterial,
+      fixedBase: z.boolean().optional(),
+      deliveryScope: z.literal("morocco").optional(),
+    }).optional(),
     related: z.array(z.uuid()).max(8),
     duo: z.uuid().nullable(),
   })
@@ -112,8 +123,11 @@ export const configSchema = z
     const valid = (d: Dims) =>
       fields[v.shape].every((k) => d[k] !== undefined) &&
       Object.keys(d).length === fields[v.shape].length;
-    if (!valid(v.reference) || v.prices.some((p) => !valid(p.dims)))
+    if (((Object.keys(v.reference).length > 0 || v.prices.length > 0 || v.startingOffer) && !valid(v.reference)) ||
+        v.prices.some((p) => !valid(p.dims)))
       issue("Renseignez les mesures correspondant à la forme.");
+    if (v.startingOffer && (v.prices.length || v.duo))
+      issue("Le tarif de départ livraison comprise s’applique à la table seule et remplace les autres tarifs du modèle.");
     const rules = v.prices.filter((p) => p.sizeRule);
     if (new Set(rules.map((p) => p.finish)).size !== rules.length)
       issue("Définissez une seule plage tarifaire par finition.");
@@ -165,6 +179,12 @@ export const modelSchema = z
     config: configSchema,
   })
   .superRefine((m, c) => {
+    if (m.status === "publie" && fields[m.config.shape].some((key) => m.config.reference[key] === undefined))
+      c.addIssue({
+        code: "custom",
+        path: ["config", "reference"],
+        message: "La publication exige les dimensions de référence.",
+      });
     if (
       m.status === "publie" &&
       !m.config.images.some((i) => i.finish === m.config.finish)
@@ -221,6 +241,8 @@ export const selectionSchema = z.object({
   dims: dimsSchema,
   finish: text.max(80),
   duo: z.boolean(),
+  baseMaterial: baseMaterial.optional(),
+  deliveryDestination: deliveryDestination.optional(),
 });
 export type Selection = z.infer<typeof selectionSchema>;
 export function dimKey(d: Dims) {
@@ -245,7 +267,7 @@ export function money(n: number) {
   );
 }
 export function range(p: { min: number; max: number } | null) {
-  return p ? money(p.min) + " à " + money(p.max) + " DH" : "Prix sur devis";
+  return p ? money(p.min) + " à " + money(p.max) + " MAD" : "Prix sur devis";
 }
 export const modelPath = (m: Pick<Model, "category" | "slug">) =>
   "/" + m.category + "/" + m.slug + "/";
@@ -265,8 +287,11 @@ export function estimate(
   duo: Model | null = null,
 ) {
   const c = m.config;
+  const offer = c.startingOffer;
+  const destination = offer?.deliveryScope ? s.deliveryDestination ?? "morocco" : undefined;
   if (
     !c.finishes.includes(s.finish) ||
+    (offer?.fixedBase && s.baseMaterial && s.baseMaterial !== offer.baseMaterial) ||
     Object.keys(s.dims).some((k) => !fields[c.shape].some((x) => x === k)) ||
     (s.duo && !isDuoPartner(m, duo))
   )
@@ -291,6 +316,9 @@ export function estimate(
     return rule ? scaledPrice(c.shape, rule, d) : null;
   };
   const price = s.duo ? null : find(s.dims, s.finish);
+  const selectedBase = offer ? s.baseMaterial ?? offer.baseMaterial : undefined;
+  const startingPriceCents = offer && !s.duo && selectedBase === offer.baseMaterial &&
+    destination !== "abroad" && s.finish === c.finish && dimKey(s.dims) === dimKey(c.reference) ? offer.amountCents : null;
   return {
     model: m.name,
     wood: c.wood,
@@ -304,7 +332,9 @@ export function estimate(
       price: find(c.reference, c.finish),
     },
     currency: "MAD",
-    deliveryIncluded: false,
+    deliveryIncluded: startingPriceCents !== null,
+    ...(selectedBase ? { baseMaterial: selectedBase, startingPriceCents } : {}),
+    ...(destination ? { deliveryDestination: destination } : {}),
     revision: m.version,
     duoId: s.duo ? duo!.id : null,
     duoName: s.duo ? duo!.name : null,

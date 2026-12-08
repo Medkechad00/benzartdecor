@@ -1,0 +1,30 @@
+.orderSettingsNav { margin-block-end: 20px; }
+.orderSettingsNav a[aria-current], .orderLanguage button[aria-pressed="true"] { background: #f9eaa1; }
+.orderSettingsFields { padding: 0; margin: 0; min-inline-size: 0; border: 0; display: grid; gap: 18px; }
+.orderSettingsFields > .btn { justify-self: start; }
+.orderSettingsGrid, .orderFact { display: grid; align-items: start; gap: 18px; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+.orderLanguage { display: flex; flex-wrap: wrap; gap: 6px; }
+.orderLanguage .btn { min-block-size: 44px; padding-inline: 12px; }
+.orderQuestionPick { align-items: end; }
+.orderQuestionPick label { flex: 1 1 220px; min-inline-size: 0; }
+.orderSettingsFields textarea { inline-size: 100%; resize: vertical; }
+.orderFieldPair { display: grid; gap: 10px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.orderSettingsNote { color: var(--desk-muted); font-size: 13px; }
+.orderSettingsPlacements { border: 1px solid var(--desk-line); display: grid; gap: 5px; padding: 10px; }
+.orderSettingsPlacements legend { padding-inline: 4px; font-weight: 650; }
+.orderSettingsPlacements label { display: flex; align-items: center; min-block-size: 44px; gap: 8px; }
+.orderSettingsPlacements input { inline-size: 16px; min-block-size: 16px; }
+.orderUses, .orderFaqRanks { padding-inline-start: 18px; }
+.orderUses { font-size: 13px; margin-block: 9px 15px; overflow-wrap: anywhere; }
+.orderUses li { margin-block: 6px; }
+.orderFact aside { border-inline-start: 1px solid var(--desk-line); padding-inline-start: 12px; }
+.orderFactPreview { background: #f4f1e8; padding: 12px; }
+.orderFaqRanks li { padding: 7px 0; border-block-start: 1px solid var(--desk-line); }
+.orderFaqRanks button { min-block-size: 44px; text-align: start; overflow-wrap: anywhere; }
+.orderFaqRanks li div { display: flex; gap: 4px; }
+.orderFaqRanks li div button { min-inline-size: 44px; border: 1px solid var(--desk-line); display: grid; place-items: center; }
+.orderFaqRanks li div button:disabled { opacity: .4; }
+@media(max-width: 900px) {
+  .orderSettingsGrid, .orderFact { grid-template-columns: minmax(0,1fr); }
+  .orderFact aside { border-inline-start: 0; padding-inline-start: 0; border-block-start: 1px solid var(--desk-line); padding-block-start: 12px; }
+}

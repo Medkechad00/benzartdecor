@@ -1,0 +1,236 @@
+{
+  "fr": {
+    "homeRevision": {
+      "selection": "Une sélection de nos tables en noyer",
+      "selectionIntro": "Découvrez six modèles et observez, d’une table à l’autre, le veinage du noyer, la ligne des bords et la forme du plateau.",
+      "workshop": {
+        "title": "Dans notre atelier à Marrakech",
+        "body": "Nous plaçons deux plateaux de noyer côte à côte, leurs bords naturels tournés vers l’intérieur. L’espace entre les deux dessine la forme de la résine. Sur cette table, on suit cette courbe turquoise d’un bout à l’autre.",
+        "action": "Découvrir l’atelier",
+        "galleryLabel": "Photos de l’atelier et des plateaux",
+        "photos": [
+          "Deux pièces de noyer brut aux bords courbes dans un cadre rectangulaire",
+          "Gros plan sur la résine turquoise entre deux bords irréguliers de bois",
+          "Plateau de noyer fini traversé par une bande de résine vert turquoise"
+        ]
+      },
+      "hero": {
+        "title": "Tables sur mesure en noyer massif",
+        "intro": "Choisissez une forme qui s’accorde à votre pièce. Nous fabriquons votre table à vos dimensions, dans notre atelier à Marrakech.",
+        "primary": "Voir les tables à manger",
+        "secondary": "Voir les tables basses"
+      },
+      "order": {
+        "title": "Comment commander votre table",
+        "intro": "Pour préparer votre commande, relevez les dimensions de votre pièce et notez la ville de livraison.",
+        "choose": "**Choisissez vos dimensions** Sur la fiche du modèle, sélectionnez votre format. L’estimation, lorsqu’elle est disponible, s’affiche en MAD, {{estimateLabel}}.",
+        "quote": "**Échangez avec l’atelier** Demandez un devis depuis la fiche. Nous précisons avec vous la finition et la destination sur WhatsApp. Le devis PDF confirme le prix de la table et les frais de livraison.",
+        "making": "**Validez le devis et versez l’acompte** Une fois le devis accepté, la fabrication commence dès réception de votre acompte.",
+        "receive": "**Recevez votre table** {{moroccoTiming}} À l’international, le devis indique le coût et le délai du transport.",
+        "action": "Consulter les modalités de livraison"
+      },
+      "stories": {
+        "title": "Les tables en situation",
+        "intro": "Voyez comment chaque table prend place dans la pièce et lisez ce que ses propriétaires en disent.",
+        "fixtureNote": "Revue locale · Trois témoignages fictifs illustrés par des photos du catalogue Benzart.",
+        "modelAction": "Voir le modèle"
+      },
+      "guides": {
+        "material": "**Noyer naturel ou résine : quel plateau choisir ?** Comparez le veinage, la ligne des bords et la façon dont la lumière traverse la résine.",
+        "coffeeGuide": "**Quelles dimensions pour une table basse devant votre canapé ?** Vérifiez la hauteur de l’assise et le passage autour du plateau.",
+        "title": "Bien choisir votre table",
+        "intro": "Préparez votre budget et les mesures à prendre dans votre pièce.",
+        "budget": "**Quel budget pour une table en noyer sur mesure ?** Comparez l’effet des dimensions, du travail du plateau et de la résine sur le prix.",
+        "dimensions": "**Quelle longueur de table pour 6 à 8 personnes ?** Vérifiez la largeur des chaises, la distance entre les pieds et le recul nécessaire pour s’asseoir.",
+        "all": "Tous les guides",
+        "read": "Lire le guide"
+      }
+    },
+    "workshop": "L’atelier",
+    "contactAction": "Parler de mon projet",
+    "menuLabel": "Ouvrir le menu",
+    "closeLabel": "Fermer le menu",
+    "talkTitle": "Parler à l’atelier",
+    "whatsappLabel": "Écrire sur WhatsApp",
+    "callLabel": "Appeler",
+    "emailLabel": "E-mail",
+    "studioCredit": "Site conçu et développé par Bidaya.",
+    "footerTitle": "Vous hésitez entre deux dimensions ?",
+    "footerBody": "Envoyez-nous les mesures de votre pièce. Nous vous aidons à choisir la taille de votre table.",
+    "footerAction": "Demander conseil",
+    "chooseTitle": "Choisir une table",
+    "prepareTitle": "Préparer sa commande",
+    "rights": "© {year} Benzart Decor. Tous droits réservés.",
+    "collectionAction": "Explorer la collection",
+    "modelAction": "Voir le modèle",
+    "collections": {
+      "dining": "Choisissez une forme qui convient à vos chaises et au nombre de convives.",
+      "coffee": "Choisissez la forme qui laisse assez de passage devant le canapé."
+    },
+    "models": {
+      "ronde-fumee": "Une bande de résine fumée traverse le plateau rond.",
+      "cadre-geometrique": "Un motif de noyer en escalier encadre la résine verte.",
+      "riviere-fumee": "Une bande de résine fumée sépare deux longues rives de noyer.",
+      "rive-transparente": "La résine transparente laisse voir la courbe naturelle du noyer.",
+      "riviere-verte": "Un ruban de résine verte suit le bord de deux pièces de noyer.",
+      "bords-naturels": "Le veinage du noyer se prolonge jusqu’aux bords naturels du plateau.",
+      "ronde-en-noyer": "Sur le plateau rond, la résine foncée souligne les veines du noyer."
+    }
+  },
+  "en": {
+    "homeRevision": {
+      "selection": "A selection of our walnut tables",
+      "selectionIntro": "Explore six designs and see how the grain, edges and shape vary from one table to the next.",
+      "workshop": {
+        "title": "Inside our Marrakech workshop",
+        "body": "We place two walnut slabs side by side, with their natural edges facing inward. The gap between them gives the resin its shape. On this table, you can follow that curve in turquoise from one end to the other.",
+        "action": "Explore the workshop",
+        "galleryLabel": "Workshop and tabletop photos",
+        "photos": [
+          "Two rough walnut slabs with curved edges inside a rectangular frame",
+          "Close-up of turquoise resin between two irregular edges of the wood",
+          "Finished walnut tabletop with a band of turquoise-green resin"
+        ]
+      },
+      "hero": {
+        "title": "Made-to-measure solid walnut tables",
+        "intro": "Choose a shape that suits your room. We’ll make the table to your measurements in our Marrakech workshop.",
+        "primary": "Browse dining tables",
+        "secondary": "Browse coffee tables"
+      },
+      "order": {
+        "title": "How to order your table",
+        "intro": "Have your room measurements and delivery city handy when you start.",
+        "choose": "**Set your dimensions** Choose a size on the table’s page. Where an estimate is available, it’s shown in MAD, {{estimateLabel}}.",
+        "quote": "**Talk to the workshop** Request a quote from the table’s page. We’ll discuss your chosen finish and delivery destination on WhatsApp. Your PDF quote confirms the table price and delivery cost.",
+        "making": "**Approve the quote and pay the deposit** Once you accept the quote, we start making your table as soon as we receive your deposit.",
+        "receive": "**Take delivery** {{moroccoTiming}} For international orders, the quote sets out the shipping cost and timeframe.",
+        "action": "See delivery details"
+      },
+      "stories": {
+        "title": "Tables in their new homes",
+        "intro": "See how each table fits the room and hear from the people who use it.",
+        "fixtureNote": "Local preview · Three fictional testimonials illustrated with photos from the Benzart catalogue.",
+        "modelAction": "View table"
+      },
+      "guides": {
+        "material": "**Natural walnut or a resin river table?** Compare the grain, the shape of the edges and how light passes through the resin.",
+        "coffeeGuide": "**What size coffee table fits your sofa?** Check the seat height and the space you’ll need to walk around the tabletop.",
+        "title": "Choosing your table",
+        "intro": "Plan your budget and find out what to measure in your room.",
+        "budget": "**What should you budget for a custom walnut table?** Find out how size, the work that goes into the top and the choice of resin affect the price.",
+        "dimensions": "**How long should a dining table for six to eight people be?** Check your chair width, the space between the table legs and the room you need to pull out a chair.",
+        "all": "All guides",
+        "read": "Read the guide"
+      }
+    },
+    "workshop": "The workshop",
+    "contactAction": "Discuss my project",
+    "menuLabel": "Open menu",
+    "closeLabel": "Close menu",
+    "talkTitle": "Talk to the workshop",
+    "whatsappLabel": "Message on WhatsApp",
+    "callLabel": "Call",
+    "emailLabel": "Email",
+    "studioCredit": "Website designed and built by Bidaya.",
+    "footerTitle": "Unsure what size to choose?",
+    "footerBody": "Send us your room measurements and we’ll help you find a table size that fits.",
+    "footerAction": "Ask for advice",
+    "chooseTitle": "Choose a table",
+    "prepareTitle": "Plan your order",
+    "rights": "© {year} Benzart Decor. All rights reserved.",
+    "collectionAction": "Explore the collection",
+    "modelAction": "View table",
+    "collections": {
+      "dining": "Choose a shape that suits your chairs and the number of people you seat.",
+      "coffee": "Find a shape that leaves room to walk past your sofa."
+    },
+    "models": {
+      "ronde-fumee": "A band of smoked resin crosses the round top.",
+      "cadre-geometrique": "A stepped walnut border frames the green resin.",
+      "riviere-fumee": "A strip of smoked resin runs between two long walnut edges.",
+      "rive-transparente": "Clear resin reveals the natural curve of the walnut.",
+      "riviere-verte": "A ribbon of green resin follows the edges of two walnut slabs.",
+      "bords-naturels": "The walnut grain runs right to the natural edges of the top.",
+      "ronde-en-noyer": "Dark resin brings out the walnut grain in this round top."
+    }
+  },
+  "ar": {
+    "homeRevision": {
+      "selection": "مختارات من طاولاتنا المصنوعة من خشب الجوز",
+      "selectionIntro": "اكتشف ستة تصاميم ولاحظ كيف تختلف عروق خشب الجوز وحوافّ الطاولة وشكل سطحها من تصميم إلى آخر.",
+      "workshop": {
+        "title": "في ورشتنا بمراكش",
+        "body": "نضع لوحين من خشب الجوز جنبًا إلى جنب، بحيث تتقابل حافتاهما الطبيعيتان. يأخذ الراتنج شكل الفراغ بينهما، ويمكنك أن تتتبّع خطّه الفيروزي من طرف الطاولة إلى الطرف الآخر.",
+        "action": "تعرّف على الورشة",
+        "galleryLabel": "صور الورشة وأسطح الطاولات",
+        "photos": [
+          "لوحان من خشب الجوز الخام بحواف منحنية داخل إطار مستطيل",
+          "لقطة قريبة لراتنج فيروزي بين حافتين غير منتظمتين من الخشب",
+          "سطح طاولة من خشب الجوز بعد التشطيب يتوسّطه شريط من الراتنج الأخضر الفيروزي"
+        ]
+      },
+      "hero": {
+        "title": "طاولات من خشب الجوز الصلب حسب المقاس",
+        "intro": "اختر الشكل الذي يناسب غرفتك، ونصنع طاولتك بالمقاس المطلوب في ورشتنا بمراكش.",
+        "primary": "تصفّح طاولات الطعام",
+        "secondary": "تصفّح طاولات القهوة"
+      },
+      "order": {
+        "title": "كيف تطلب طاولتك؟",
+        "intro": "قبل أن تبدأ، خذ مقاسات الغرفة وحدّد مدينة التوصيل.",
+        "choose": "**حدّد المقاسات** اختر المقاسات من صفحة الطاولة. يظهر السعر التقديري بالدرهم المغربي عند توفّره، {{estimateLabel}}.",
+        "quote": "**تواصل مع الورشة** اطلب عرض سعر من صفحة الطاولة. نتّفق معك على التشطيب ووجهة التوصيل عبر واتساب. ونرسل لك عرض السعر النهائي بصيغة PDF، وفيه ثمن الطاولة ورسوم التوصيل.",
+        "making": "**وافق على العرض وادفع العربون** بعد موافقتك على عرض السعر، نبدأ تصنيع طاولتك فور استلام العربون.",
+        "receive": "**استلم طاولتك** {{moroccoTiming}} وللشحن الدولي، نحدّد التكلفة والمدة في عرض السعر.",
+        "action": "اطّلع على تفاصيل التوصيل"
+      },
+      "stories": {
+        "title": "طاولات في بيوت أصحابها",
+        "intro": "شاهد كيف تبدو الطاولة في مكانها، واقرأ ما يقوله أصحابها عنها.",
+        "fixtureNote": "معاينة محلية · ثلاثة آراء خيالية مرفقة بصور من كتالوج Benzart.",
+        "modelAction": "شاهد الطاولة"
+      },
+      "guides": {
+        "material": "**الجوز الطبيعي أم طاولة بنهر من الراتنج؟** قارن عروق الخشب وشكل الحواف وطريقة مرور الضوء عبر الراتنج.",
+        "coffeeGuide": "**ما مقاسات طاولة القهوة المناسبة لأريكتك؟** قِس ارتفاع المقعد وتحقّق من المساحة اللازمة للمرور حول الطاولة.",
+        "title": "اختيار الطاولة المناسبة",
+        "intro": "حدّد ميزانيتك وتعرّف على المسافات التي تحتاج إلى قياسها في الغرفة.",
+        "budget": "**ما الميزانية اللازمة لطاولة من خشب الجوز حسب المقاس؟** تعرّف على أثر المقاسات وطريقة صنع السطح واختيار الراتنج في السعر.",
+        "dimensions": "**ما طول الطاولة المناسب لستة إلى ثمانية أشخاص؟** تحقّق من عرض الكراسي والمسافة بين أرجل الطاولة والحيّز اللازم لسحب الكرسي والجلوس.",
+        "all": "جميع الأدلّة",
+        "read": "اقرأ الدليل"
+      }
+    },
+    "workshop": "الورشة",
+    "contactAction": "لنتحدث عن مشروعك",
+    "menuLabel": "فتح القائمة",
+    "closeLabel": "إغلاق القائمة",
+    "talkTitle": "تواصل مع الورشة",
+    "whatsappLabel": "راسلنا عبر واتساب",
+    "callLabel": "اتصل بنا",
+    "emailLabel": "البريد الإلكتروني",
+    "studioCredit": "صمّمت Bidaya هذا الموقع وطوّرته.",
+    "footerTitle": "ما المقاس المناسب لطاولتك؟",
+    "footerBody": "أرسل لنا مقاسات الغرفة، وسنساعدك على اختيار مقاس الطاولة المناسب للمساحة.",
+    "footerAction": "اطلب نصيحتنا",
+    "chooseTitle": "اختر طاولتك",
+    "prepareTitle": "حضّر طلبك",
+    "rights": "© {year} Benzart Decor. جميع الحقوق محفوظة.",
+    "collectionAction": "تصفّح المجموعة",
+    "modelAction": "شاهد الطاولة",
+    "collections": {
+      "dining": "اختر شكل الطاولة بما يناسب عدد الجالسين وعرض الكراسي.",
+      "coffee": "اختر شكلاً يترك مساحة كافية للمرور أمام الأريكة."
+    },
+    "models": {
+      "ronde-fumee": "يمتد شريط من الراتنج الدخاني عبر السطح الدائري.",
+      "cadre-geometrique": "يحيط بالراتنج الأخضر إطار متدرّج من خشب الجوز.",
+      "riviere-fumee": "يمتد شريط من الراتنج الدخاني بين حافتين طويلتين من خشب الجوز.",
+      "rive-transparente": "يُظهر الراتنج الشفاف الانحناء الطبيعي لحافة خشب الجوز.",
+      "riviere-verte": "يتبع شريط الراتنج الأخضر حوافّ لوحين من خشب الجوز.",
+      "bords-naturels": "تمتد عروق خشب الجوز حتى الحوافّ الطبيعية للسطح.",
+      "ronde-en-noyer": "يُبرز الراتنج الداكن عروق خشب الجوز في السطح الدائري."
+    }
+  }
+}

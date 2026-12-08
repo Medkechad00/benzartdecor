@@ -1,0 +1,67 @@
+# Architecture Benzart Decor
+
+## État et cible de préproduction
+
+Le dépôt est lié au projet Supabase `benzart-preprod` (`payfkahfedzyojexgbck`), actif en Irlande (`eu-west-1`) sous PostgreSQL 17.12. Son historique de migrations était vide. La simulation a listé exactement les onze fichiers locaux et aucun seed. Après application, les onze versions correspondent et la cible comptait zéro modèle, zéro demande et zéro membre administrateur. La pile locale conserve sa base séparée.
+
+La CLI Vercel est connectée à `medelkechchad-7062`. L’équipe `medelkechchad-gmailcom's projects` est au forfait Hobby. Le projet Next.js `benzartdecor` existe à `iad1`. Le 6 décembre 2026, l’API n’a listé aucun déploiement pour ce projet. La protection enregistrée est `all_except_custom_domains`. Pour la Preview commerciale protégée, la mise à niveau de l’équipe vers Pro attend l’accord de Mohamed. Après accord, régler la protection et la région, puis remettre l’URL de Preview et son chemin `/dashboard/connexion/`. Le domaine `benzartdecor.com` est réservé au lancement. [Conditions Hobby](https://vercel.com/docs/limits/fair-use-guidelines) · [Régions Vercel](https://vercel.com/docs/regions) · [Protection des déploiements Vercel](https://vercel.com/changelog/protect-production-deployments-for-free-on-every-plan).
+
+Vercel Pro est prévu pour l’usage commercial. Toute souscription ou option payante nécessite l’accord du propriétaire. [Tarif Vercel Pro](https://vercel.com/docs/plans/pro-plan).
+
+## Stack V1 vérifiée dans le lockfile et le code
+
+| Couche | Implémentation |
+| --- | --- |
+| Application | Next.js App Router 16.4.6, React 19.3.1, TypeScript 5.9.3 et Node ≥ 22.12. Le build standard utilise Webpack. |
+| Styles | CSS global et feuilles propres aux pages, variables CSS et CSS Modules. Tailwind CSS et son plugin PostCSS 4.3.5 compilent les classes utilitaires de `app` et `components`. |
+| Données | PostgreSQL sur Supabase, `supabase-js` 2.119.2, RLS et fonctions SQL/RPC existantes. Onze migrations SQL versionnées, appliquées par Supabase CLI 3.4.0. Prisma est écarté pour la V1. |
+| Types | `npm run db:types` régénère `lib/database.types.ts` avec la CLI verrouillée depuis la pile locale migrée. Le code serveur type ses clients anonyme, authentifié, technique et service avec ce schéma. `lib/database.ts` précise les formes JSONB, contraintes de domaine et arguments RPC qui acceptent `null`. |
+| Auth et photos | Supabase Auth par mot de passe et TOTP avec rôle actif et niveau AAL2. La page `/dashboard/activation/` reçoit le lien à usage unique. Supabase Storage conserve les originaux. Sharp 0.35.6 valide et réencode les envois en WebP. |
+| PDF, WhatsApp et e-mail | Le devis utilise la page imprimable du navigateur. WhatsApp ouvre un lien prérempli. Les alertes sont en file PostgreSQL. Mailpit sert la recette locale. Resend est intégré et reste à configurer pour les envois hébergés. |
+| Mesure | Playwright 1.65.1 sert aux tests navigateur et aux mesures de laboratoire. Vercel Analytics 1.6.1 et Google Analytics sont disponibles dans le code, désactivés pour la préproduction. |
+
+## Données, services et accès
+
+| Élément | Local et rôle de la cible |
+| --- | --- |
+| Site et dashboard | Next.js sert les pages FR/EN/AR et les API. Vercel sert la préproduction sous HTTPS et applique Vercel Authentication avant accès à l’application. Le dashboard applique également sa propre autorisation MFA AAL2 et l’appartenance active à `admin_members`. |
+| Supabase PostgreSQL et Auth | Instance distincte pour la recette. Appliquer les migrations du dépôt et configurer Auth pour l’URL protégée, avec inscription publique désactivée, comptes individuels et TOTP. Créer les comptes depuis le projet de recette, sans copier les utilisateurs ou mots de passe locaux. |
+| Photos du catalogue | `catalogue` est un bucket privé. L’API de gestion authentifiée sert l’image de brouillon. La route `/media/` utilise le rôle anonyme et Storage autorise les photos référencées par un modèle publié. Les nouveaux originaux du catalogue sont réencodés en WebP et chargés avec `cacheControl: "0"` pour que Storage revalide l’accès après retrait. `/media/` dispose de son propre cache court de 60 secondes. Les photos éditoriales importées sont conservées dans le paquet Vercel. |
+| Fichiers temporaires et inspirations | `temporaires` et `inspirations` sont privés. L’envoi utilise une autorisation courte sur un objet temporaire. L’image associée à une demande est consultable dans le dashboard via un contrôle administrateur. |
+| Réalisations | Bucket `temoignages` privé. La route publique valide l’association image-réalisation, la publication et l’accord. |
+| Demandes et devis | PostgreSQL reçoit une demande et une référence avec configuration figée, puis le dashboard privé les lit. Le PDF est produit par l’impression du navigateur. WhatsApp reste un lien sortant. Aucune transmission à un client pendant la recette. |
+| Notifications et audiences | Mailpit est actif uniquement en local. Cible initiale sans Resend, sans mesure d’audience, purge prospects désactivée. L’alerte reste en file pendant la recette hébergée. Le cron Vercel du dépôt cible la production. S’il faut tester un envoi en préproduction, utiliser une boîte de test dédiée et une exécution explicitement déclenchée, après validation de la cible. |
+
+Les quatre buckets, vérifiés en local et sur la cible, sont privés et bornés à 8 Mio. Les rôles techniques `benzart_intake` et `benzart_worker` ont des droits dédiés. Le premier utilise les fonctions de réception et de quota. Le second traite la file et les nettoyages sans lire les coordonnées client. La préproduction reçoit des pièces de recette et des contacts synthétiques. Le brouillon commercial Rive transparente reste dans la base locale. Ses trois images candidates peuvent être utilisées en recette après validation de leur usage.
+
+## Variables de préproduction
+
+| Variable | Valeur attendue ou rôle |
+| --- | --- |
+| `SITE_URL` | Pour une origine dédiée, URL HTTPS exacte et sans slash final. Si la variable est absente sur une Preview, le code utilise `https://` suivi du `VERCEL_URL` fourni par la plateforme. Le contrôle d’origine des POST exige de naviguer depuis cette même URL. |
+| `SITE_LIVE` | `false`. Le HTML et les headers restent `noindex, nofollow`, robots.txt exclut la racine. La connexion Vercel est la protection d’accès. |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | URL, clé API client utilisée par le serveur et clé serveur privilégiée du projet isolé. Aucune clé de production. |
+| `SELECTION_SECRET` | Secret serveur aléatoire propre à la recette, utilisé pour signer les sélections et les tickets. |
+| `INTAKE_JWT`, `WORKER_JWT` | Jetons serveur courts pour les rôles dédiés. Le générateur du dépôt signe en HS256. Émettre hors ligne uniquement avec un secret accepté par le projet cible, vérifier les droits effectifs puis planifier leur renouvellement. Ne pas donner la clé d’admin au code de réception ou au worker. [Signature et rôles Supabase](https://supabase.com/docs/guides/auth/signing-keys). |
+| `BENZART_COMPONENT_REVIEW` | Absent ou `false` sur Vercel. Le rendu validé fonctionne sans ce réglage. Les modèles seedés et les tarifs de démonstration restent exclus de ce profil. |
+| `BENZART_PREPROD_FIXTURES` | Activer pour la durée de la recette tarifaire, après vérification de la protection. Le code l’applique seulement à `VERCEL_ENV=preview`, `SITE_LIVE=false` et aux fiches dont le slug commence par `recette-`. Les UUID des données seedées restent exclus. |
+| `NEXT_PUBLIC_LICENSED_FONTS` | Activer seulement si les polices distribuables sont présentes dans le paquet. |
+| `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_VERCEL_ANALYTICS`, `PURGE_PROSPECTS` | Laisser l’identifiant vide et les deux variantes désactivées. |
+| `MAILPIT_URL`, `ALERT_TO`, `ALERT_FROM`, `RESEND_API_KEY`, `CRON_SECRET` | Laisser absents sur la cible initiale sans envoi. Renseigner uniquement les variables nécessaires si un test de notification dédié est approuvé. Mailpit reste local. |
+
+## Mise en place après confirmation de la cible
+
+1. Supabase est lié et migré. Pour une nouvelle migration, confirmer la cible, comparer `supabase migration list --remote` et inspecter `supabase db push --dry-run --remote` avant application. Le script `scripts/setup-local.mjs` est réservé à la pile locale.
+2. Configurer la protection Vercel Authentication pour **All Deployments** avant le premier déploiement et vérifier que Mohamed possède un accès. Fournir les variables propres à la cible et conserver `SITE_LIVE=false`. Remettre l’URL du déploiement Preview, éventuellement via un alias stable rattaché à cette preview. Le déploiement reste dans l’environnement Preview pour garder le cron de production inactif. Tester un refus ou une demande de connexion depuis une session anonyme sur les pages, API et médias, puis vérifier les headers et robots une fois connecté. Remettre un lien exigeant la connexion Vercel.
+3. Créer la pièce de recette dans la cible isolée. Après vérification de la protection, utiliser un modèle clairement nommé comme pièce de test et un tarif de démonstration pour le cas tarifé, puis vider le tarif pour le cas « sur devis ». `SITE_LIVE=false` garantit la désindexation et marque le devis comme démonstration. Contrôler aussi les refus Storage directement sur Supabase avec une session anonyme.
+4. Sur téléphone, charger trois photos approuvées pour la recette depuis le dashboard, modifier leur ordre et recharger. Vérifier l’ordre enregistré, les refus anonymes au brouillon et le cycle publication/retrait sur la seule pièce de recette. Puis envoyer une demande synthétique depuis la fiche et la retrouver au dashboard. Vérifier modèle, langue, dimensions, finition et montant ou absence de montant dans la demande et le PDF. Lire le texte WhatsApp dans le lien.
+5. Exécuter les [six mesures du hero sur la cible](Benzart-06-Trafic-et-exploitation.md#recette-du-hero-mobile-sur-le-déploiement-cible), trois à froid et trois à chaud, avec cache navigateur vide et en-têtes du cache image enregistrés. Consigner URL, région, version, résultats et accès dashboard. Conserver la préproduction fermée à l’indexation.
+
+## Vérifications et limites
+
+- Sur `benzart-preprod`, le catalogue était vide et le rôle anonyme s’est vu refuser la lecture des demandes (`42501`). Un objet synthétique envoyé et relu avec le rôle de service a été refusé à l’anonyme, y compris par son URL directe (`400`), puis supprimé après vérification. Les inscriptions publiques ont été désactivées et le TOTP est configuré. Le compte atelier de Mohamed a été invité et ajouté aux membres administrateurs actifs. L’activation attend le lien privé définitif et l’URL Auth de la Preview. Mohamed choisit son mot de passe sur `/dashboard/activation/`, puis utilise « Enregistrer le compte TOTP » sur `/dashboard/connexion/` et saisit le code à six chiffres de son authentificateur.
+- Après publication d’une pièce synthétique, Storage a resservi la photo juste après le retrait avec son cache par défaut. Avec `cacheControl: "0"`, la réponse publiée a donné `200` et `private, max-age=0, must-revalidate`. Le même chemin a donné `400` en brouillon puis dès le retrait, y compris sur une nouvelle clé de cache. Le nettoyage a été contrôlé en base. Il reste zéro modèle, zéro demande, zéro objet Storage et un administrateur actif sans facteur MFA enrôlé. Ce test porte sur Supabase, indépendamment du dashboard et du CDN Vercel.
+- Le 4 décembre 2026, `npm run build` a réussi et `npm test` a passé les quatre tests d’intégration, dont le contrôle des accès et la révocation. Les onze migrations sont présentes localement. Les quatre buckets sont privés. Avec `SITE_LIVE=false`, les trois accueils répondent en `200` avec `X-Robots-Tag` et la balise robots à `noindex`, et `robots.txt` interdit le crawl. Le dashboard redirige une session anonyme vers `/dashboard/connexion/`.
+- Sur ce build, `npx --no-install playwright test preproduction-stockage.spec.mjs parcours-commercial-migration.spec.mjs` a passé les deux tests. Trois images de recette ont été chargées à 390 px. L’ordre 3/1/2 est resté identique après rechargement et en base. L’original est resté inaccessible au visiteur anonyme via Supabase et le site avant publication, puis après retrait. La fiche de recette est passée de `404` à `200` puis à `404`, avec ajout et retrait dans le sitemap. Rive transparente est restée en brouillon.
+- Le parcours commercial mobile a vérifié les cas tarifé et sur devis. La demande au seuil de 240 × 100 × 75 cm avec finition résine transparente a conservé sa langue et la fourchette de 12 500 à 14 500 MAD hors livraison. Le PDF de recette distingue le prix convenu de 13 500 MAD des 500 MAD de livraison. Pour le cas sur devis, `snapshot.price` vaut `null` et aucun montant ne s’affiche. Le texte WhatsApp a été inspecté. [Recette commerciale locale](docs/RECETTE-MIGRATION-ETAPE-2.md).
+- Le build local en configuration Preview a utilisé le Supabase hébergé vide et généré 50 pages. Les trois accueils ont la balise `noindex, nofollow` et le canonical correspondant à l’origine de test. La page arabe a `dir="rtl"`. La session Vercel, la protection depuis une session anonyme, le dashboard sur téléphone et les six mesures du hero restent à vérifier sur le déploiement. Les mesures historiques de 4,92 s à froid et de 1,66 s de médiane à chaud ont été prises en local.

@@ -1,117 +1,113 @@
 import { notFound } from "next/navigation";
-import { staff, date } from "@/lib/dashboard";
+import { ArrowLeft, FileText, MessageCircle } from "lucide-react";
+import { staff, date, deskInquiries } from "@/lib/dashboard";
 import { statuses, dimText, range } from "@/lib/domain";
 import { Transition, ContactDate } from "@/components/AdminActions";
-export default async function Page({
-  params,
-}: {
+import { DeskTitle, DeskStatus, RequestList, requestMeasurements } from "@/components/dashboard/Workshop";
+import { WorkshopPhoto } from "@/components/dashboard/WorkshopPhoto";
+import { offerCopy, startingOfferText } from "@/lib/starting-offer";
+import { namedRoundMeasurements } from "@/lib/words";
+
+export default async function Page({ params, searchParams }: {
   params: Promise<{ reference: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  const { client } = await staff(),
-    { reference } = await params;
-  const r = await client
-    .from("inquiries")
-    .select(
-      "*,inspiration_images(id),inquiry_events(previous_status,new_status,occurred_at),notification_outbox(state,attempts)",
-    )
-    .eq("reference", reference)
-    .maybeSingle();
-  if (r.error) throw r.error;
-  if (!r.data) notFound();
-  const q = r.data,
-    s = q.snapshot;
-  const label = (k: string) => statuses[k as keyof typeof statuses];
-  return (
-    <>
-      <a href="/dashboard/demandes/">← Toutes les demandes</a>
-      <p className="eyebrow">{q.reference}</p>
-      <h1>{s.model || "Projet sur mesure"}</h1>
-      <p>
-        {label(q.status)} · {date(q.created_at)}
-      </p>
-      <dl className="facts">
-        {Object.entries({
-          WhatsApp: q.phone,
-          Canal: q.channel,
-          Langue: q.language.toUpperCase(),
-          Source: q.source,
-          "Page d’entrée": q.landing_path,
-          Note: q.note || "—",
-          ...(s.model
-            ? {
-                Matière: s.wood,
-                Dimensions: Object.keys(s.dims).length
-                  ? dimText(s.dims)
-                  : "À préciser",
-                Finition: s.finish,
-                "Estimation enregistrée": range(s.price) + " · hors livraison",
-                "Repère photographié":
-                  dimText(s.reference.dims) +
-                  " · " +
-                  s.reference.finish +
-                  " · " +
-                  range(s.reference.price),
-                Révision: s.revision,
-                Duo: s.duoName || "—",
-              }
-            : { Dimensions: s.dimensions || "À préciser" }),
-          "Acompte reçu le": q.deposit_received_at
-            ? date(q.deposit_received_at)
-            : "—",
-        }).map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>{String(v)}</dd>
+  const [{ client }, { reference }, filters] = await Promise.all([staff(), params, searchParams]);
+  const [result, list] = await Promise.all([
+    client.from("inquiries")
+      .select("*,inspiration_images(id),inquiry_events(previous_status,new_status,occurred_at),notification_outbox(state,attempts)")
+      .eq("reference", reference).maybeSingle(),
+    deskInquiries(client, filters),
+  ]);
+  if (result.error) throw result.error;
+  if (!result.data) notFound();
+  const q = result.data;
+  const snapshot = q.snapshot;
+  const model = q.model_id
+    ? await client.from("models").select("config").eq("id", q.model_id).maybeSingle()
+    : null;
+  if (model?.error) throw model.error;
+  const cover = model?.data?.config.images[0];
+  const navigation = list.params.toString();
+  const back = `/dashboard/demandes/${navigation ? `?${navigation}` : ""}#demande-${q.reference}`;
+  const quote = `/dashboard/demandes/${q.reference}/devis/${navigation ? `?${navigation}` : ""}`;
+  const label = (status: string) => statuses[status as keyof typeof statuses];
+  const estimate = snapshot.model && snapshot.price ? range(snapshot.price) : "Sur devis";
+  const photos = Array.isArray(q.inspiration_images) ? q.inspiration_images : q.inspiration_images ? [q.inspiration_images] : [];
+  return <>
+    <div className="deskCaseTop"><a className="deskBack" href={back}><ArrowLeft size={17} aria-hidden="true" /> Retour aux demandes</a></div>
+    <div className="deskCaseLayout">
+      <aside className="deskCaseList deskPanel" aria-label="Parcourir les demandes">
+        <div className="deskPanelHead"><h2>Demandes</h2></div>
+        <RequestList rows={list.rows.some((row) => row.reference === q.reference) ? list.rows : [q, ...list.rows]} selected={q.reference} query={navigation} />
+      </aside>
+      <article className="deskCase facts">
+        <div className="deskCaseHero">
+          {cover && <div className="deskCasePhoto"><WorkshopPhoto path={cover.path} alt={cover.alt} /></div>}
+          <div className="deskCaseIdentity">
+            <DeskTitle eyebrow={q.reference} title={snapshot.model || "Projet sur mesure"} />
+            <div className="deskCaseDimensions">{(snapshot.model && snapshot.shape === "ronde" && snapshot.deliveryDestination
+              ? namedRoundMeasurements(snapshot.dims, "fr") : requestMeasurements(snapshot)) || "Cotes à préciser"}</div>
+            <div className="deskCaseMeta"><DeskStatus status={q.status} /><time dateTime={q.created_at}>{date(q.created_at)}</time></div>
           </div>
-        ))}
-      </dl>
-      {(Array.isArray(q.inspiration_images)
-        ? q.inspiration_images
-        : [q.inspiration_images]
-      )
-        .filter(Boolean)
-        .map((i: { id: string }) => (
-          <a
-            className="btn light"
-            href={"/api/admin/image/?id=" + i.id}
-            key={i.id}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Ouvrir la photo privée ↗
-          </a>
-        ))}
-      {!q.deposit_received_at && <ContactDate id={q.id} version={q.version} />}
-      <p>
-        <a
-          className="btn light"
-          href={"/dashboard/demandes/" + q.reference + "/devis/"}
-        >
-          Préparer le devis PDF
-        </a>
-      </p>
-      <Transition id={q.id} version={q.version} status={q.status} />
-      <section className="noteBlock">
-        <h2>Historique</h2>
-        {q.inquiry_events
-          .sort((a: { occurred_at: string }, b: { occurred_at: string }) =>
-            a.occurred_at.localeCompare(b.occurred_at),
-          )
-          .map((e: { new_status: string; occurred_at: string }) => (
-            <p key={e.occurred_at}>
-              {date(e.occurred_at)} · {label(e.new_status)}
-            </p>
-          ))}
-        <p>
-          Alerte e-mail ·{" "}
-          {(Array.isArray(q.notification_outbox)
-            ? q.notification_outbox[0]
-            : q.notification_outbox
-          )?.state === "envoyee"
-            ? "envoyée"
-            : "en attente"}
-        </p>
-      </section>
-    </>
-  );
+        </div>
+        <section className="deskPanel deskCaseSection" aria-labelledby="demande-client">
+          <h2 id="demande-client">{snapshot.model ? "Demande du client" : "Brief du client"}</h2>
+          {q.note && <p className="deskBrief" dir="auto">{q.note}</p>}
+          {!q.note && !snapshot.model && <p>Aucun message joint à cette demande.</p>}
+          <dl className="deskFacts">
+            {snapshot.model && <>
+              <div><dt>Finition</dt><dd dir="auto">{snapshot.finish}</dd></div>
+              <div><dt>Matière</dt><dd dir="auto">{snapshot.wood}</dd></div>
+              {snapshot.baseMaterial && <div><dt>Piètement</dt><dd>{offerCopy.fr[snapshot.baseMaterial]}</dd></div>}
+              {snapshot.deliveryDestination && <div><dt>{offerCopy.fr.destination}</dt><dd>{offerCopy.fr[snapshot.deliveryDestination]}</dd></div>}
+              {snapshot.duoName && <div><dt>Pièce associée</dt><dd dir="auto">{snapshot.duoName}</dd></div>}
+            </>}
+            <div><dt>WhatsApp</dt><dd><bdi>{q.phone}</bdi></dd></div>
+            <div><dt>Langue</dt><dd>{q.language.toUpperCase()}</dd></div>
+          </dl>
+          <div className="deskActions">
+            <a className="btn light" href={`https://wa.me/${q.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"><MessageCircle size={17} aria-hidden="true" /> Ouvrir WhatsApp ↗</a>
+            {photos.map(({ id }) => <a className="btn light" href={`/api/admin/image/?id=${id}`} key={id} target="_blank" rel="noreferrer">Ouvrir la photo privée ↗</a>)}
+            {!q.deposit_received_at && <ContactDate id={q.id} version={q.version} />}
+          </div>
+        </section>
+        <div className="deskMoney">
+          <section className="deskPanel deskCaseSection">
+            <h2>Estimation vue par le client</h2>
+            <div className="deskEstimate"><p>{snapshot.model && snapshot.baseMaterial
+              ? <strong>{startingOfferText("fr", snapshot.startingPriceCents, snapshot.deliveryDestination)}</strong>
+              : <><strong>{estimate}</strong> · <bdi>{snapshot.deliveryLabel ?? "hors livraison"}</bdi></>}</p></div>
+            {snapshot.model && snapshot.price?.demo && <p>Tarif de démonstration</p>}
+          </section>
+          <section className="deskPanel deskCaseSection deskQuoteAction">
+            <h2>Montants convenus</h2>
+            <p>{snapshot.model && snapshot.startingPriceCents != null
+              ? "Le prix de départ inclut la livraison. Pour le devis, saisissez uniquement les montants convenus avec le client."
+              : "Renseignez le prix de la table et les frais de livraison séparément, en MAD, dans le devis."}</p>
+            <a className="btn dark" href={quote}><FileText size={17} aria-hidden="true" /> Préparer le devis PDF</a>
+          </section>
+        </div>
+        <section className="deskPanel deskCaseSection">
+          <h2>Suivi du dossier</h2>
+          {q.deposit_received_at && <p>Acompte reçu le {date(q.deposit_received_at)}</p>}
+          <Transition id={q.id} version={q.version} status={q.status} />
+          <details className="deskHistory">
+            <summary>Historique et origine</summary>
+            <dl className="deskFacts">
+              <div><dt>Canal</dt><dd>{q.channel}</dd></div>
+              <div><dt>Source</dt><dd>{q.source}</dd></div>
+              <div><dt>Page d’entrée</dt><dd>{q.landing_path}</dd></div>
+              {snapshot.model && snapshot.reference && <>
+                <div><dt>Repère photographié</dt><dd>{dimText(snapshot.reference.dims)} · {snapshot.reference.finish}{!snapshot.baseMaterial && <> · {range(snapshot.reference.price)}</>}</dd></div>
+                <div><dt>Révision</dt><dd>{snapshot.revision}</dd></div>
+              </>}
+            </dl>
+            {q.inquiry_events.slice().sort((a, b) => a.occurred_at.localeCompare(b.occurred_at)).map((event) => <p key={event.occurred_at}>{date(event.occurred_at)} · {label(event.new_status)}</p>)}
+            <p>Alerte e-mail · {(Array.isArray(q.notification_outbox) ? q.notification_outbox[0] : q.notification_outbox)?.state === "envoyee" ? "envoyée" : "en attente"}</p>
+          </details>
+        </section>
+      </article>
+    </div>
+  </>;
 }

@@ -299,7 +299,7 @@ export function StoryEditor({
           </label>
         ))}
       </fieldset>
-      <label>
+      <label className="deskConsent">
         <input
           type="checkbox"
           checked={s.consent}

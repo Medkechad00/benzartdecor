@@ -4,6 +4,7 @@ import { z } from "zod";
 import { staff } from "@/lib/dashboard";
 import { newStory } from "@/lib/client-stories";
 import { StoryEditor } from "@/components/StoryEditor";
+import { DeskStatus, DeskTitle } from "@/components/dashboard/Workshop";
 export default async function Page({
   params,
 }: {
@@ -23,12 +24,11 @@ export default async function Page({
   if (!row.data) notFound();
   return (
     <>
-      <a className="textlink" href="/dashboard/temoignages/">
-        Tous les témoignages
+      <a className="deskBack" href="/dashboard/temoignages/">
+        ← Tous les témoignages
       </a>
-      <h1>
-        {id === "nouveau" ? "Nouveau témoignage" : "Modifier le témoignage"}
-      </h1>
+      <DeskTitle title={id === "nouveau" ? "Nouveau témoignage" : "Modifier le témoignage"}
+        action={<DeskStatus model status={row.data.published ? "publie" : "brouillon"} />} />
       <StoryEditor key={row.data.id} initial={row.data} models={models.data} />
     </>
   );

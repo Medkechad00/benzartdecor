@@ -1,7 +1,10 @@
-import { Editorial, pages } from "@/components/Editorial";
+import { CustomProject } from "@/components/CustomProject";
 import { meta } from "@/lib/meta";
-const id = "projet-sur-mesure";
-export const metadata = meta(pages[id][1], pages[id][2], "/" + id + "/");
+import { paths } from "@/lib/languages";
+import { projectCopy } from "@/lib/public-request-copy";
+
+export const metadata = meta(projectCopy.fr.title, projectCopy.fr.meta, paths.fr.project);
+
 export default function Page() {
-  return <Editorial id={id} />;
+  return <CustomProject />;
 }

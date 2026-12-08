@@ -9,9 +9,12 @@ import {
   phoneSchema,
   allowedPath,
   sourceSchema,
-  type Model,
 } from "./domain";
+import type { InquirySnapshot } from "./database";
 import { hash, seal, unseal, quota } from "./http";
+import { orderConditions } from "./order-content-data";
+import { words } from "./words";
+import { startingOfferDelivery } from "./starting-offer";
 export async function quote(input: unknown, language?: "fr" | "en" | "ar") {
   const s = selectionSchema.parse(input);
   const { data: m, error } = await db()
@@ -34,9 +37,17 @@ export async function quote(input: unknown, language?: "fr" | "en" | "ar") {
     if (r.error) throw r.error;
     duo = r.data && publicModel(r.data, review) ? r.data : null;
   }
-  const snapshot = estimate(m as Model, s, live, duo);
+  const snapshot = estimate(m, s, live, duo);
+  const deliveryLabels = snapshot.baseMaterial
+    ? snapshot.startingPriceCents == null ? undefined : {
+      fr: startingOfferDelivery("fr", snapshot.deliveryDestination),
+      en: startingOfferDelivery("en", snapshot.deliveryDestination),
+      ar: startingOfferDelivery("ar", snapshot.deliveryDestination),
+    }
+    : (await orderConditions()).estimateLabel;
   return {
     snapshot,
+    deliveryLabels,
     ...(language && language !== "fr"
       ? {
           labels: {
@@ -49,6 +60,7 @@ export async function quote(input: unknown, language?: "fr" | "en" | "ar") {
       s,
       revision: m.version,
       snapshot: hash(JSON.stringify(snapshot)),
+      deliveryLabels,
     }),
   };
 }
@@ -77,21 +89,23 @@ export async function submit(req: Request, input: unknown, actor?: string) {
   if (previous.error) throw previous.error;
   if (previous.data) return { reference: previous.data, created: false };
   await quota(req, "demandes", 25, 600);
-  let snapshot: unknown = { dimensions: p.measurements || null },
-    model_id = null,
-    version = null;
+  let snapshot: InquirySnapshot = { dimensions: p.measurements || null },
+    model_id: string | null = null,
+    version: number | null = null;
   if (p.channel === "catalogue") {
     if (!p.token) throw new Problem(400, "Relisez votre estimation.");
     const signed = unseal(p.token),
       current = await quote(signed.s, p.language);
-    if (current.token !== p.token)
+    if (signed.revision !== current.snapshot.revision || signed.snapshot !== hash(JSON.stringify(current.snapshot)))
       throw new Problem(
         409,
         "L’estimation a changé. Vérifiez le nouveau montant et confirmez à nouveau.",
       );
-    snapshot = current.labels
-      ? { ...current.snapshot, labels: current.labels }
-      : current.snapshot;
+    const language = p.language ?? "fr";
+    const deliveryLabel = signed.deliveryLabels?.[language] ??
+      (current.snapshot.baseMaterial ? undefined : words[language].excluded);
+    snapshot = { ...current.snapshot, ...(current.labels ? { labels: current.labels } : {}),
+      ...(deliveryLabel ? { deliveryLabel } : {}) };
     model_id = signed.s.id;
     version = signed.revision;
   }

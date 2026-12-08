@@ -1,0 +1,52 @@
+.guideDesk, .guideEditor { display: grid; gap: 24px; align-items: start; }
+.guideDesk { grid-template-columns: minmax(0, 2.2fr) minmax(240px, 1fr); }
+.guideEditor { grid-template-columns: minmax(0, 2fr) minmax(240px, .85fr); }
+.guideEditorContent { display: grid; min-width: 0; gap: 20px; }
+.guideEditorContent > section { scroll-margin-block-start: 18px; }
+.guideList ol { padding: 0; margin: 0; list-style: none; }
+.guideList li { display: grid; gap: 10px; padding: 18px 22px; border-block-start: 1px solid var(--desk-line); }
+.guideListTitle { font-size: 17px; font-weight: 680; width: fit-content; }
+.guideListTitle:hover { text-decoration: underline; text-underline-offset: .2em; }
+.guideLocations, .guideList li .guideRank p, .guidePlacement > p, .guidePublish > p { font-size: 13px; color: var(--desk-muted); }
+.guideLanguages, .guideButtons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.guideLanguages a {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--desk-line);
+  min-height: 36px; padding: 3px 8px; font-size: 12px; line-height: 1.3;
+}
+.guideLanguages a[data-published="true"] { border-color: #a9b29a; background: #edf0e6; color: #343e28; }
+.guideLanguages a:hover { border-color: currentColor; }
+.guideRank { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.guideRank label { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.guideRank input { inline-size: 5ch; min-inline-size: 64px; min-block-size: 39px; font-variant-numeric: tabular-nums; }
+.guideRank .btn { padding: 4px 10px; font-size: 12px; min-height: 39px; }
+.guidePlacement > p, .guidePublish > p { margin: 8px 0 14px; }
+.guideTabs { margin-block-end: 14px; }
+.guideTabs a { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: 8px; }
+.guideTabs a[aria-current] { background: #f9eaa1; border-color: var(--desk-yellow); }
+.guidePhotoGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-block-start: 12px; }
+.guidePhotoFields, .guideBlock { padding: 12px; border: 1px solid var(--desk-line); min-inline-size: 0; }
+.guidePhotoFields legend, .guideBlock legend { font-size: 14px; font-weight: 680; padding-inline: 5px; }
+.guidePhotoFields p { font-size: 13px; }
+.guidePhotoFields input[type="file"] { width: 100%; }
+.guideDeskPhoto { position: relative; aspect-ratio: 3 / 2; background: #e7dfd3; }
+.guideDeskPhoto img { object-fit: cover; }
+.guideFocusFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.guideFact { padding-inline-start: 12px; border-inline-start: 2px solid var(--desk-line); }
+.guidePath { text-align: start; overflow-wrap: anywhere; font-size: 13px; }
+.guideEditor textarea { resize: vertical; }
+.guidePublish { position: sticky; top: 16px; }
+.guidePublish .guideButtons { align-items: start; flex-direction: column; }
+.guidePublish [role="alert"], .guidePhotoFields [role="alert"] { color: #852c20; }
+.guidePublish [role="status"]:empty { display: none; }
+.guideEditor :is(input, textarea)[dir="rtl"] { font-family: "IBM Plex Sans Arabic", sans-serif; }
+@media (max-width: 980px) {
+  .guideDesk, .guideEditor { grid-template-columns: minmax(0, 1fr); }
+  .guidePublish { position: static; }
+  .guidePublish .guideButtons { flex-direction: row; align-items: center; }
+}
+@media (max-width: 600px) {
+  .guideList li { padding-inline: 14px; }
+  .guidePhotoGrid { grid-template-columns: minmax(0, 1fr); }
+  .guideTabs { gap: 4px; }
+  .guidePublish .guideButtons { align-items: start; flex-direction: column; }
+}

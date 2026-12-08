@@ -66,11 +66,7 @@ try {
       /<section id="chez-nos-clients"[^>]*>([\s\S]*?)<\/section>/,
     );
     if (section) assert.match(section[1], /<(?:article|blockquote)[\s>]/);
-    else
-      assert.match(
-        markup,
-        /<\/ol><\/section><section class="wrap section guideShelf"/,
-      );
+    assert.match(markup, /class="homePhotoHero"/);
     console.log(
       path,
       section

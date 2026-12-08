@@ -1,3 +1,20 @@
+import { selectionSchema, type Selection } from "./domain";
+
+export function readModelSelection(id: string, version?: number) {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("bd-selection-" + id) || "null");
+    if (!saved || (version !== undefined && saved.version !== version)) return;
+    const parsed = selectionSchema.safeParse(saved.sel);
+    if (parsed.success && parsed.data.id === id) return parsed.data;
+  } catch {}
+}
+
+export function rememberModelSelection(version: number, sel: Selection) {
+  try {
+    sessionStorage.setItem("bd-selection-" + sel.id, JSON.stringify({ version, sel }));
+  } catch {}
+}
+
 // Seuls l’état d’ouverture et la référence déjà reçue voyagent entre deux pages équivalentes.
 type FormState = { owner: string; reference: string };
 const key = "bd-language-form";

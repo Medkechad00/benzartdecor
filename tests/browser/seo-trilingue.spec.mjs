@@ -46,7 +46,7 @@ test("Les pages du sitemap ont des équivalents réciproques et des liens locaux
             a.getAttribute("href"),
           ),
           ids: [...doc.querySelectorAll("[id]")].map((e) => e.id),
-          parts: [...doc.querySelectorAll("header nav,footer")].map(
+          parts: [...doc.querySelectorAll("header.mast nav,footer")].map(
             (e) => e.textContent,
           ),
           body: [

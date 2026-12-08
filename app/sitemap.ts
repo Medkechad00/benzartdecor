@@ -4,18 +4,22 @@ import { languages, paths, pageIds, modelLinks } from "@/lib/languages";
 import { publishedStories as readStories } from "@/lib/story-data";
 import { storyPath } from "@/lib/client-stories";
 import { publicModel } from "@/lib/publication";
+import { guideUrl, isLegacyGuide } from "@/lib/guide-content";
+import { publishedGuides } from "@/lib/guide-data";
 export const revalidate = 60;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [models, publishedStories] = await Promise.all([
+  const [models, publishedStories, guides] = await Promise.all([
     catalog(),
     readStories(),
+    publishedGuides(),
   ]);
   const urls = [
     ...languages.flatMap((l) =>
       pageIds
-        .filter((id) => id !== "projects" || publishedStories.length)
+        .filter((id) => !isLegacyGuide(id) && (id !== "projects" || publishedStories.length))
         .map((id) => paths[l][id]),
     ),
+    ...guides.map((guide) => guideUrl(guide.language, guide.slug)),
     ...models
       .filter((m) => publicModel(m, false))
       .flatMap((m) => Object.values(modelLinks(m))),

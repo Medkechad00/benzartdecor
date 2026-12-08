@@ -173,7 +173,7 @@ if (!settings.whatsapp)
   check(
     await db
       .from("site_settings")
-      .update({ whatsapp: "+12025550142" })
+      .update({ whatsapp: "+212660203060" })
       .eq("id", 1),
   );
 const users = check(await db.auth.admin.listUsers()).users;

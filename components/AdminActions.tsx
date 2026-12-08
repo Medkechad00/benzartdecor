@@ -10,6 +10,7 @@ export function Login() {
     [error, fail] = useState("");
   return (
     <form
+      key={mfa ? "totp" : "password"}
       className="formstack"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -38,7 +39,8 @@ export function Login() {
           {uri && (
             <div>
               <p>
-                Ajoutez Benzart Decor à votre application d’authentification.
+                Dans Google Authenticator, ajoutez un compte avec la clé de
+                configuration ci-dessous et choisissez « Basé sur l’heure ».
               </p>
               <a className="textlink" href={uri}>
                 Enregistrer le compte TOTP
@@ -50,17 +52,19 @@ export function Login() {
             </div>
           )}
           <label>
-            Code d’authentification
+            Code d’authentification à 6 chiffres
             <input
               name="code"
               autoComplete="one-time-code"
               inputMode="numeric"
               pattern="[0-9]{6}"
               maxLength={6}
+              aria-describedby="totp-help"
               required
               autoFocus
             />
           </label>
+          <p id="totp-help">Saisissez le code affiché par votre application.</p>
         </>
       ) : (
         <>
@@ -173,7 +177,7 @@ export function Contacts({ settings: s }: { settings: Settings }) {
       }}
     >
       <label>
-        WhatsApp professionnel
+        Téléphone professionnel et WhatsApp
         <input
           name="whatsapp"
           defaultValue={s.whatsapp || ""}
@@ -188,6 +192,10 @@ export function Contacts({ settings: s }: { settings: Settings }) {
       <label>
         Profil Instagram confirmé (facultatif)
         <input name="instagram" type="url" defaultValue={s.instagram || ""} />
+      </label>
+      <label>
+        Profil Pinterest confirmé (facultatif)
+        <input name="pinterest" type="url" defaultValue={s.pinterest || ""} />
       </label>
       <button className="btn yellow">Enregistrer les coordonnées</button>
       <p role="status">{msg}</p>

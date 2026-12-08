@@ -8,7 +8,7 @@ export default function Page() {
         <p className="eyebrow">
           <span className="dash" /> Espace privé
         </p>
-        <h1>Connexion à l’atelier</h1>
+        <h1><span>Connexion à l’atelier</span></h1>
         <p>
           Utilisez votre compte personnel et votre application
           d’authentification.

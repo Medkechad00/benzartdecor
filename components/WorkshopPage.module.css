@@ -1,0 +1,118 @@
+.page .opening {
+  margin-block-end: clamp(3rem, 5vw, 4.5rem);
+}
+
+.page .opening > :global(.crumb) {
+  margin-block: 0 1.5rem;
+}
+
+.page .opening h1 {
+  max-inline-size: 100%;
+  margin: 0;
+  font-size: clamp(2.35rem, 4.3vw, 4.1rem);
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+
+.page:dir(rtl) .opening h1 {
+  max-inline-size: 100%;
+  font-size: clamp(2rem, 3.5vw, 3.4rem);
+  line-height: 1.6;
+}
+
+.openingGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  margin-block-start: 2rem;
+}
+
+.page .rawPhoto {
+  aspect-ratio: 1;
+}
+
+.note {
+  min-inline-size: 0;
+  max-inline-size: 40ch;
+}
+
+.note > :global(.editorialLink) {
+  margin-block-start: .5rem;
+}
+
+.study {
+  margin-block-end: clamp(3rem, 5vw, 4.5rem);
+}
+
+.page .study > :global(.sectionTitle) {
+  max-inline-size: 34ch;
+  margin-block-end: 1.5rem;
+}
+
+.views {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(1rem, 2.2vw, 2rem);
+}
+
+.page .whole {
+  aspect-ratio: 4 / 3;
+}
+
+.page .detail {
+  aspect-ratio: auto;
+}
+
+.detail img {
+  transform: scale(1.7);
+  transform-origin: 50% 62%;
+}
+
+.caption {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.9fr) auto;
+  align-items: start;
+  gap: 1rem clamp(1.5rem, 3vw, 2.75rem);
+  margin-block-start: 1.25rem;
+}
+
+.page .caption h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+
+.caption > div {
+  max-inline-size: 63ch;
+}
+
+.page .caption p {
+  margin-block: 0 .5rem;
+}
+
+.page .caption p:last-child {
+  margin: 0;
+}
+
+.caption > :global(.editorialLink) {
+  align-self: start;
+}
+
+@media (max-width: 1000px) {
+  .caption { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .caption > :global(.editorialLink) { grid-column: 2; }
+}
+
+@media (max-width: 760px) {
+  .page .opening h1 { font-size: clamp(2.3rem, 9.5vw, 3.2rem); }
+  .page:dir(rtl) .opening h1 { font-size: clamp(1.85rem, 7.4vw, 2.6rem); }
+  .openingGrid { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-block-start: 1.5rem; }
+  .page .rawPhoto { aspect-ratio: 4 / 5; }
+  .note { max-inline-size: none; }
+  .views { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .page .detail { aspect-ratio: 16 / 9; }
+  .caption { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .caption > :global(.editorialLink) { grid-column: 1; }
+}

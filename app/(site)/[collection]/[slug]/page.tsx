@@ -1,13 +1,11 @@
 import { notFound } from "next/navigation";
-import { catalog, settings, live } from "@/lib/db";
-import { categories, estimate, isDuoPartner, modelPath } from "@/lib/domain";
+import { catalog } from "@/lib/db";
+import { modelPath } from "@/lib/domain";
 import { meta } from "@/lib/meta";
-import { Crumbs, ModelCard } from "@/components/Site";
 import { modelLinks } from "@/lib/languages";
 
-import { ProductNotes } from "@/components/Delivery";
 import { modelCopy } from "@/lib/editorial";
-import { Product } from "@/components/Product";
+import { ProductPage } from "@/components/ProductPage";
 type Props = { params: Promise<{ collection: string; slug: string }> };
 export const revalidate = 60;
 export async function generateStaticParams() {
@@ -38,42 +36,5 @@ export async function generateMetadata(props: Props) {
 }
 export default async function ModelPage(props: Props) {
   const { m, all } = await read(props);
-  const c = m.config,
-    s = await settings();
-  const related = all.filter((x) => c.related.includes(x.id) && x.id !== m.id);
-  return (
-    <div className="wrap">
-      <Crumbs
-        items={[[categories[m.category], "/" + m.category + "/"], [m.name]]}
-      />
-
-      <Product
-        m={m}
-        initial={estimate(
-          m,
-          { id: m.id, dims: c.reference, finish: c.finish, duo: false },
-          live,
-        )}
-        duo={all.find((x) => isDuoPartner(m, x)) || null}
-        phone={s.whatsapp}
-      />
-      <ProductNotes
-        dining={m.category === "tables-a-manger"}
-        phone={s.whatsapp}
-      />
-      {related.length > 0 && (
-        <section className="section">
-          <h2>À découvrir aussi</h2>
-          <div className="modelGrid">
-            {related.map((x) => (
-              <ModelCard key={x.id} m={x} />
-            ))}
-          </div>
-        </section>
-      )}
-      <a className="textlink" href={"/" + m.category + "/"}>
-        Toutes les {categories[m.category].toLowerCase()} ↗
-      </a>
-    </div>
-  );
+  return <ProductPage model={m} models={all} />;
 }

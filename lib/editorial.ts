@@ -14,3 +14,8 @@ export const modelCopy: Record<string, { title: string; meta: string }> = {
 };
 export const budgetPath = "/guides/prix-table-noyer/";
 export const materialsPath = "/guides/noyer-naturel-ou-resine/";
+
+export function splitCopy(text: string) {
+  const match = /^\*\*(.+?)\*\*\s*·?\s*(.*)$/.exec(text);
+  return match ? [match[1], match[2]] : [text, ""];
+}

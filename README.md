@@ -62,6 +62,8 @@ Les tests utilisent exclusivement les ports locaux de Benzart et des données fi
 
 Les [résultats de recette](docs/RECETTE.md) et le [guide de mise en production et d’exploitation](docs/EXPLOITATION.md) précisent les contrôles effectués et les décisions du propriétaire. Les migrations se trouvent dans `supabase/migrations/`. Les fixtures et les originaux redimensionnés de démonstration sont isolés dans `supabase/demo/`.
 
+Le [passage de Git à la revue commerciale](docs/MISE-EN-REVUE-GIT.md) recense les fiches, les guides et les réglages à transférer depuis Supabase. Les rapports de revue peuvent renvoyer vers des captures générées sur le poste. La recette des fiches et des guides produit ses captures dans `.local/finalisation/`.
+
 ## Identité visuelle
 
 La skill demandée est installée dans `.agents/skills/design-taste-frontend/`. Le dossier contient son `SKILL.md` et le verrou de provenance se trouve dans `skills-lock.json`. La copie tierce est locale au projet. Après un clone, lancer `npx --yes skills add https://github.com/Leonxlnx/taste-skill --skill design-taste-frontend --agent codex --yes`.

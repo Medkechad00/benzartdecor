@@ -172,6 +172,16 @@ export async function POST(req: NextRequest, ctx: Ctx) {
               .string()
               .regex(/^https:\/\/(www\.)?instagram\.com\/[a-zA-Z0-9_.]+\/?$/),
           ]),
+          pinterest: z
+            .union([
+              z.literal(""),
+              z
+                .string()
+                .regex(
+                  /^https:\/\/(www\.|[a-z]{2}\.)?pinterest\.com\/[a-zA-Z0-9_]+\/?$/,
+                ),
+            ])
+            .optional(),
         })
         .parse(p);
       const r = await client.rpc("save_contacts", {
@@ -179,6 +189,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         p_phone: v.whatsapp,
         p_email: v.email,
         p_instagram: v.instagram || null,
+        ...(v.pinterest !== undefined && { p_pinterest: v.pinterest || null }),
       });
       if (r.error) throw r.error;
       revalidateTag("contacts", { expire: 0 });

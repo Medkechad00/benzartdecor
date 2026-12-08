@@ -10,6 +10,7 @@
     "build": "next build --webpack",
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
+    "db:types": "node scripts/generate-database-types.mjs",
     "local:setup": "node scripts/setup-local.mjs",
     "local:start": "supabase start -x realtime,imgproxy,studio,postgres-meta,edge-runtime,logflare,vector,supavisor",
     "test": "node --test tests/*.test.mjs",
@@ -29,7 +30,7 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "server-only": "^0.0.1",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "zod": "^4.3.0"
   },
   "devDependencies": {

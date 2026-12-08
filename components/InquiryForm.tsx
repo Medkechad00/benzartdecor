@@ -1,11 +1,16 @@
 "use client";
 import { readFormState, rememberForm } from "@/lib/form-navigation";
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, ImagePlus } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Check, ImagePlus } from "lucide-react";
 import { ApiError, attribution, post, track, upload } from "@/lib/web";
 import { phoneSchema, type Model } from "@/lib/domain";
 import { words } from "@/lib/words";
 import { paths, type Language } from "@/lib/languages";
+import { requestCopy } from "@/lib/public-request-copy";
+import { EditorialLink } from "./EditorialLink";
+import { SplitLabel } from "./component-review/Preview";
+import { collectionNoticeCopy } from "@/lib/collection-notice-copy";
+import { PolicyText } from "./PolicyText";
 export function InquiryForm({
   token,
   channel,
@@ -13,63 +18,81 @@ export function InquiryForm({
   lang = "fr",
   model,
   phone,
+  email = "contact@benzartdecor.com",
 }: {
   token?: string;
   lang?: Language;
   model?: Model;
   phone?: string | null;
+  email?: string;
   channel: "catalogue" | "inspiration";
   onChanged?: () => void;
 }) {
   const t = words[lang];
+  const copy = requestCopy[lang];
+  const project = channel === "inspiration";
+  const hintId = useId();
   const [reference, setReference] = useState(""),
-    [error, setError] = useState(""),
+    [error, setError] = useState<{ message: string; field?: "photo" | "phone" } | null>(null),
     [busy, setBusy] = useState(false),
     [file, setFile] = useState<File | null>(null);
   const key = useRef(""),
     image = useRef<string | null>(null),
     locked = useRef(false);
   const owner = model?.id ?? "project";
+  const confirmation = useRef<HTMLHeadingElement>(null);
+  const phoneInput = useRef<HTMLInputElement>(null);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const errorNotice = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     const state = readFormState(owner);
     if (state?.reference) setReference(state.reference);
   }, [owner]);
+  useEffect(() => {
+    if (reference) confirmation.current?.focus();
+  }, [reference]);
+  useEffect(() => {
+    if (!error) return;
+    const target = error.field === "phone" ? phoneInput : error.field === "photo" ? photoInput : errorNotice;
+    target.current?.focus();
+  }, [error]);
   if (reference)
     return (
-      <div className="success" role="status">
-        <Check />
-        <h3>{t.received}</h3>
+      <div className="success inquirySuccess">
+        <Check aria-hidden="true" />
+        <h3 ref={confirmation} tabIndex={-1}>{t.received}</h3>
         <p>{t.success}</p>
         <p>
           {t.reference} <strong dir="ltr">{reference}</strong>
         </p>
+        <EditorialLink href={paths[lang].delivery} lang={lang}>{copy.deliveryAction}</EditorialLink>
       </div>
     );
   return (
     <form
-      className="formstack"
+      className="formstack inquiryForm"
       noValidate
       onChange={() => {
         key.current = "";
-        setError("");
+        setError(null);
       }}
       onSubmit={async (e) => {
         e.preventDefault();
         if (locked.current) return;
         locked.current = true;
         setBusy(true);
-        setError("");
+        setError(null);
         const f = new FormData(e.currentTarget);
         try {
           if (!phoneSchema.safeParse(f.get("phone")).success) {
-            setError(t.invalidPhone);
+            setError({ message: t.invalidPhone, field: "phone" });
             return;
           }
           if (file && !image.current) {
             try {
               image.current = (await upload(file)).id;
             } catch {
-              setError(t.invalidFile);
+              setError({ message: t.invalidFile, field: "photo" });
               return;
             }
           }
@@ -97,13 +120,13 @@ export function InquiryForm({
             sessionStorage.setItem("bd-sent-" + r.reference, "1");
           }
         } catch (err) {
-          setError(
+          setError({ message:
             err instanceof ApiError && err.status === 409
               ? t.changed
               : err instanceof ApiError && err.status === 429
                 ? t.limited
-                : t.failed,
-          );
+                : phone ? copy.failedWithWhatsApp : copy.failed,
+          });
           if (err instanceof ApiError && err.status === 409) {
             key.current = "";
             onChanged?.();
@@ -120,29 +143,11 @@ export function InquiryForm({
         }
       }}
     >
-      <label className="uploadLabel">
-        <ImagePlus size={24} />
-        {t.addPhoto}
-        <input
-          aria-label={t.addPhoto}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => {
-            setFile(e.target.files?.[0] || null);
-            image.current = null;
-          }}
-        />
-        <small>{t.formats}</small>
-      </label>
-      {channel === "inspiration" && (
-        <label>
-          {t.optionalDims}
-          <input name="measurements" maxLength={200} />
-        </label>
-      )}
       <label>
-        {t.phone}
+        <span>{copy.phone}</span>
+        <small id={hintId + "-phone"}>{copy.phoneHint}</small>
         <input
+          ref={phoneInput}
           type="tel"
           autoComplete="tel"
           dir="ltr"
@@ -150,27 +155,56 @@ export function InquiryForm({
           required
           maxLength={35}
           placeholder="+212 …"
+          aria-invalid={error?.field === "phone" || undefined}
+          aria-describedby={hintId + "-phone" + (error?.field === "phone" ? " " + hintId + "-error" : "")}
         />
+        {error?.field === "phone" && <small role="alert" className="inquiryFieldError" id={hintId + "-error"}>{error.message}</small>}
       </label>
       <label>
-        {t.note}
-        <textarea name="note" maxLength={1500} rows={3} />
+        <span>{project ? copy.projectNote : copy.modelNote}</span>
+        <small id={hintId + "-note"}>{project ? copy.projectNoteHint : copy.modelNoteHint}</small>
+        <textarea name="note" maxLength={1500} rows={4} aria-describedby={hintId + "-note"} />
       </label>
-      <small>
-        {t.recipients} <a href={paths[lang].privacy}>{t.privacy}</a>
-      </small>
-      {error && (
-        <p role="alert" className="error">
-          {error}{" "}
-          {phone && <a href={"https://wa.me/" + phone.slice(1)}>{t.chat}</a>}
+      {project && (
+        <label>
+          <span>{copy.dimensions}</span>
+          <small id={hintId + "-dimensions"}>{copy.dimensionsHint}</small>
+          <input name="measurements" maxLength={200} aria-describedby={hintId + "-dimensions"} />
+        </label>
+      )}
+      <label className="uploadLabel">
+        <span><ImagePlus size={20} aria-hidden="true" /> {copy.photo}</span>
+        <small id={hintId + "-photo"}>{copy.photoHint} {t.formats}</small>
+        <input
+          ref={photoInput}
+          aria-label={t.addPhoto}
+          aria-invalid={error?.field === "photo" || undefined}
+          aria-describedby={hintId + "-photo" + (error?.field === "photo" ? " " + hintId + "-error" : "")}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => {
+            setFile(e.target.files?.[0] || null);
+            image.current = null;
+          }}
+        />
+        {error?.field === "photo" && <small role="alert" className="inquiryFieldError" id={hintId + "-error"}>{error.message}</small>}
+      </label>
+      <div className="inquiryPrivacy">
+        <small><PolicyText text={collectionNoticeCopy[lang]} email={email} phone={phone} /></small>
+        <EditorialLink href={paths[lang].privacy} lang={lang}>{t.privacy}</EditorialLink>
+      </div>
+      {error && !error.field && (
+        <p role="alert" className="error" ref={errorNotice} tabIndex={-1}>
+          {error.message}{" "}
+          {phone ? <a href={"https://wa.me/" + phone.slice(1)}>{t.chat}</a> : <a href={paths[lang].contact}>{copy.contactAction}</a>}
         </p>
       )}
       <button
-        className="btn yellow"
+        className="reviewAction inquirySubmit"
+        type="submit"
         disabled={busy || (channel === "catalogue" && !token)}
       >
-        {busy ? t.sending : t.send}
-        <ArrowRight size={17} />
+        <SplitLabel lang={lang}>{busy ? t.sending : t.send}</SplitLabel>
       </button>
     </form>
   );

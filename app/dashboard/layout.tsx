@@ -1,4 +1,5 @@
 import { Document, metadata as shared } from "@/components/Document";
+import "./workshop.css";
 export const dynamic = "force-dynamic";
 export const metadata = {
   ...shared,
@@ -6,5 +7,5 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <Document>{children}</Document>;
+  return <Document><div className="workshopDesk">{children}</div></Document>;
 }

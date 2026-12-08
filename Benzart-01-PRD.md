@@ -6,6 +6,12 @@
 
 **Objectif commercial.** Permettre à un particulier de découvrir une table en noyer, de préciser son projet sur WhatsApp et de recevoir un devis PDF. L’indicateur commercial final est la commande avec acompte reçu. Le marché de lancement est le Maroc et la langue du site est le français. Domaine retenu : benzartdecor.com. Vérifier son acquisition avant publication.
 
+## Conditions de commande confirmées par Mohamed
+
+- Au Maroc, compter habituellement 4 à 5 semaines entre la réception de l’acompte par l’atelier et la livraison de la table au domicile du client. Pour une livraison internationale, le devis précise le délai selon la destination.
+- L’acompte représente 50 % du total convenu au devis, frais de livraison compris. Pour un total de 10 000 MAD livraison comprise, l’acompte est de 5 000 MAD et le solde de 5 000 MAD.
+- L’estimation initiale de la fiche modèle est en MAD, hors livraison par défaut. Un modèle peut prévoir un prix de départ livraison comprise pour une configuration précise, comme Rive transparente. Dans le devis, des frais de livraison à déterminer restent distincts d’une livraison offerte à 0 MAD. Les estimations enregistrées et les versions finalisées conservent leurs conditions d’origine.
+
 | Page et URL                              | Entrées principales                                   | Sortie utile                                                    |
 |------------------------------------------|-------------------------------------------------------|-----------------------------------------------------------------|
 | Accueil /                                | Marque, Instagram, logo depuis toutes les pages       | Les deux collections, pièce présentée, atelier, guide ou projet |

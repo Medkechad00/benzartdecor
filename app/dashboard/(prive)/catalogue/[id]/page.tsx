@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { staff } from "@/lib/dashboard";
 import { ModelEditor } from "@/components/ModelEditor";
 import type { Model } from "@/lib/domain";
+import { DeskTitle } from "@/components/dashboard/Workshop";
+import { review } from "@/lib/db";
+import { previewFixturesEnabled } from "@/lib/publication";
 export default async function Page({
   params,
 }: {
@@ -39,9 +42,12 @@ export default async function Page({
   if (!initial) notFound();
   return (
     <>
-      <h1>{id === "nouveau" ? "Nouveau modèle" : initial.name}</h1>
+      <a className="deskBack" href="/dashboard/catalogue/">← Retour au catalogue</a>
+      <DeskTitle eyebrow="Fiche catalogue" title={id === "nouveau" ? "Nouveau modèle" : initial.name} />
+      {id !== "nouveau" && <a className="textlink" href={`/dashboard/catalogue/${id}/apercu/`}>Ouvrir l’aperçu privé ↗</a>}
       <ModelEditor
         initial={initial}
+        demoAllowed={review || (previewFixturesEnabled(process.env) && initial.slug.startsWith("recette-"))}
         others={all
           .filter((m) => m.id !== id)
           .map(({ id, name }) => ({ id, name }))}

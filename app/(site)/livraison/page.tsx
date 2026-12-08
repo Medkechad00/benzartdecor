@@ -1,14 +1,11 @@
 import { Delivery } from "@/components/Delivery";
 import { meta } from "@/lib/meta";
+import { paths } from "@/lib/languages";
+import { publicPageCopy } from "@/lib/public-page-copy";
 
+const copy = publicPageCopy.fr.delivery;
+export const metadata = meta(copy.title, copy.meta, paths.fr.delivery);
 
-export async function generateMetadata() {
-  return meta(
-    "Livraison de votre table au Maroc et à l’international",
-    "Commandez une table fabriquée à Marrakech depuis votre pays de résidence. Découvrez le déroulement d’une livraison au Maroc ou d’une expédition internationale.",
-    "/livraison/",
-  );
-}
-export default async function Page() {
+export default function Page() {
   return <Delivery />;
 }

@@ -1,0 +1,219 @@
+.workshopDesk {
+  --desk-paper: #faf9f5;
+  --desk-surface: #fffefa;
+  --desk-ink: #25251f;
+  --desk-muted: #646259;
+  --desk-line: #ddd9ce;
+  --desk-yellow: var(--yellow, #f3ce40);
+  min-height: 100vh;
+  color: var(--desk-ink);
+  background: var(--desk-paper);
+  font: 400 15px/1.55 system-ui, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.workshopDesk :is(h1, h2, h3, .brand) { font-family: BenzartWeb, Fahkwang, sans-serif; }
+.workshopDesk h1, .workshopDesk h2, .workshopDesk h3 { line-height: 1.06; }
+.workshopDesk :where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid #775b00; outline-offset: 4px; }
+.workshopDesk :is(input, select, textarea) { min-width: 0; max-width: 100%; border-color: #aaa497; font-family: inherit; font-size: 16px; background: white; }
+.workshopDesk [dir="rtl"] :is(input, textarea, select) { text-align: start; }
+.workshopDesk :is(.adminContent, .deskCase, .deskPanel, .deskWorkbench, .deskHeading > div, .deskRequestName) { min-width: 0; }
+.workshopDesk :is(h1, h2, h3, p, small, dd, .deskRequestDimensions, .deskRequestName) { overflow-wrap: anywhere; }
+.workshopDesk .deskMast { background: var(--desk-surface); border-color: var(--desk-line); position: relative; top: auto; }
+.workshopDesk .deskMast > .wrap { width: min(100% - 48px, 1520px); max-width: none; height: 72px; }
+.deskPublicLink { font-size: 13px; font-weight: 700; display: inline-flex; gap: 8px; align-items: center; min-height: 44px; }
+.deskUtility { display: flex; align-items: center; gap: 18px; }
+.deskUtility button { min-height: 44px; font-size: 13px; }
+.deskShell { max-width: 1520px; margin-inline: auto; display: grid; grid-template-columns: 204px minmax(0, 1fr); min-height: calc(100vh - 73px); }
+.deskNav { background: #272820; color: #f9f7ee; padding: 30px 14px; display: flex; flex-direction: column; gap: 22px; align-items: stretch; }
+.deskNavLabel, .deskOverline { font-size: 11px; font-weight: 740; letter-spacing: .115em; text-transform: uppercase; }
+.deskNavLabel { padding-inline: 12px; color: #e6dba8; }
+.deskNavLinks { display: grid; gap: 4px; }
+.deskNav a { display: flex; align-items: center; min-height: 44px; padding: 8px 11px; gap: 11px; text-align: start; white-space: nowrap; }
+.deskNav a { font-size: 14px; border-inline-start: 3px solid transparent; }
+.deskNav a[data-active] { border-color: var(--desk-yellow); background: #41402f; color: #fff1b4; }
+.deskNav a:hover { background: #41402f; }
+.deskNav a:focus-visible { outline-color: var(--desk-yellow); outline-offset: -2px; }
+.workshopDesk .adminContent { padding: clamp(28px, 4.4vw, 64px); }
+.deskHeading { display: flex; gap: 14px 22px; justify-content: space-between; align-items: end; flex-wrap: wrap; margin-block: 0 30px; }
+.workshopDesk .deskHeading h1 { margin: 0; font-size: clamp(39px, 5vw, 69px); letter-spacing: -.048em; font-weight: 700; }
+.deskHeading h1 span, .workshopDesk .loginBox h1 span, .workshopDesk .quoteControls h1 span {
+  padding: 0 .07em .05em;
+  background: linear-gradient(transparent 62%, var(--desk-yellow) 62%, var(--desk-yellow) 96%, transparent 96%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.deskOverline { color: var(--desk-muted); margin-block-end: 7px; }
+.deskHomeGrid { display: grid; grid-template-columns: minmax(0, 2.15fr) minmax(240px, 1fr); gap: 24px; align-items: start; }
+.deskPanel, .deskWorkbench { background: var(--desk-surface); border: 1px solid var(--desk-line); }
+.deskWorkbench { background: #f1ede2; padding: 20px; }
+.deskPanelHead { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; padding: 19px 22px; }
+.workshopDesk .deskPanelHead h2, .workshopDesk .deskCaseSection h2 { font-size: clamp(25px, 2.6vw, 33px); font-weight: 700; }
+.deskPanelHead p { margin-block-start: 5px; color: var(--desk-muted); font-size: 13px; }
+.deskPanelHead .textlink { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.deskWorkbench .deskPanelHead { padding: 0 0 17px; }
+.deskWorkbenchModels { display: grid; gap: 14px; }
+.deskWorkbench > .btn { margin-block-start: 18px; }
+.deskRequestList { margin: 0; padding: 0; list-style: none; }
+.deskRequestList li { scroll-margin-block: 24px; border-block-start: 1px solid var(--desk-line); }
+.deskRequestList li > a { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(87px, .65fr) auto auto 17px; align-items: center; gap: 12px; min-height: 68px; padding: 13px 15px 13px 19px; border-inline-start: 3px solid transparent; }
+.deskRequestList li > a:hover, .deskRequestList li:target > a, .deskRequestList a[aria-current] { background: #f5f0db; border-inline-start-color: #bc9110; }
+.deskRequestList li > a:focus-visible { outline-offset: -3px; }
+.deskRequestName strong { font-size: 15px; font-weight: 710; }
+.deskRequestName small { display: block; color: var(--desk-muted); font-size: 11px; margin-block-start: 3px; letter-spacing: .055em; }
+.deskRequestDimensions, .deskRequestList time { color: var(--desk-muted); font-size: 12px; }
+.deskStatus { display: inline-flex; align-items: center; gap: 6px; justify-self: start; font-size: 11px; font-weight: 720; line-height: 1.35; padding: 5px 8px; background: #eeece6; color: #514f46; border: 1px solid transparent; }
+.deskStatus[data-state="nouvelle"], .deskStatus[data-state="brouillon"] { background: #f7edc5; color: #594400; }
+.deskStatus[data-state="acompte"], .deskStatus[data-state="publie"] { background: #e4ece1; color: #344b34; }
+.deskStatus[data-state="devis"] { background: #e7ecf0; color: #374752; }
+.deskScreenReader { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.deskEmpty { display: flex; gap: 14px; align-items: flex-start; padding: 20px; color: var(--desk-muted); background: #f4f1e8; }
+.deskEmpty svg { flex-shrink: 0; color: #795d0b; }
+.deskEmpty strong { color: var(--desk-ink); }
+.deskEmpty p { margin-block-start: 3px; }
+.deskFilters { padding: 16px; margin-block: 0 20px; background: #f1ede2; border: 1px solid var(--desk-line); }
+.deskFilters label { flex: 0 1 220px; }
+.deskPagination { padding: 15px 20px; }
+.deskFindContact { margin-block-start: 32px; max-width: 560px; }
+.deskCatalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.deskModelCard { min-width: 0; border: 1px solid var(--desk-line); background: var(--desk-surface); }
+.deskModelMain { display: block; text-decoration: none; }
+.deskModelMain:hover h3 { text-decoration: underline; text-underline-offset: .12em; }
+.deskModelImage { aspect-ratio: 1.53; display: grid; place-content: center; background: #eae4d5; overflow: hidden; }
+.deskModelImage img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .18s ease; }
+.deskModelImage:has(img) { display: block; }
+.deskModelMain:hover img { transform: scale(1.025); }
+.deskPhotoMissing { color: var(--desk-muted); padding: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.deskModelDetails { display: flex; justify-content: space-between; align-items: start; gap: 7px 13px; flex-wrap: wrap; padding: 13px 14px; }
+.deskModelDetails .deskOverline { display: block; margin-bottom: 5px; font-size: 10px; }
+.deskModelDetails h3 { font-size: clamp(22px, 2.1vw, 30px); font-weight: 700; }
+.deskModelFooter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 0 14px; color: var(--desk-muted); gap: 0 8px; border-top: 1px solid var(--desk-line); }
+.deskModelFooter a { font-size: 13px; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin-inline-start: auto; }
+.deskBack { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; margin-block-end: 10px; font-weight: 680; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.deskCaseLayout { display: grid; grid-template-columns: minmax(180px, .55fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+.deskCaseList { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+.deskCaseList .deskPanelHead { padding: 15px 13px; }
+.deskCaseList .deskRequestList li > a { grid-template-columns: 1fr; padding: 12px; gap: 5px; }
+.deskCaseList :is(.deskRequestArrow, .deskRequestDimensions) { display: none; }
+.workshopDesk .deskCase.facts { margin: 0; display: grid; gap: 16px; }
+.workshopDesk .deskCase.facts > div { display: block; border: 0; padding: 0; }
+.workshopDesk .deskCase.facts > .deskCaseHero { display: flex; align-items: stretch; border: 1px solid var(--desk-line); background: var(--desk-surface); }
+.deskCasePhoto { position: relative; display: grid; place-items: center; flex: 0 0 32%; min-width: 0; min-height: 185px; background: #e9e2d0; }
+.deskCasePhoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.deskCaseIdentity { padding: clamp(16px, 2.6vw, 32px); flex: 1; min-width: 0; }
+.deskCaseIdentity .deskHeading { margin-block: 0 9px; }
+.workshopDesk .deskCaseIdentity h1 { font-size: clamp(34px, 4vw, 60px); }
+.deskCaseDimensions { font-size: clamp(20px, 2.4vw, 30px); line-height: 1.3; font-weight: 670; }
+.deskCaseMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-block-start: 13px; }
+.deskCaseMeta time { color: var(--desk-muted); font-size: 12px; }
+.deskCaseSection { padding: clamp(15px, 2.2vw, 24px); }
+.deskCaseSection > h2 { margin-block-end: 12px; }
+.deskBrief { background: #f4f1e8; border-inline-start: 3px solid #bc9110; padding: 12px 15px; white-space: pre-wrap; }
+.deskFacts { margin: 14px 0; }
+.deskFacts > div { display: grid; grid-template-columns: minmax(95px, 1fr) minmax(0, 1.7fr); gap: 10px; padding: 8px 0; border-block-start: 1px solid var(--desk-line); }
+.deskFacts dt { color: var(--desk-muted); }
+.deskActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.deskActions .btn, .deskQuoteAction .btn { gap: 8px; }
+.workshopDesk .deskCase.facts > .deskMoney { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.deskEstimate { color: var(--desk-muted); }
+.deskEstimate strong { font-size: clamp(19px, 2.3vw, 29px); color: var(--desk-ink); }
+.deskQuoteAction { background: #f4f1e8; }
+.deskQuoteAction .btn { margin-block-start: 13px; }
+.deskHistory { margin-block-start: 12px; border-block-start: 1px solid var(--desk-line); }
+.deskHistory summary { cursor: pointer; font-weight: 650; }
+.workshopDesk .editor { max-width: 100%; gap: 23px; }
+.workshopDesk .editor fieldset { min-width: 0; margin: 0; background: var(--desk-surface); border-color: var(--desk-line); padding: clamp(13px, 2vw, 23px); }
+.workshopDesk .editor .deskEditorFields { border: 0; padding: 0; background: transparent; gap: 23px; }
+.workshopDesk .editor legend { color: var(--desk-ink); font-size: 17px; overflow-wrap: anywhere; }
+.workshopDesk .editor [id] { scroll-margin-top: 18px; }
+.deskEditorNav { display: flex; flex-wrap: wrap; gap: 4px 15px; background: #f1ede2; padding: 4px 13px; }
+.deskEditorNav a { min-height: 44px; display: flex; align-items: center; font-size: 13px; font-weight: 680; text-decoration: underline; text-underline-offset: 3px; }
+.modelPreviewLanguages a[aria-current="page"] { text-decoration-thickness: 3px; }
+.deskPublicationCheck { padding: 12px 16px; border-inline-start: 3px solid #bc9110; background: #f6efd4; }
+.deskPublicationCheck ul { margin: 5px 0 0; padding-inline-start: 18px; }
+.deskPublicationCheck a { min-height: 42px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+.deskPhotoGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 12px; margin-block-end: 12px; }
+.workshopDesk .editPhoto { display: flex; flex-direction: column; min-width: 0; padding: 10px; gap: 10px; background: #f2eee4; }
+.workshopDesk .editPhoto img { width: 100%; height: auto; aspect-ratio: 1.53; object-fit: contain; background: #eae4d5; }
+.workshopDesk .editPhoto .deskPhotoMissing { min-height: 120px; aspect-ratio: 1.53; background: #eae4d5; }
+.workshopDesk .editPhoto:focus-visible { outline: 2px solid #775b00; outline-offset: 3px; }
+.workshopDesk .editPhoto .inlineLinks { align-items: start; gap: 5px 10px; }
+.workshopDesk .editPhoto button { min-height: 44px; font-size: 13px; }
+.deskTranslations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.workshopDesk .quoteControls { background: var(--desk-surface); padding: clamp(15px, 2.5vw, 28px); border: 1px solid var(--desk-line); }
+.quoteNavigation { display: grid; gap: 10px; }
+.quoteNavigation h1 { overflow-wrap: anywhere; }
+.quoteHistory { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-block-start: 6px; }
+.quoteHistory a { padding-block: 8px; }
+.quoteHistory a[aria-current] { background: #f9eaa1; }
+.quoteSaveStatus { font-weight: 700; }
+.deskQuoteFields small { font-size: 12px; color: var(--desk-muted); }
+.deskQuoteFields { min-width: 0; border: 0; margin: 0; padding: 0; }
+.workshopDesk .loginPage { max-width: 560px; padding: clamp(20px, 4vw, 60px) 22px; }
+.workshopDesk .loginBox { background: var(--desk-surface); border: 1px solid var(--desk-line); margin: 22px 0; padding: clamp(20px, 5vw, 42px); }
+.workshopDesk .loginBox h1 { font-size: clamp(34px, 6vw, 52px); }
+.workshopDesk .loginBox :is(input, button) { min-height: 46px; }
+.workshopDesk .loginBox code { display: block; padding: 8px 10px; background: #f1ede2; user-select: all; }
+.deskConsent { background: #f4f1e8; border-inline-start: 3px solid #bc9110; padding: 12px; }
+.deskStoryList { padding-inline: 16px; }
+.deskStoryList .adminRow:first-child { border: 0; }
+.deskStoryList p { font-size: 13px; color: var(--desk-muted); }
+
+@media (max-width: 1200px) {
+  .deskShell { grid-template-columns: 175px minmax(0, 1fr); }
+  .workshopDesk .adminContent { padding: 30px 24px; }
+  .deskInbox .deskRequestList li > a { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+  .deskInbox .deskRequestName { grid-row: 1; }
+  .deskInbox .deskRequestDimensions { grid-row: 2; }
+  .deskInbox time { grid-column: 2; grid-row: 2; }
+  .deskInbox .deskRequestArrow { display: none; }
+}
+@media (max-width: 900px) {
+  .deskShell { display: block; }
+  .deskNav { padding: 5px 16px; gap: 4px 12px; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .deskNavLabel { display: none; }
+  .deskNavLinks { display: flex; flex-wrap: wrap; }
+  .deskNav a { border-inline-start: 0; border-block-end: 2px solid transparent; }
+  .deskCaseList { display: none; }
+  .deskCaseLayout { display: block; }
+  .deskHomeGrid { grid-template-columns: minmax(0, 1.7fr) minmax(215px, 1fr); gap: 14px; }
+  .deskCatalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .workshopDesk .deskMast > .wrap { width: calc(100% - 28px); height: 58px; }
+  .workshopDesk .deskMast .brand { gap: 7px; }
+  .workshopDesk .deskMast .brand img { width: 31px; }
+  .workshopDesk .deskMast .brand span { font-size: 15px; }
+  .deskNav { padding: 5px 9px; }
+  .deskNavLinks { width: 100%; justify-content: space-between; gap: 0; }
+  .deskUtility { gap: 10px; }
+  .deskUtility :is(button, a) { font-size: 11px; }
+  .deskNav a { padding-inline: 8px; gap: 5px; font-size: 12px; }
+  .deskNav svg { display: none; }
+  .workshopDesk .adminContent { padding: 23px 14px 38px; }
+  .deskHeading { margin-block-end: 19px; }
+  .deskHomeGrid, .deskTranslations, .workshopDesk .deskCase.facts > .deskMoney { grid-template-columns: 1fr; }
+  .deskPanelHead { padding: 12px 13px; }
+  .deskWorkbench { padding: 15px; }
+  .deskRequestList li > a { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 9px; padding: 12px 8px 12px 10px; }
+  .deskRequestName { grid-row: 1; }
+  .deskRequestDimensions { grid-row: 2; }
+  .deskRequestList time { grid-column: 2; grid-row: 2; text-align: end; }
+  .deskRequestArrow { display: none; }
+  .deskCatalog { grid-template-columns: 1fr; }
+  .deskFilters { padding: 12px; }
+  .deskFilters label { flex: 1 1 100%; }
+  .workshopDesk .deskCase.facts > .deskCaseHero { flex-direction: column; }
+  .deskCasePhoto { aspect-ratio: 1.75; }
+  .deskCaseIdentity { order: -1; }
+  .workshopDesk .editor .measureGrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deskModelImage img { transition: none; }
+}
+@media print {
+  .workshopDesk { min-height: 0; background: white; font: 11pt/1.5 Arial, sans-serif; }
+  .deskNav { display: none !important; }
+  .deskShell { display: block; min-height: 0; }
+  .workshopDesk .adminContent { padding: 0; }
+  .workshopDesk .quotePaper :is(h2, h3) { font-family: inherit; }
+}

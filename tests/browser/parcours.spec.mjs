@@ -20,7 +20,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
     .fill(new TOTP({ secret: account.secret }).generate());
   await page.getByRole("button", { name: "Vérifier le code" }).click();
   await expect(
-    page.getByRole("heading", { name: "Vue d’ensemble" }),
+    page.getByRole("heading", { name: "Bureau de l’atelier" }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Créer un modèle" }).click();
   await page.getByLabel("Nom", { exact: true }).fill(name);
@@ -52,12 +52,12 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   });
   await visitor.goto(base + "/tables-basses/");
   await visitor
-    .getByRole("link", { name: "Voir " + name, exact: true })
+    .locator('main .modelGrid a.reviewCardVisual[href="/tables-basses/' + slug + '/"]')
     .click();
   await visitor.getByLabel("Diamètre (cm)").fill("85");
   await expect(visitor.locator(".estimate")).toContainText("3");
   await visitor
-    .getByRole("link", { name: "Guide des dimensions · table basse" })
+    .getByRole("link", { name: "Choisir mes dimensions" })
     .click();
   await visitor.getByRole("link", { name: "Revenir à " + name }).click();
   await expect(visitor.getByLabel("Diamètre (cm)")).toHaveValue("85");
@@ -121,8 +121,8 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   await visitor
     .getByRole("button", { name: "Demander un devis pour ces dimensions" })
     .click();
-  await visitor.getByLabel("À quel numéro pouvons-nous").fill("+12025550133");
-  await visitor.getByLabel("Une précision").fill("Recette locale.");
+  await visitor.getByRole("textbox", { name: /Votre numéro de téléphone/ }).fill("+12025550133");
+  await visitor.getByRole("textbox", { name: /Précisions sur la demande/ }).fill("Recette locale.");
   await visitor.getByRole("button", { name: "Envoyer ma demande" }).click();
   await expect(
     visitor.getByRole("heading", { name: "Demande reçue" }),
@@ -175,7 +175,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   await visitor
     .getByLabel("Ajouter une photo d’inspiration (facultatif)", { exact: true })
     .setInputFiles("supabase/demo/photos/ronde-fumee.webp");
-  await visitor.getByLabel("À quel numéro pouvons-nous").fill("+12025550133");
+  await visitor.getByRole("textbox", { name: /Votre numéro de téléphone/ }).fill("+12025550133");
   await visitor.getByRole("button", { name: "Envoyer ma demande" }).click();
   await expect(visitor.locator(".success strong")).toBeVisible();
   const refPhoto = await visitor.locator(".success strong").innerText();

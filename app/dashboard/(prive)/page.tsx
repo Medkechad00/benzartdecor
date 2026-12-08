@@ -1,107 +1,36 @@
 import { staff } from "@/lib/dashboard";
-import { statuses, categories } from "@/lib/domain";
+import { DeskTitle, EmptyDesk, ModelCard, RequestList } from "@/components/dashboard/Workshop";
+
 export default async function Page() {
   const { client } = await staff();
-  const counts = await Promise.all(
-    Object.keys(statuses).map(async (status) => {
-      const r = await client
-        .from("inquiries")
-        .select("id", { count: "exact", head: true })
-        .eq("status", status);
-      if (r.error) throw r.error;
-      return r.count || 0;
-    }),
-  );
-  const queue = await client
-    .from("notification_outbox")
-    .select("id", { count: "exact", head: true })
-    .neq("state", "envoyee");
-  if (queue.error) throw queue.error;
-  const report = await client.rpc("activity_report", {
-    p_after: new Date(Date.now() - 30 * 86400000).toISOString(),
-  });
-  if (report.error) throw report.error;
-  return (
-    <>
-      <p className="eyebrow">Gestion de l’atelier</p>
-      <h1>Vue d’ensemble</h1>
-      <div className="metrics">
-        {Object.entries(statuses).map(([key, label], i) => (
-          <a key={key} href={"/dashboard/demandes/?statut=" + key}>
-            <strong>{counts[i]}</strong>
-            {label}
-          </a>
-        ))}
-      </div>
-      <section className="report">
-        <h2>Demandes des 30 derniers jours</h2>
-        {report.data.length ? (
-          <div className="tableScroll">
-            <table>
-              <thead>
-                <tr>
-                  {[
-                    "Collection",
-                    "Modèle",
-                    "Langue",
-                    "Source",
-                    "Demandes",
-                    "Devis envoyés",
-                    "Acomptes",
-                  ].map((k) => (
-                    <th key={k}>{k}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {report.data.map(
-                  (v: {
-                    category: string;
-                    source: string;
-                    model: string;
-                    language: string;
-                    requests: number;
-                    quotes: number;
-                    deposits: number;
-                  }) => (
-                    <tr
-                      key={JSON.stringify([
-                        v.category,
-                        v.model,
-                        v.language,
-                        v.source,
-                      ])}
-                    >
-                      <th>
-                        {categories[v.category as keyof typeof categories] ||
-                          "Sur mesure"}
-                      </th>
-                      <td>{v.model}</td>
-                      <td>{v.language.toUpperCase()}</td>
-                      <td>{v.source}</td>
-                      <td>{v.requests}</td>
-                      <td>{v.quotes}</td>
-                      <td>{v.deposits}</td>
-                    </tr>
-                  ),
-                )}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p>Aucune demande sur la période.</p>
-        )}
+  const [incoming, followUp, drafts, recent] = await Promise.all([
+    client.from("inquiries").select("id,reference,status,created_at,snapshot").eq("status", "nouvelle").order("created_at", { ascending: false }).limit(8),
+    client.from("inquiries").select("id,reference,status,created_at,snapshot").eq("status", "devis").order("created_at", { ascending: false }).limit(8),
+    client.from("models").select("*").eq("status", "brouillon").order("updated_at", { ascending: false }).limit(6),
+    client.from("models").select("*").neq("status", "brouillon").order("updated_at", { ascending: false }).limit(6),
+  ]);
+  for (const result of [incoming, followUp, drafts, recent]) if (result.error) throw result.error;
+  const candidates = [...(drafts.data ?? []), ...(recent.data ?? [])];
+  const models = [...candidates.filter((model) => model.config.images.length), ...candidates.filter((model) => !model.config.images.length)].slice(0, 2);
+  const pending = [...(incoming.data ?? []), ...(followUp.data ?? [])].slice(0, 8);
+  return <>
+    <DeskTitle eyebrow="Espace privé" title="Bureau de l’atelier" />
+    <div className="deskHomeGrid">
+      <section className="deskPanel deskInbox" aria-labelledby="a-traiter">
+        <header className="deskPanelHead">
+          <div><h2 id="a-traiter">Demandes à traiter</h2><p>Nouvelles demandes et devis à suivre</p></div>
+          <a className="textlink" href="/dashboard/demandes/">Toutes les demandes <span aria-hidden="true">↗</span></a>
+        </header>
+        {pending.length ? <RequestList rows={pending} /> : <EmptyDesk><strong>Aucune demande à traiter</strong><p>Les nouvelles demandes et les devis envoyés apparaîtront ici.</p></EmptyDesk>}
       </section>
-      <section className="noteBlock">
-        <h2>Notifications</h2>
-        <p>{queue.count} alerte(s) en attente d’envoi.</p>
-        <a className="textlink" href="/dashboard/demandes/">
-          Consulter les demandes ↗
-        </a>
-      </section>
-      <a className="btn yellow" href="/dashboard/catalogue/nouveau/">
-        Créer un modèle ↗
-      </a>
-    </>
-  );
+      <aside className="deskWorkbench" aria-labelledby="sur-etabli">
+        <header className="deskPanelHead">
+          <div><h2 id="sur-etabli">Sur l’établi</h2><p>Pièces en brouillon ou récemment modifiées</p></div>
+        </header>
+        {models.length ? <div className="deskWorkbenchModels">{models.map((model) => <ModelCard key={model.id} model={model} compact />)}</div> :
+          <EmptyDesk><strong>Aucun modèle enregistré</strong><p>Créez un brouillon pour ajouter une première pièce.</p></EmptyDesk>}
+        <a className="btn dark" href="/dashboard/catalogue/nouveau/">Créer un modèle</a>
+      </aside>
+    </div>
+  </>;
 }

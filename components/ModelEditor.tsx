@@ -1,6 +1,6 @@
 "use client";
 import { ModelTranslations } from "./ModelTranslations";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   modelSchema,
@@ -9,19 +9,24 @@ import {
   dimensions,
   dimText,
   categories,
+  baseMaterials,
   type Model,
   type Config,
   type Dims,
 } from "@/lib/domain";
 import { post, upload } from "@/lib/web";
+import { WorkshopPhoto } from "@/components/dashboard/WorkshopPhoto";
+import { offerCopy } from "@/lib/starting-offer";
 function Measures({
   shape,
   value,
   onChange,
+  required = true,
 }: {
   shape: Config["shape"];
   value: Dims;
   onChange: (d: Dims) => void;
+  required?: boolean;
 }) {
   return (
     <div className="measureGrid">
@@ -29,7 +34,7 @@ function Measures({
         <label key={k}>
           {dimensions[k]} (cm)
           <input
-            required
+            required={required}
             type="number"
             min=".1"
             step=".1"
@@ -58,40 +63,59 @@ function blankDims(shape: Config["shape"]): Dims {
 export function ModelEditor({
   initial,
   others,
+  demoAllowed,
 }: {
   initial: Model;
   others: Pick<Model, "id" | "name">[];
+  demoAllowed: boolean;
 }) {
   const [m, set] = useState(initial),
     [err, fail] = useState(""),
     [busy, lock] = useState(false),
     [finishText, finishSet] = useState(initial.config.finishes.join(", "));
+  const [interactive, setInteractive] = useState(false);
+  useEffect(() => { setInteractive(true); }, []);
   const c = m.config,
     router = useRouter();
+  const draft = { ...m, config: { ...c, finishes: finishText.split(",").map((value) => value.trim()).filter(Boolean) } };
+  const publication = modelSchema.safeParse({ ...draft, status: "publie" });
+  const blockers = publication.success ? [] : publication.error.issues.map(({ path, message }) => {
+    const field = path[1];
+    const section = field === "images" || message.includes("exige une photo") ? "photos-modele"
+      : field === "prices" || /tarif|plage/.test(message) ? "tarifs-modele"
+      : field === "reference" || field === "finish" || field === "finishes" || field === "shape" || /mesure|dimensions/.test(message) ? "format-modele"
+      : field === "translations" ? "traductions-modele" : "identite-modele";
+    const fieldMessage = path[0] === "name" ? "Renseignez le nom du modèle."
+      : path[0] === "slug" ? "Renseignez l’adresse stable du modèle."
+      : field === "description" ? "Renseignez la description française."
+      : field === "wood" ? "Renseignez la matière."
+      : field === "images" && path[3] === "alt" ? "Renseignez le texte alternatif de la photo." : message;
+    return { section, message: fieldMessage };
+  });
+  if (!demoAllowed && c.prices.some((price) => price.demo)) blockers.push({ section: "tarifs-modele", message: "Vérifiez les tarifs de démonstration avant publication." });
+  const publicationNotes = [...new Map(blockers.map((blocker) => [blocker.message, blocker])).values()];
   const edit = (p: Partial<Config>) =>
     set((v) => ({ ...v, config: { ...v.config, ...p } }));
+  function movePhoto(from: number, to: number) {
+    const images = [...c.images];
+    const [moved] = images.splice(from, 1);
+    images.splice(to, 0, moved);
+    edit({ images });
+    requestAnimationFrame(() => document.getElementById("photo-" + moved.path)?.focus());
+  }
   function updatePrice(i: number, p: Partial<Config["prices"][number]>) {
     edit({ prices: c.prices.map((v, j) => (i === j ? { ...v, ...p } : v)) });
   }
   return (
     <form
-      className="formstack editor"
+      className="editor"
       onSubmit={async (e) => {
         e.preventDefault();
         if (busy) return;
         lock(true);
         fail("");
         try {
-          const result = modelSchema.safeParse({
-            ...m,
-            config: {
-              ...c,
-              finishes: finishText
-                .split(",")
-                .map((s) => s.trim())
-                .filter(Boolean),
-            },
-          });
+          const result = modelSchema.safeParse(draft);
           if (!result.success) throw Error(result.error.issues[0].message);
           await post("admin/modele", result.data);
           router.push("/dashboard/catalogue/");
@@ -103,7 +127,111 @@ export function ModelEditor({
         }
       }}
     >
-      <fieldset>
+      <fieldset className="formstack deskEditorFields" disabled={!interactive}>
+      <nav className="deskEditorNav" aria-label="Sections du modèle">
+        <a href="#photos-modele">Photos</a><a href="#identite-modele">Identité</a>
+        <a href="#traductions-modele">Traductions</a><a href="#format-modele">Dimensions et finitions</a>
+        <a href="#tarifs-modele">Tarifs</a><a href="#publication-modele">Publication</a>
+      </nav>
+      <section className="deskPublicationCheck" aria-label="État de préparation à la publication">
+        <strong>{publicationNotes.length ? "À compléter avant publication" : "Prêt pour la publication"}</strong>
+        {publicationNotes.length > 0 && <ul>{publicationNotes.map(({ section, message }) => <li key={message}><a href={"#" + section}>{message}</a></li>)}</ul>}
+      </section>
+      <fieldset id="photos-modele" tabIndex={-1} className="deskGallery">
+        <legend>Photos de la pièce</legend>
+        <div className="deskPhotoGrid">
+        {c.images.map((im, i) => (
+          <div id={"photo-" + im.path} tabIndex={-1} className="editPhoto" key={im.path}>
+            <WorkshopPhoto path={im.path} alt={im.alt} />
+            <div>
+              {i === 0 && <span className="deskStatus" data-state="nouvelle">Couverture</span>}
+              <label>
+                Texte alternatif
+                <input
+                  value={im.alt}
+                  required
+                  onChange={(e) =>
+                    edit({
+                      images: c.images.map((v, j) =>
+                        j === i ? { ...v, alt: e.target.value } : v,
+                      ),
+                    })
+                  }
+                />
+              </label>
+              <label>
+                Finition représentée
+                <select
+                  value={im.finish}
+                  onChange={(e) =>
+                    edit({
+                      images: c.images.map((v, j) =>
+                        j === i ? { ...v, finish: e.target.value } : v,
+                      ),
+                    })
+                  }
+                >
+                  {c.finishes.map((f) => (
+                    <option key={f}>{f}</option>
+                  ))}
+                </select>
+              </label>
+              <div className="inlineLinks">
+                {i > 0 && (
+                  <>
+                  <button
+                    type="button"
+                    onClick={() => movePhoto(i, i - 1)}
+                  >
+                    Monter
+                  </button>
+                  <button type="button" onClick={() => movePhoto(i, 0)}>Mettre en couverture</button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    edit({ images: c.images.filter((_, j) => i !== j) })
+                  }
+                >
+                  Retirer la photo
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+        </div>
+        <label>
+          Ajouter une photo
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={busy}
+            onChange={async (e) => {
+              const el = e.currentTarget,
+                file = el.files?.[0];
+              if (!file) return;
+              lock(true);
+              fail("");
+              try {
+                const im = await upload(file, true);
+                edit({
+                  images: [
+                    ...c.images,
+                    { ...im, finish: c.finish, alt: m.name + " · " + c.finish },
+                  ],
+                });
+              } catch (e) {
+                fail((e as Error).message);
+              } finally {
+                el.value = "";
+                lock(false);
+              }
+            }}
+          />
+        </label>
+      </fieldset>
+      <fieldset id="identite-modele" tabIndex={-1}>
         <legend>Identité du modèle</legend>
         <label>
           Nom
@@ -181,12 +309,11 @@ export function ModelEditor({
           />
         </label>
       </fieldset>
-      <ModelTranslations
-        model={m}
-        save={(translations) => edit({ translations })}
-      />
-      <fieldset>
-        <legend>Format photographié</legend>
+      <div id="traductions-modele" tabIndex={-1} className="deskTranslations">
+        <ModelTranslations model={m} save={(translations) => edit({ translations })} />
+      </div>
+      <fieldset id="format-modele" tabIndex={-1}>
+        <legend>Dimensions et finitions</legend>
         <label>
           Forme
           <select
@@ -211,6 +338,7 @@ export function ModelEditor({
         <Measures
           shape={c.shape}
           value={c.reference}
+          required={m.status === "publie" || c.prices.length > 0}
           onChange={(v) => edit({ reference: v })}
         />
         <label>
@@ -240,105 +368,38 @@ export function ModelEditor({
           </select>
         </label>
       </fieldset>
-      <fieldset>
-        <legend>Photos de la pièce</legend>
-        {c.images.map((im, i) => (
-          <div className="editPhoto" key={im.path}>
-            <img
-              alt={im.alt}
-              src={"/api/admin/media/?path=" + im.path}
-              width="100"
-              height="100"
-            />
-            <div>
-              <label>
-                Texte alternatif
-                <input
-                  value={im.alt}
-                  required
-                  onChange={(e) =>
-                    edit({
-                      images: c.images.map((v, j) =>
-                        j === i ? { ...v, alt: e.target.value } : v,
-                      ),
-                    })
-                  }
-                />
-              </label>
-              <label>
-                Finition représentée
-                <select
-                  value={im.finish}
-                  onChange={(e) =>
-                    edit({
-                      images: c.images.map((v, j) =>
-                        j === i ? { ...v, finish: e.target.value } : v,
-                      ),
-                    })
-                  }
-                >
-                  {c.finishes.map((f) => (
-                    <option key={f}>{f}</option>
-                  ))}
-                </select>
-              </label>
-              <div className="inlineLinks">
-                {i > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const all = [...c.images];
-                      [all[i - 1], all[i]] = [all[i], all[i - 1]];
-                      edit({ images: all });
-                    }}
-                  >
-                    Monter
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() =>
-                    edit({ images: c.images.filter((_, j) => i !== j) })
-                  }
-                >
-                  Retirer la photo
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
-        <label>
-          Ajouter une photo
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            disabled={busy}
-            onChange={async (e) => {
-              const el = e.currentTarget,
-                file = el.files?.[0];
-              if (!file) return;
-              lock(true);
-              fail("");
-              try {
-                const im = await upload(file, true);
-                edit({
-                  images: [
-                    ...c.images,
-                    { ...im, finish: c.finish, alt: m.name + " · " + c.finish },
-                  ],
-                });
-              } catch (e) {
-                fail((e as Error).message);
-              } finally {
-                el.value = "";
-                lock(false);
-              }
-            }}
-          />
+      <fieldset id="tarifs-modele" tabIndex={-1}>
+        <legend>Tarifs</legend>
+        <label className="check">
+          <input type="checkbox" checked={Boolean(c.startingOffer)} disabled={Boolean(c.prices.length || c.duo)}
+            onChange={(e) => edit({ startingOffer: e.target.checked ? { amountCents: 0, baseMaterial: "metal" } : undefined })} />
+          Prix de départ livraison comprise
         </label>
-      </fieldset>
-      <fieldset>
-        <legend>Tarifs par format et par plage de dimensions</legend>
+        {c.startingOffer ? <>
+          <p>Ce montant concerne les dimensions et la finition photographiées. Tout autre format, piètement ou finition est sur devis.</p>
+          <label>Montant de départ, livraison comprise (MAD)
+            <input type="number" min=".01" max="10000000" step=".01" required value={c.startingOffer.amountCents / 100 || ""}
+              onChange={(e) => edit({ startingOffer: { ...c.startingOffer!, amountCents: Math.round(Number(e.target.value) * 100) } })} />
+          </label>
+          <label>Piètement photographié
+            <select value={c.startingOffer.baseMaterial} onChange={(e) => {
+              const baseMaterial = baseMaterials.find((option) => option === e.target.value);
+              if (baseMaterial) edit({ startingOffer: { ...c.startingOffer!, baseMaterial } });
+            }}>
+              {baseMaterials.map((material) => <option key={material} value={material}>{offerCopy.fr[material]}</option>)}
+            </select>
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={Boolean(c.startingOffer.fixedBase)}
+              onChange={(e) => edit({ startingOffer: { ...c.startingOffer!, fixedBase: e.target.checked || undefined } })} />
+            Proposer uniquement ce piètement
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={c.startingOffer.deliveryScope === "morocco"}
+              onChange={(e) => edit({ startingOffer: { ...c.startingOffer!, deliveryScope: e.target.checked ? "morocco" : undefined } })} />
+            Réserver le prix de départ aux livraisons au Maroc
+          </label>
+        </> : <>
         <p>
           Le tarif exact est prioritaire. Pour chaque finition, une fourchette
           peut aussi servir de base aux formats compris dans une plage.
@@ -482,6 +543,7 @@ export function ModelEditor({
         >
           Ajouter un tarif
         </button>
+        </>}
       </fieldset>
       <fieldset>
         <legend>Pièces associées</legend>
@@ -490,6 +552,7 @@ export function ModelEditor({
           <select
             aria-describedby="duo-help"
             value={c.duo || ""}
+            disabled={Boolean(c.startingOffer)}
             onChange={(e) => edit({ duo: e.target.value || null })}
           >
             <option value="">Aucune</option>
@@ -523,6 +586,8 @@ export function ModelEditor({
           </select>
         </label>
       </fieldset>
+      <fieldset id="publication-modele" tabIndex={-1}>
+        <legend>Publication</legend>
       <label>
         Visibilité
         <select
@@ -544,6 +609,8 @@ export function ModelEditor({
       <button className="btn yellow" disabled={busy}>
         {busy ? "Traitement en cours…" : "Enregistrer le modèle"}
       </button>
+      </fieldset>
+      </fieldset>
     </form>
   );
 }

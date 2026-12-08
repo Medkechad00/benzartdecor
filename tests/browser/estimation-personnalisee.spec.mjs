@@ -10,13 +10,14 @@ test("Estimation personnalisée · rectangle, rond, langue, guide et demande", a
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page
-    .locator(".hero")
+    .locator("#accueil")
     .getByRole("link", { name: "Voir les tables à manger", exact: true })
     .click();
   await expect(page).toHaveURL(base + "/tables-a-manger/");
-  await page.locator(".modelGrid a[href$='/ronde-en-noyer/']").click();
+  await page.locator(".modelGrid a.reviewCardVisual[href$='/ronde-en-noyer/']").click();
   const price = page.locator(".estimate strong");
   const measure = page.locator(".customize .measureGrid input").first();
+  await expect(page.locator(".productRequestAction")).toBeEnabled();
   await expect(measure).toHaveValue("120");
   await expect(price).toHaveText(/5\D?400 à 6\D?900 MAD/);
   await measure.fill("130");
@@ -24,20 +25,21 @@ test("Estimation personnalisée · rectangle, rond, langue, guide et demande", a
   await measure.fill("151");
   await expect(price).toContainText("sur devis");
   await page.goto("/tables-a-manger/");
-  await page.locator(".modelGrid a[href$='/rive-transparente/']").click();
+  await page.locator(".modelGrid a.reviewCardVisual[href$='/rive-transparente/']").click();
+  await expect(page.locator(".productRequestAction")).toBeEnabled();
   await expect(measure).toHaveValue("220");
   await expect(price).toHaveText(/17\D?000 à 21\D?000 MAD/);
   await measure.fill("230");
   await expect(price).toHaveText(/17\D?595 à 21\D?735 MAD/);
-  await page.locator(".langMenu summary").click();
-  await page.locator(".langMenu a[lang=en]").click();
+  await page.locator(".langMenu summary").first().click();
+  await page.locator(".langMenu a[lang=en]").first().click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(measure).toHaveValue("230");
   await expect(price).toHaveText("17,595 – 21,735 MAD");
   await page.locator(".guideLink").click();
-  await expect(page).toHaveURL(base + "/en/dining-table-dimensions/");
+  await expect(page).toHaveURL(base + "/en/guides/dining-table-dimensions/");
   await page
-    .locator("article a.btn[href='/en/dining-tables/rive-transparente/']")
+    .locator("a.guideReturn[href='/en/dining-tables/rive-transparente/']")
     .click();
   await expect(page).toHaveURL(base + "/en/dining-tables/rive-transparente/");
   await expect(measure).toHaveValue("230");
@@ -51,10 +53,10 @@ test("Estimation personnalisée · rectangle, rond, langue, guide et demande", a
     .locator("form textarea")
     .fill("Recette locale · estimation sur mesure " + randomUUID());
   await page.getByRole("button", { name: "Send request" }).click();
-  await expect(page.locator(".success")).toContainText(
+  await expect(page.locator(".inquirySuccess")).toContainText(
     "We’ve received your request",
   );
-  const reference = await page.locator(".success strong").innerText();
+  const reference = await page.locator(".inquirySuccess strong").innerText();
   const { snapshot, language } = ok(
     await service
       .from("inquiries")
@@ -76,9 +78,9 @@ test("Estimation personnalisée · rectangle, rond, langue, guide et demande", a
     { name: "bd-access", value: admin.token, url: base },
   ]);
   await page.goto("/dashboard/demandes/" + reference + "/");
-  await expect(page.locator(".facts")).toContainText("230 × 100 × H 75 cm");
+  await expect(page.locator(".facts")).toContainText("230 × 100 × 75 cm");
   await expect(page.locator(".facts")).toContainText(
-    /17\D?595 à 21\D?735 DH · hors livraison/,
+    /17\D?595 à 21\D?735 MAD · excluding delivery/,
   );
   console.log("Demande fictive vérifiée au dashboard " + reference);
 });

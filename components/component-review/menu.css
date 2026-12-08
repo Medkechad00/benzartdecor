@@ -1,0 +1,195 @@
+html:has(.componentReview .reviewMenuDialog[open]) {
+  overflow: hidden;
+}
+
+.componentReview .reviewMenuDialog {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--review-charcoal);
+}
+
+.componentReview .reviewMenuDialog::backdrop {
+  background: transparent;
+}
+
+.componentReview .reviewMenuPanel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fdfcf9;
+  transform: translateX(-100%);
+}
+
+.componentReview .reviewMenuPanel:dir(rtl) {
+  transform: translateX(100%);
+}
+.componentReview .reviewMenuPanel[data-expanded="true"] {
+  transform: translateX(0);
+}
+
+.componentReview .reviewMenuDialog .reviewMenuHeader {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  flex: none;
+  background: #fdfcf9;
+}
+
+.componentReview .reviewMenuDialog .reviewMenuHeader > .wrap {
+  margin-block: 0;
+}
+
+.componentReview .reviewMenuHeader .reviewHeaderActions {
+  padding-inline-end: calc(44px + clamp(0.45rem, 1.25vw, 1.1rem));
+}
+
+.componentReview .mast .reviewMenuDialog .reviewMenuClose {
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: var(--gutter);
+  inset-block-start: 0.625rem;
+}
+
+@media (max-width: 440px) {
+  .componentReview .reviewMenuHeader .reviewHeaderActions {
+    padding-inline-end: calc(44px + 0.3rem);
+  }
+}
+
+.componentReview .reviewMenuDialog button,
+.componentReview .reviewMenuDialog .langMenu summary {
+  font-family: inherit;
+}
+
+.componentReview .reviewMenuIcon {
+  fill: currentColor;
+}
+
+.componentReview .reviewMenuIcon:dir(rtl) {
+  scale: -1 1;
+}
+
+.componentReview .reviewMenuIcon path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.componentReview
+  .reviewMenuClose[data-expanded="true"]
+  .reviewMenuIcon
+  path:first-child {
+  transform: translate(0.5px, 4.5px) rotate(45deg);
+}
+
+.componentReview
+  .reviewMenuClose[data-expanded="true"]
+  .reviewMenuIcon
+  path:last-child {
+  transform: translate(-1.5px, -3.5px) rotate(-45deg);
+}
+
+.componentReview .reviewMenuBody {
+  display: grid;
+  align-content: space-between;
+  flex: 1 0 auto;
+  gap: clamp(1.5rem, 5vh, 3rem);
+  inline-size: 100%;
+  margin-block: 0;
+  padding-block: clamp(1.35rem, 5vh, 3.4rem) clamp(1.25rem, 4vh, 2.75rem);
+}
+
+.componentReview .reviewMenuLinks {
+  display: grid;
+  align-content: start;
+  align-self: center;
+  border-block-start: 1px solid var(--review-rule);
+}
+
+.componentReview .reviewMenuLinks a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-block-size: 3.35rem;
+  padding-block: 0.36em 0.4em;
+  border-block-end: 1px solid var(--review-rule);
+  font-size: clamp(1.95rem, 6.6vw, 4.15rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.componentReview .reviewMenuDialog:dir(rtl) .reviewMenuLinks a {
+  line-height: 1.25;
+  letter-spacing: normal;
+}
+
+.componentReview .reviewMenuLinks a:hover {
+  color: #6f5714;
+}
+
+.componentReview .reviewMenuLinks a[aria-current]::after {
+  position: absolute;
+  inset-block-end: -2px;
+  inset-inline-start: 0;
+  inline-size: 2rem;
+  block-size: 3px;
+  background: var(--review-gold);
+  content: "";
+}
+
+.componentReview .reviewMenuContacts {
+  align-self: end;
+  min-inline-size: 0;
+}
+
+.componentReview .reviewMenuContacts .reviewContact {
+  color: var(--review-charcoal);
+}
+
+.componentReview .reviewMenuContacts .reviewContact a {
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) and (max-width: 940px) {
+  .componentReview .reviewMenuBody {
+    grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
+    align-content: stretch;
+    gap: clamp(2rem, 6.3vw, 4.5rem);
+  }
+
+  .componentReview .reviewMenuLinks a {
+    font-size: clamp(2rem, 4.7vw, 3.45rem);
+  }
+
+  .componentReview .reviewMenuContacts {
+    padding-inline-start: clamp(1.15rem, 4vw, 3rem);
+    border-inline-start: 1px solid var(--review-rule);
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .componentReview .reviewMenuPanel {
+    transition: transform 200ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .componentReview .reviewMenuPanel[data-expanded="true"] {
+    transition-duration: 260ms;
+  }
+  .componentReview .reviewMenuIcon path {
+    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}

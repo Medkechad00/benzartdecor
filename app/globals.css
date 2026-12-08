@@ -165,14 +165,17 @@ html[dir="rtl"] .measureGrid input {
 }
 .skip {
   position: fixed;
-  left: 14px;
-  top: -120px;
+  inset-inline-start: 14px;
+  inset-block-start: 8px;
   z-index: 99;
   background: var(--yellow);
   padding: 14px;
+  opacity: 0;
+  pointer-events: none;
 }
-.skip:focus {
-  top: 8px;
+.skip:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
 }
 .mast {
   background: white;

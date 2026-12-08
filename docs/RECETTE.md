@@ -32,6 +32,6 @@ La revue a corrigé les URL de photos traitées par Next Image, le contraste du 
 |---|---|---|
 | Accueil | [390 px](recette/accueil-390.webp) | [1440 px](recette/accueil-1440.webp) |
 | Fiche modèle | [390 px](recette/modele-390.webp) | [1440 px](recette/modele-1440.webp) |
-| Dashboard | [390 px](recette/dashboard-mobile.webp) | [1440 px](recette/dashboard-desktop.webp) |
+| Dashboard | Capture locale de la recette navigateur à 390 px | Capture locale de la recette navigateur à 1 440 px |
 
 Les messages ont été capturés localement. La livraison Resend, les tableaux GA4 et Vercel, Search Console, le domaine, l’autorisation typographique et les informations légales attendent les comptes et validations du propriétaire.

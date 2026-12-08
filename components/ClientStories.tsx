@@ -3,32 +3,30 @@ import { storyPath, type Story } from "@/lib/client-stories";
 import { review } from "@/lib/db";
 import type { Model } from "@/lib/domain";
 import { photoAlt } from "@/lib/words";
-import { languageNames, modelLinks, type Language } from "@/lib/languages";
+import { languageNames, modelLinks, tablePath, type Language } from "@/lib/languages";
 import { paths } from "@/lib/languages";
 import nav from "@/lib/nav-copy.json";
-import type { DemoTestimonial } from "@/supabase/demo/temoignages";
 import copy from "@/lib/home-copy.json";
+import reviewCopy from "@/lib/component-review-copy.json";
+import { EditorialLink } from "./EditorialLink";
 import { StoryGallery } from "./StoryGallery";
 import { SectionTitle } from "./Site";
 import { UiIcon } from "./BrandIcons";
 import { StoryProjects, type StoryProject } from "./StoryProjects";
+import { HomeTestimonials, type HomeTestimonial } from "./HomeTestimonials";
+import { homeTestimonialsCopy, homeTestimonialExamples } from "@/lib/home-testimonials-copy";
 
 function projectFor(
   lang: Language,
-  story: Story | DemoTestimonial,
+  story: Story,
   model?: Model,
   detail = false,
+  revision = false,
 ): StoryProject {
-  const demo = "slug" in story;
-  const name = model?.name ?? (demo ? "" : story.model_name);
+  const name = model?.name ?? story.model_name;
   const t = copy[lang];
   const link = model && modelLinks(model)[lang];
-  const photos = demo
-    ? (model?.config.images ?? []).slice(0, story.maxPhotos).map((p, i) => ({
-        src: "/media/" + p.path,
-        alt: photoAlt(model!, i, lang),
-      }))
-    : story.photos.map((p, i) => ({
+  const photos = story.photos.slice(0, 3).map((p, i) => ({
         src: "/photos-clients/" + story.id + "/" + p + "/",
         alt:
           name +
@@ -41,17 +39,8 @@ function projectFor(
     story.translations[lang]?.trim() && story.language !== lang
       ? story.translations[lang]
       : null;
-  const originalLanguage =
-    story.language === "ary"
-      ? {
-          fr: "darija marocaine",
-          en: "Moroccan Darija",
-          ar: "الدارجة المغربية",
-        }[lang]
-      : languageNames[story.language];
-  const signature = demo
-    ? []
-    : [story.first_name, story.city, story.dimensions].filter(Boolean);
+  const originalLanguage = languageNames[story.language];
+  const signature = [story.first_name, story.city, story.dimensions].filter(Boolean);
   const gallery = (
     <StoryGallery
       key={photos.map((p) => p.src).join("|")}
@@ -60,16 +49,9 @@ function projectFor(
     />
   );
   return {
-    id: demo ? story.slug : story.id,
+    id: story.id,
     name,
-    gallery: demo ? (
-      <figure className="storyCatalogue">
-        {gallery}
-        <figcaption>{t.cataloguePhoto}</figcaption>
-      </figure>
-    ) : (
-      gallery
-    ),
+    gallery: photos.length ? gallery : null,
     words: (
       <>
         {translated && (
@@ -80,6 +62,11 @@ function projectFor(
         <blockquote lang={translated ? lang : story.language} dir="auto">
           {translated || story.original}
         </blockquote>
+        {revision && link && (
+          <EditorialLink href={link} lang={lang}>
+            {reviewCopy[lang].homeRevision.stories.modelAction}
+          </EditorialLink>
+        )}
         {translated && (
           <details>
             <summary>
@@ -107,14 +94,18 @@ function projectFor(
             ))}
           </p>
         )}
-        <div className="inlineLinks">
-          {link && (
-            <a className="textlink" href={link}>
-              {t.view} <UiIcon kind="out" lang={lang} />
-            </a>
-          )}
-          {!demo && !detail && <a href={storyPath(story, lang)}>{t.explore}</a>}
-        </div>
+        {!revision && (
+          <div className="inlineLinks">
+            {link && (
+              <a className="textlink" href={link}>
+                {t.view} <UiIcon kind="out" lang={lang} />
+              </a>
+            )}
+            {!detail && (
+              <a href={storyPath(story, lang)}>{t.explore}</a>
+            )}
+          </div>
+        )}
       </>
     ),
   };
@@ -140,53 +131,48 @@ export function ClientStoryCard({
   );
 }
 
-export async function ClientStories({
-  lang,
-  stories,
-  models,
-}: {
-  lang: Language;
-  stories: Story[];
-  models: Model[];
-}) {
-  let label;
-  let projects = stories.map((story) =>
-    projectFor(
-      lang,
-      story,
-      models.find((m) => m.id === story.model_id),
-    ),
-  );
-  if (!projects.length && review) {
-    const { demoTestimonials, demoLabel } =
-      await import("@/supabase/demo/temoignages");
-    label = demoLabel[lang];
-    projects = demoTestimonials.flatMap((sample) => {
-      const model = models.find((m) => m.slug === sample.slug);
-      return model?.config.images.length
-        ? [projectFor(lang, sample, model)]
-        : [];
+export async function ClientStories({ lang, stories, models }: { lang: Language; stories: Story[]; models: Model[] }) {
+  const t = homeTestimonialsCopy[lang];
+  const confirmed = stories.filter(story => story.published && story.consent);
+  let projects: HomeTestimonial[] = confirmed.map(story => {
+    const model = models.find(item => item.id === story.model_id);
+    const translated = story.language !== lang ? story.translations[lang]?.trim() : undefined;
+    return {
+      id: story.id,
+      quote: translated || story.original,
+      quoteLanguage: translated ? lang : story.language,
+      attribution: story.first_name,
+      city: story.city || undefined,
+      photo: story.photos[0] ? {
+        src: "/photos-clients/" + story.id + "/" + story.photos[0] + "/",
+        alt: [story.model_name, story.first_name, story.city].filter(Boolean).join(" · "),
+      } : undefined,
+      href: model && modelLinks(model)[lang],
+      original: translated ? { text: story.original, language: story.language } : undefined,
+    };
+  });
+  const examples = !projects.length && review;
+  if (examples) {
+    projects = homeTestimonialExamples.flatMap(sample => {
+      const model = models.find(item => item.slug === sample.slug && modelLinks(item)[lang] && item.config.images.length);
+      return model ? [{
+        id: "example-" + model.slug,
+        quote: sample.quotes[lang],
+        quoteLanguage: lang,
+        attribution: t.exampleAttribution,
+        photo: { src: "/media/" + model.config.images[0].path, alt: photoAlt(model, 0, lang) },
+        href: tablePath(model, lang),
+      }] : [];
     });
   }
   if (!projects.length) return null;
   return (
-    <section
-      id="chez-nos-clients"
-      className="clientStorySection"
-      aria-labelledby="clients-heading"
-    >
+    <section id="chez-nos-clients" className="clientStorySection homeStories homeClientPortrait" aria-labelledby="clients-heading">
       <div className="wrap">
-        <header className="storySectionHead">
-          <SectionTitle id="clients-heading">{copy[lang].clients}</SectionTitle>
-          <p className="sectionLead">{copy[lang].sectionIntros.clients}</p>
-          {label && <p className="previewLabel">{label}</p>}
-        </header>
-        <StoryProjects lang={lang} projects={projects} />
-        {stories.length > 0 && (
-          <a className="textlink" href={paths[lang].projects}>
-            {nav[lang].projects} <UiIcon kind="out" lang={lang} />
-          </a>
-        )}
+        <SectionTitle id="clients-heading">{t.title}</SectionTitle>
+        <p className="sectionLead homeTestimonialIntro">{reviewCopy[lang].homeRevision.stories.intro}</p>
+        <HomeTestimonials projects={projects} lang={lang} />
+        {confirmed.length > 0 && <EditorialLink href={paths[lang].projects} lang={lang}>{nav[lang].projects}</EditorialLink>}
       </div>
     </section>
   );

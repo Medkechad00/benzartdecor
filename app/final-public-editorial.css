@@ -1,0 +1,383 @@
+.publicEditorial {
+  padding-block-end: var(--space);
+}
+
+.publicEditorial > .crumb {
+  margin-block: clamp(1.3rem, 3vw, 2.5rem) clamp(1.5rem, 4vw, 3.75rem);
+}
+
+.publicEditorial h1 {
+  margin: 0;
+}
+
+.publicEditorial h1 + .sectionLead {
+  max-inline-size: 57ch;
+  margin-block: 1.3rem 0;
+}
+
+.publicEditorial p {
+  overflow-wrap: anywhere;
+}
+
+.publicEditorial :is(section, div)[id] {
+  scroll-margin-block-start: 7rem;
+}
+
+.publicEditorialOpening {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(1.75rem, 5.2vw, 4.75rem);
+  align-items: center;
+}
+
+.publicEditorialActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-block-start: 1.35rem;
+}
+
+.publicEditorialActions > .editorialLink,
+.contactMethods .editorialLink {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.contactMethods .editorialLink > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.publicEditorial .sectionTitle {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.publicEditorial:dir(rtl) .sectionTitle {
+  line-height: 1.65;
+}
+
+.publicEditorialSection,
+.publicClosing {
+  margin-block-start: var(--space);
+  padding-block-start: clamp(2rem, 4vw, 3.5rem);
+  border-block-start: 1px solid var(--line);
+}
+
+.publicClosing,
+.publicEditorialText {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(1.25rem, 4vw, 4.5rem);
+}
+
+.publicClosing > div,
+.publicEditorialText > p {
+  max-inline-size: 65ch;
+  min-inline-size: 0;
+}
+
+.publicClosing p,
+.publicEditorialText > p {
+  margin: 0;
+}
+
+.deliveryOpening .deliveryPhotograph {
+  aspect-ratio: 4 / 3;
+  align-self: stretch;
+}
+
+.deliveryOpening nav {
+  margin-block-start: 1.75rem;
+}
+
+.deliveryDestinationsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 5vw, 5rem);
+  margin-block-start: clamp(1.75rem, 3.5vw, 3rem);
+}
+
+.deliveryDestinationsGrid > div {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 1.25rem;
+}
+
+.deliveryDestinationsGrid h3 {
+  margin: 0;
+}
+
+.deliveryDestinationsGrid p {
+  max-inline-size: 62ch;
+  margin-block: 0.6rem 0;
+}
+
+.deliveryDestinationsGrid p + h3 {
+  margin-block-start: 1.6rem;
+}
+
+.deliveryPreparation {
+  padding: clamp(1.4rem, 4.4vw, 3.8rem);
+  border: 0;
+  background: var(--wash);
+}
+
+.deliveryPreparation > p {
+  max-inline-size: 65ch;
+  margin-block: 1rem 0;
+}
+
+.deliveryChecklist,
+.contactChecklist {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.1rem, 3.2vw, 3rem);
+  margin-block: clamp(1.4rem, 3vw, 2.25rem) 0;
+}
+
+.deliveryChecklist > div,
+.contactChecklist > div {
+  padding-block-start: 0.95rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.publicEditorial :is(.deliveryChecklist, .contactChecklist) dt {
+  font-size: 1.11em;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.publicEditorial :is(.deliveryChecklist, .contactChecklist) dd {
+  margin: 0.5rem 0 0;
+}
+
+.contactOpening {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.contactMethods,
+.policyNav ul,
+.completedStoriesGrid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.contactMethods > li {
+  padding-block: 1.1rem 1.35rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.contactMethods > li:last-child {
+  border-block-end: 1px solid var(--line);
+}
+
+.publicSite .contactMethods h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.1vw, 2rem);
+}
+
+.contactMethods p {
+  max-inline-size: 51ch;
+  margin-block: 0.55rem 0.65rem;
+}
+
+.contactMethods .reviewAction {
+  margin-block-start: 0.45rem;
+}
+
+.policyPage > header {
+  margin-block-end: clamp(2rem, 5vw, 4.5rem);
+}
+
+.policyLayout {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.7fr) minmax(0, 1.6fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+.policyNav {
+  background: var(--wash);
+  padding: clamp(1rem, 2.5vw, 2rem);
+}
+
+.policyNav p {
+  margin: 0 0 0.55rem;
+  font-weight: 700;
+}
+
+.policyNav li + li {
+  border-block-start: 1px solid var(--line);
+}
+
+.policyNav .editorialLink,
+.policyNav .editorialLink > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.policySections {
+  min-inline-size: 0;
+}
+
+.policySections > section {
+  padding-block: 1.6rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.policySections > section:first-child {
+  padding-block-start: 0;
+}
+
+.policySections > section p {
+  max-inline-size: 65ch;
+  margin-block: 0.85rem 0;
+}
+
+.policyMail {
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+}
+
+.completedStoriesIntro {
+  max-inline-size: 62rem;
+}
+
+.completedStoriesGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 4rem) clamp(1.5rem, 3vw, 2.5rem);
+  margin-block-start: clamp(2rem, 4vw, 4rem);
+}
+
+@media (min-width: 761px) {
+  .completedStoriesGrid:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .completedStoriesGrid > .completedStoryEntry:only-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(1.75rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+}
+
+.completedStoryEntry {
+  min-inline-size: 0;
+}
+
+.completedStoryCover {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: clip;
+  background: var(--wash);
+}
+
+.completedStoryCover img {
+  object-fit: cover;
+}
+
+.completedStoryEntry > div:last-child {
+  margin-block-start: 1rem;
+}
+
+.publicSite .completedStoryEntry h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.2vw, 2rem);
+}
+
+.completedStoryFacts {
+  color: var(--muted);
+  margin-block: 0.45rem 0;
+}
+
+.completedStoryLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: start;
+  gap: clamp(1.8rem, 5vw, 5rem);
+  margin-block-start: clamp(1.75rem, 4vw, 3.75rem);
+}
+
+.completedStory .storyCover {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.completedStoryWords {
+  min-inline-size: 0;
+  background: var(--wash);
+  padding: clamp(1.35rem, 3.6vw, 3rem);
+}
+
+.completedStoryWords blockquote {
+  font-size: clamp(1.18rem, 1.8vw, 1.55rem);
+  margin: 1rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.completedStoryWords details {
+  margin-block-start: 1.1rem;
+}
+
+.completedStoryWords details p {
+  margin-block: 0.5rem 0;
+  white-space: pre-wrap;
+}
+
+.completedStoryWords summary {
+  cursor: pointer;
+}
+
+.completedStoryWords > .editorialLink {
+  margin-block-start: 0.95rem;
+}
+
+.publicMissing {
+  padding-block-start: var(--space);
+}
+
+.publicMissing > div {
+  background: var(--wash);
+  padding: clamp(1.4rem, 5vw, 4.5rem);
+}
+
+@media (max-width: 760px) {
+  .publicEditorialOpening,
+  .publicClosing,
+  .publicEditorialText,
+  .deliveryDestinationsGrid,
+  .deliveryChecklist,
+  .contactChecklist,
+  .policyLayout,
+  .completedStoriesGrid,
+  .completedStoryLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .publicEditorial .sectionTitle {
+    line-height: 1.4;
+  }
+
+  .publicEditorial:dir(rtl) .sectionTitle {
+    line-height: 1.65;
+  }
+
+  .publicEditorialActions {
+    column-gap: 1rem;
+    row-gap: 0.55rem;
+  }
+
+  .deliveryOpening .deliveryPhotograph {
+    aspect-ratio: 6 / 5;
+  }
+
+  .policyLayout {
+    gap: 1.6rem;
+  }
+}

@@ -1,29 +1,45 @@
 # Benzart Decor · Instructions pour Codex
 
-Livrer la V1 complète du site français et du dashboard avec Next.js, TypeScript, Tailwind et Supabase Free. Cible d’hébergement : Vercel, avec Pro pour l’usage commercial. Travailler localement avec données fictives jusqu’à la revue. Les spécifications métier du dossier guident les choix.
+La V1 utilise Next.js, TypeScript, Tailwind et Supabase Free. Travailler en local avec des données fictives jusqu’à la revue. Vercel Pro est prévu pour l’usage commercial. Commencer par le [guide 00](00-LIRE-EN-PREMIER.md), puis ouvrir les sources de la tâche.
 
-## Choisir le contexte utile
+## Revue sur `ui/optimisation`
 
-Au démarrage, lire le guide 00, repérer la structure du dépôt et les scripts existants. Pour la construction complète, parcourir les six spécifications une fois, puis revenir aux seules sections touchées. Pour une correction ciblée, utiliser cette carte.
+L’aperçu local sur le port 3010 sert les accueils FR `/`, EN `/en/` et AR `/ar/`. Activer `BENZART_COMPONENT_REVIEW=true` avec les URL locales du site et de Supabase. Appliquer les migrations locales. Renseigner Instagram et Pinterest dans Dashboard → Réglages quand les profils officiels sont confirmés.
 
-| Travail | Sources |
-|---|---|
-| Routes, parcours, règles catalogue | 01 PRD |
-| Pages publiques, indexation, attribution | 02 SEO + section de la page dans 03 Contenus FR |
-| Schéma, prix, demandes, transactions | 04 Base de données + règles d’accès de 05 |
-| Auth, dashboard, photos privées, conservation | 05 Sécurité + tables concernées de 04 |
-| Cache, alertes, sauvegardes, recette de charge | 06 Trafic |
+Préserver Champagne & Limousines en FR/EN et IBM Plex Sans Arabic en AR, le surlignage jaune des H2, la navbar sur sa propre rangée, le menu plein écran, les coordonnées communes au menu et au footer ainsi que le bouton découpé sans déplacement au survol. Demander à Mohamed de valider le hero, le parcours, les témoignages et les guides section par section avant toute généralisation. Voir [la revue de l’accueil](docs/REVUE-ACCUEIL-OPTIMISATION.md) et [la revue des composants publics](docs/REVUE-COMPOSANTS-PUBLICS.md).
 
-## Travailler efficacement
+## Métier, rédaction et SEO
 
-- Faire un plan court puis réaliser les étapes sans attendre de validation intermédiaire. Demander une décision uniquement si elle modifie le périmètre, engage un coût, touche la production ou bloque concrètement le travail.
-- Repérer les fichiers par nom, symbole ou route. Grouper les lectures indépendantes et limiter les sorties aux extraits utiles. Réutiliser composants, migrations et commandes du dépôt. Éviter les refontes voisines et les résumés répétés des spécifications.
-- Utiliser une skill déjà disponible si elle aide la tâche en cours. Pour le design, appliquer la direction de Benzart. Pour le SEO et la sécurité, les annexes et critères ci-dessous suffisent pour commencer. Vérifier un comportement fournisseur incertain dans sa documentation officielle.
-- Pendant les changements, exécuter les tests ciblés. Avant livraison, exécuter les contrôles applicables du dépôt, le build de production et les parcours critiques. Signaler les échecs, les dépendances externes et les validations non effectuées.
+- La fiche modèle montre une estimation disponible en MAD hors livraison par défaut. Une offre de départ peut inclure la livraison pour une configuration précise et la réserver à un pays de livraison. Appliquer la destination choisie indépendamment de la langue et du numéro de téléphone. Le devis PDF confirme la finition, le prix, les frais et les modalités de livraison. L’acompte reçu après acceptation lance la fabrication. Au Maroc, compter habituellement 4 à 5 semaines à compter de l’acompte. À l’international, le devis précise coût et délai. Un clic WhatsApp seul reste un clic.
+- Rédiger pour l’intention d’achat de chaque page, avec un H1 pertinent et des sous-titres hiérarchisés. Employer les routes et libellés de la langue active. En AR, utiliser le RTL, des propriétés logiques et des flèches orientées dans le sens de lecture. Isoler les noms latins, numéros et coordonnées au besoin.
+- Rendre les liens internes en HTML. Maintenir des canoniques, des alternatives hreflang réciproques et un sitemap cohérent avec les routes publiées. Les aperçus restent désindexés et le dashboard exige une authentification.
+- Les témoignages publics exigent une publication explicite, un accord et des photos autorisées. Garder la citation originale, sa langue et ses traductions. Au plus trois photos. Avec zéro témoignage publié, omettre la section publique. Les citations et prix fictifs restent locaux. Signaler les exemples de témoignages en dehors de la carte.
 
-## Contrôles de livraison
+## Selon la tâche
 
-- SEO : vérifier le HTML rendu de l’accueil, d’une collection et d’un modèle. Contrôler title, H1, canonique, liens internes, sitemap, 404 et désindexation des aperçus. Le sitemap public contient uniquement les URL publiées. Le dashboard exige une authentification.
-- Sécurité : tester en local avec données fictives les permissions côté serveur, PostgreSQL/RLS et Storage pour visiteur, compte sans rôle, admin actif et admin révoqué. Contrôler les photos privées, les secrets côté serveur et l’absence de données personnelles dans les événements analytics.
-- Métier : publier un modèle, demander un devis, vérifier la sélection et le prix mémorisés, puis confirmer un acompte une seule fois. Tester un double clic et un échec d’e-mail. Un clic WhatsApp seul reste un clic.
-- Livraison : fournir les commandes réellement testées, les accès de test à configurer et les résultats en quelques lignes. Distinguer données de démonstration, intégrations vérifiées et réglages qui attendent le propriétaire.
+| Travail | Fichiers à ouvrir |
+| --- | --- |
+| Un bouton ou un lien | [Bouton découpé](components/component-review/Preview.tsx), [styles](components/component-review/preview.css), [lien éditorial](components/EditorialLink.tsx) |
+| Accueil et responsive | [HomePage](components/HomePage.tsx), [styles de la revue](app/home-review.css), [textes de l’aperçu](lib/component-review-copy.json) |
+| Témoignages et photos | [ClientStories](components/ClientStories.tsx), [navigation](components/StoryProjects.tsx), [galerie](components/StoryGallery.tsx), [données](lib/story-data.ts) |
+| Navbar, menu, footer et typographie | [PublicLayout](components/PublicLayout.tsx), [LocaleNavigation](components/LocaleNavigation.tsx), [public-ui.css](app/public-ui.css) |
+| Brief éditorial et routes | [Contenus V3](Benzart-03-Contenus-V3.md), [contenus FR](Benzart-03-Contenus-FR.md), [PRD](Benzart-01-PRD.md), [routes localisées](lib/languages.ts) |
+| Indexation et maillage | [Stratégie SEO V3](Benzart-02-Strategie-SEO-V3.md), [stratégie socle](Benzart-02-Strategie-SEO.md), [dernier audit](docs/AUDIT-SEO-POST-UI.md) |
+| Données, permissions et exploitation | [Schéma](Benzart-04-Base-de-donnees.md), [sécurité](Benzart-05-Securite-et-donnees.md), [trafic et exploitation](Benzart-06-Trafic-et-exploitation.md) |
+
+## Vérifier avant livraison
+
+- Utiliser `npm run local:start` et `npm run local:setup` pour préparer Supabase. Contrôles courants avec `npm run typecheck`, `npm test`, `npm run build` et `npm run test:e2e`. Voir le [README](README.md) pour les accès locaux.
+- Pour une modification publique, contrôler le HTML des pages touchées, les liens, langues et métadonnées, puis le clavier et le RTL. Vérifier les 404 et le sitemap si l’indexation change. `npm run test:mobile` mesure la fiche de référence. Pour l’accueil, suivre le protocole de l’audit SEO.
+- Pour les changements métier ou de sécurité, vérifier les accès côté serveur, RLS et Storage pour visiteur, compte sans rôle, admin actif et révoqué. Tester publication, demande de devis, estimation mémorisée, confirmation idempotente de l’acompte et échec d’e-mail. Exécuter `npm run test:capacite` et `npm run test:restauration` selon le périmètre.
+- Consigner les commandes, mesures, captures et vérifications en attente dans le rapport de revue. Garder les décisions durables ici et l’historique dans Git.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

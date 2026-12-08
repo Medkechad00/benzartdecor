@@ -1,15 +1,18 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { SplitLabel } from "./component-review/Preview";
+import { EditorialLink } from "./EditorialLink";
 import { Analytics } from "@vercel/analytics/next";
 import { attribution, track } from "@/lib/web";
 import { words } from "@/lib/words";
-import nav from "@/lib/nav-copy.json";
 import { paths, type Language } from "@/lib/languages";
 import { categories } from "@/lib/domain";
 import { usePathname } from "next/navigation";
 import { useRoutes } from "./LocaleNavigation";
 import { collectionId } from "@/lib/languages";
+import { readModelSelection } from "@/lib/form-navigation";
+import { productDetailCopy } from "@/lib/product-detail-copy";
 export function WhatsApp({
   phone,
   message,
@@ -17,6 +20,8 @@ export function WhatsApp({
   model,
   category,
   lang = "fr",
+  editorial = false,
+  primary = false,
 }: {
   model?: string;
   category?: string;
@@ -24,7 +29,36 @@ export function WhatsApp({
   phone: string | null;
   message: string;
   children: React.ReactNode;
+  editorial?: boolean;
+  primary?: boolean;
 }) {
+  const href = phone
+    ? "https://wa.me/" + phone.slice(1) + "?text=" + encodeURIComponent(message)
+    : paths[lang].project;
+  if (primary && phone)
+    return (
+      <a
+        className="reviewAction"
+        href={href}
+        onClick={() => track("whatsapp_click", category, model, lang)}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        <SplitLabel lang={lang}>{children}</SplitLabel>
+      </a>
+    );
+  if (editorial && phone)
+    return (
+      <EditorialLink
+        href={href}
+        lang={lang}
+        onClick={() => track("whatsapp_click", category, model, lang)}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        {children}
+      </EditorialLink>
+    );
   if (!phone)
     return (
       <a className="textlink" href={paths[lang].project}>
@@ -41,12 +75,7 @@ export function WhatsApp({
   return (
     <a
       className="textlink"
-      href={
-        "https://wa.me/" +
-        phone.slice(1) +
-        "?text=" +
-        encodeURIComponent(message)
-      }
+      href={href}
       onClick={() => track("whatsapp_click", category, model, lang)}
       rel="noopener noreferrer"
       target="_blank"
@@ -58,38 +87,38 @@ export function WhatsApp({
 export function ReturnGuide({
   category,
   lang = "fr",
+  fallback,
 }: {
-  category: keyof typeof categories;
+  category?: keyof typeof categories;
   lang?: Language;
+  fallback: { href: string; label: ReactNode };
 }) {
   const routes = useRoutes();
-  const [item, set] = useState<{ name: string; path: string } | null>(null);
+  const [item, set] = useState<{ name: string; path: string; saved: boolean } | null>(null);
   useEffect(() => {
     try {
       const v = JSON.parse(sessionStorage.getItem("bd-guide") || "null");
-      const route = routes.find(
-        (r) => r.id === v?.id || (!v?.id && r.links.fr === v?.path),
-      );
+      const route = routes.find((r) => r.id === v?.id)
+        ?? (typeof v?.path === "string"
+          ? routes.find((r) => Object.values(r.links).includes(v.path))
+          : undefined);
       const path = route?.links[lang];
       if (
-        path?.startsWith(paths[lang][collectionId(category)]) &&
+        path && route && (!category || path.startsWith(paths[lang][collectionId(category)])) &&
         typeof v?.name === "string"
-      )
-        set({ name: v.name, path });
+      ) {
+        set({ name: v.name, path, saved: !!readModelSelection(route.id, route.version) });
+      } else {
+        set(null);
+      }
     } catch {}
   }, [routes, lang, category]);
+  const href = item?.path || fallback.href;
+  const label = item
+    ? item.saved ? productDetailCopy[lang].resumeConfiguration : <>{words[lang].returnTo} <bdi>{item.name}</bdi></>
+    : fallback.label;
   return (
-    <a
-      className="btn dark"
-      href={item?.path || paths[lang][collectionId(category)]}
-    >
-      {item
-        ? words[lang].returnTo + " " + item.name
-        : lang === "fr"
-          ? "Voir les " + categories[category].toLowerCase()
-          : nav[lang][collectionId(category)]}{" "}
-      <ArrowUpRight size={16} />
-    </a>
+    <EditorialLink className="guideReturn" direction="end" href={href} lang={lang}>{label}</EditorialLink>
   );
 }
 export function PublicMeasure({ lang = "fr" }: { lang?: Language }) {

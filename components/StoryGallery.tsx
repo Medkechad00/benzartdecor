@@ -13,6 +13,7 @@ export function StoryGallery({
   const [selected, setSelected] = useState(0);
   const start = useRef<{ x: number; y: number } | null>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  if (photos.length === 0) return null;
   const active = Math.min(selected, photos.length - 1);
   function move(delta: number, focus = false) {
     const index = (active + delta + photos.length) % photos.length;

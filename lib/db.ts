@@ -3,14 +3,18 @@ import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { unstable_cache } from "next/cache";
 import { translationReady } from "./languages";
-import type { Model } from "./domain";
-import { localReview, publicModel } from "./publication";
+import type { CatalogueModel } from "./catalogue-display";
+import type { Database } from "./database";
+import { localComponentReview, localReview, previewFixturesEnabled, publicModel } from "./publication";
 export const review = localReview(process.env);
+export const componentReview = localComponentReview(process.env);
+const previewFixtures = previewFixturesEnabled(process.env);
 export const live = process.env.SITE_LIVE === "true";
-export const origin = process.env.SITE_URL || "http://127.0.0.1:3000";
+const previewHost = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL;
+export const origin = process.env.SITE_URL || (previewHost ? `https://${previewHost}` : "http://127.0.0.1:3000");
 export const indexable = live && process.env.VERCEL_ENV !== "preview";
 export function db(token?: string) {
-  return createClient(
+  return createClient<Database>(
     process.env.SUPABASE_URL!,
     process.env.SUPABASE_ANON_KEY!,
     {
@@ -28,7 +32,7 @@ export function internal(role: "intake" | "worker") {
   return db(key);
 }
 export function service() {
-  return createClient(
+  return createClient<Database>(
     process.env.SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
     { auth: { persistSession: false, autoRefreshToken: false } },
@@ -60,15 +64,15 @@ export async function admin() {
     );
   return { client, user, token };
 }
-export async function published(): Promise<Model[]> {
+export async function published(): Promise<CatalogueModel[]> {
   const { data, error } = await db()
     .from("models")
-    .select("id,category,slug,name,config,version,status")
+    .select("id,category,slug,name,config,version,status,created_at,published_at")
     .eq("status", "publie")
     .order("created_at")
     .order("id");
   if (error) throw error;
-  return (data as Model[])
+  return (data as CatalogueModel[])
     .filter((m) => publicModel(m, review))
     .map((m) => ({
       ...m,
@@ -85,7 +89,7 @@ export async function published(): Promise<Model[]> {
 }
 export const catalog = unstable_cache(
   published,
-  ["bz-catalog-v4", review ? "local" : "public"],
+  ["bz-catalog-v6", review ? "local" : previewFixtures ? "preview-recette" : "public"],
   {
     tags: ["catalogue"],
     revalidate: 60,
@@ -95,18 +99,16 @@ export type Settings = {
   whatsapp: string | null;
   email: string;
   instagram: string | null;
+  pinterest?: string | null;
   version: number;
 };
 export const settings = unstable_cache(
   async (): Promise<Settings> => {
-    const { data, error } = await db()
-      .from("site_settings")
-      .select("whatsapp,email,instagram,version")
-      .eq("id", 1)
-      .single();
+    const { data, error } = await db().from("site_settings")
+      .select("whatsapp,email,instagram,pinterest,version").eq("id", 1).single();
     if (error) throw error;
     return data;
   },
-  ["bz-settings-v1"],
+  ["bz-settings-v3"],
   { tags: ["contacts"], revalidate: 60 },
 );

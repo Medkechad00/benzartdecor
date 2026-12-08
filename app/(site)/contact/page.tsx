@@ -1,7 +1,11 @@
-import { Editorial, pages } from "@/components/Editorial";
+import { ContactPage } from "@/components/PublicInformation";
 import { meta } from "@/lib/meta";
-const id = "contact";
-export const metadata = meta(pages[id][1], pages[id][2], "/" + id + "/");
+import { paths } from "@/lib/languages";
+import { publicPageCopy } from "@/lib/public-page-copy";
+
+const copy = publicPageCopy.fr.contact;
+export const metadata = meta(copy.title, copy.meta, paths.fr.contact);
+
 export default function Page() {
-  return <Editorial id={id} />;
+  return <ContactPage />;
 }

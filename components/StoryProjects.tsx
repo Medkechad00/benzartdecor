@@ -24,10 +24,12 @@ export function StoryProjects({
   projects,
   lang,
   heading = "h3",
+  sectionHeading,
 }: {
   projects: StoryProject[];
   lang: Language;
   heading?: "h2" | "h3";
+  sectionHeading?: ReactNode;
 }) {
   const [index, setIndex] = useState(0);
   const count = projects.length;
@@ -40,40 +42,55 @@ export function StoryProjects({
   const Heading = heading;
   const move = (step: number) =>
     setIndex((i) => ((i < count ? i : 0) + step + count) % count);
-
+  const controls = count > 1 && (
+    <div
+      role="group"
+      aria-label={t.label}
+      className="projectNav"
+      onKeyDown={(e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        move(e.key === forwardKey ? 1 : -1);
+      }}
+    >
+      <button type="button" onClick={() => move(-1)} aria-label={t.previous}>
+        <UiIcon kind="start" lang={lang} />
+        {!sectionHeading && t.previous}
+      </button>
+      <span dir="ltr" role="status">
+        {sectionHeading
+          ? `${String(active + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`
+          : `${active + 1} / ${count}`}
+      </span>
+      <button type="button" onClick={() => move(1)} aria-label={t.next}>
+        {!sectionHeading && t.next}
+        <UiIcon kind="end" lang={lang} />
+      </button>
+    </div>
+  );
+  const gallery = project.gallery && (
+    <div className="storyVisual" key={project.id}>
+      {project.gallery}
+    </div>
+  );
   return (
-    <article className="storySpread">
-      <div className="storyWords">
-        <Heading className="storyName" aria-live="polite" aria-atomic="true">
-          <bdi>{project.name}</bdi>
-        </Heading>
-        {count > 1 && (
-          <div
-            role="group"
-            aria-label={t.label}
-            className="projectNav"
-            onKeyDown={(e) => {
-              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-              e.preventDefault();
-              move(e.key === forwardKey ? 1 : -1);
-            }}
-          >
-            <button type="button" onClick={() => move(-1)}>
-              <UiIcon kind="start" lang={lang} />
-              {t.previous}
-            </button>
-            <span dir="ltr" role="status">
-              {active + 1} / {count}
-            </span>
-            <button type="button" onClick={() => move(1)}>
-              {t.next}
-              <UiIcon kind="end" lang={lang} />
-            </button>
-          </div>
-        )}
-        <div key={project.id}>{project.words}</div>
-      </div>
-      <div key={project.id}>{project.gallery}</div>
-    </article>
+    <>
+      {sectionHeading && (
+        <header className="homeRevisionHead homeStoriesHead">
+          {sectionHeading}
+          {controls}
+        </header>
+      )}
+      <article className="storySpread">
+        <div className="storyWords">
+          <Heading className="storyName" aria-live="polite" aria-atomic="true">
+            <bdi>{project.name}</bdi>
+          </Heading>
+          {!sectionHeading && controls}
+          <div key={project.id}>{project.words}</div>
+        </div>
+        {gallery}
+      </article>
+    </>
   );
 }

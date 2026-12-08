@@ -1,7 +1,8 @@
-import { Editorial, pages } from "@/components/Editorial";
+import { WorkshopPage } from "@/components/WorkshopPage";
+import { editorialPagesCopy } from "@/lib/editorial-pages-copy";
 import { meta } from "@/lib/meta";
-const id = "atelier-et-commande";
-export const metadata = meta(pages[id][1], pages[id][2], "/" + id + "/");
+const copy = editorialPagesCopy.fr.workshop;
+export const metadata = meta(copy.title, copy.meta, "/atelier-et-commande/");
 export default function Page() {
-  return <Editorial id={id} />;
+  return <WorkshopPage lang="fr" />;
 }

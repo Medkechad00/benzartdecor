@@ -25,9 +25,7 @@ test("Témoignage · publication, photos privées, capacités et éditions concu
   const original = "Texte original de recette " + randomUUID();
   const editor = page.locator(".storyEditor"),
     counter = editor.locator("legend span");
-  const publicCard = home
-    .locator("#chez-nos-clients .storySpread")
-    .filter({ has: home.getByRole("heading", { name: model.name }) });
+  const publicCard = home.locator(".completedStory");
   const save = async (label) => {
     const response = page.waitForResponse(
       (r) =>
@@ -120,19 +118,17 @@ test("Témoignage · publication, photos privées, capacités et éditions concu
       ).toBe(400);
     }
     await publish();
-    await home.goto("/en/");
+    await home.goto("/en/completed-projects/" + id + "/");
     await expect(publicCard.locator("blockquote")).toHaveText(
       "English translation for the local test.",
     );
-    await expect(publicCard.locator(".storyTranslation")).toHaveText(
-      "Translation",
-    );
+    await expect(publicCard.locator("blockquote")).toHaveAttribute("lang", "en");
     await publicCard.locator("summary").click();
     await expect(publicCard.locator("details p")).toHaveText(original);
     await expect(publicCard.locator(".storyThumbs")).toHaveCount(0);
     expect((await guest.request.get(url(first))).status()).toBe(200);
     await expect(
-      publicCard.getByRole("link", { name: /View table/ }),
+      publicCard.getByRole("link", { name: /View the model/ }),
     ).toHaveAttribute("href", "/en/dining-tables/rive-transparente/");
     await home.goto("/ar/injazat/" + id + "/");
     await expect(home.locator("html")).toHaveAttribute("dir", "rtl");
@@ -141,7 +137,7 @@ test("Témoignage · publication, photos privées, capacités et éditions concu
     await publish();
     saved = await row();
     const two = saved.photos;
-    await home.goto("/");
+    await home.goto("/realisations/" + id + "/");
     await expect(publicCard.locator(".storyThumbs button")).toHaveCount(2);
     await publicCard.locator(".storyThumbs button").last().click();
     await expect(publicCard.locator(".storyCover")).toHaveAttribute(
@@ -182,7 +178,7 @@ test("Témoignage · publication, photos privées, capacités et éditions concu
     await publish();
     saved = await row();
     expect(saved.photos).toEqual([three[1], replacement, three[2]]);
-    await home.goto("/");
+    await home.goto("/realisations/" + id + "/");
     await expect(publicCard.locator(".storyCover")).toHaveAttribute(
       "src",
       url(three[1]),

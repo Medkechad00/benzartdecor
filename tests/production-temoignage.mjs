@@ -54,10 +54,7 @@ export async function verifyLiveStory(origin) {
         assert.ok(!section.includes("previewLabel"));
       } else {
         assert.ok(!section);
-        assert.match(
-          html,
-          /<\/ol><\/section><section class="wrap section guideShelf"/,
-        );
+        assert.match(html, /class="wrap section homeGuides"/);
       }
     }
     assert.equal((await fetch(photoUrl)).status, published ? 200 : 404);

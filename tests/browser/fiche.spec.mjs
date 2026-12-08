@@ -7,6 +7,8 @@ const rive = models.find((m) => m.slug === "rive-transparente");
 const ronde = models.find((m) => m.slug === "ronde-fumee");
 const productUrl = (m) => "/" + m.category + "/" + m.slug + "/";
 const duoOption = (page) => page.getByRole("checkbox", { name: "Demander le prix du duo" });
+const publishedModel = async ({ slug, category }) => ok(await client().from("models")
+  .select("config").eq("category", category).eq("slug", slug).eq("status", "publie").single());
 
 for (const width of [390, 1440]) {
   test.describe("Galerie " + width + " px", () => {
@@ -16,6 +18,7 @@ for (const width of [390, 1440]) {
       isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1,
     });
     test("trois vues réelles, sélection et retour à la première", async ({ page }, info) => {
+      const model = await publishedModel(rive);
       await page.goto(productUrl(rive));
       const hero = page.locator(".productPhoto img");
       const group = page.getByRole("group", { name: "Vues de la réalisation" });
@@ -27,7 +30,7 @@ for (const width of [390, 1440]) {
         if (mobile) await button.tap();
         else if (i === 2) { await button.focus(); await page.keyboard.press("Enter"); }
         else await button.click();
-        const photo = rive.config.images[i];
+        const photo = model.config.images[i];
         await expect(button).toHaveAttribute("aria-pressed", "true");
         await expect(group.locator('[aria-pressed="true"]')).toHaveCount(1);
         await expect(hero).toHaveAttribute("alt", photo.alt);
@@ -58,26 +61,26 @@ for (const width of [390, 1440]) {
       expect(signatures.size).toBe(3);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await expect(duoOption(page)).toHaveCount(0);
-      await page.getByRole("link", { name: "Guide des dimensions · table à manger" }).click();
+      await page.getByRole("link", { name: "Vérifier la place pour ma table et mes chaises" }).click();
       await expect(page).toHaveURL(/\/guides\/dimensions-table-a-manger\/$/);
-      await page.getByRole("link", { name: "Revenir à Rive transparente" }).click();
+      await page.getByRole("link", { name: "Reprendre ma configuration" }).click();
       await expect(page).toHaveURL(new RegExp(productUrl(rive) + "$"));
     });
   });
 }
 
 test("Ronde fumée, une photo et un guide pour le salon", async ({ page }) => {
-  const model = ok(await client().from("models").select("config").eq("id", ronde.id).single());
+  const model = await publishedModel(ronde);
   expect(model.config.images.map((im) => im.path)).toEqual(["ronde-fumee.webp"]);
   await page.goto(productUrl(ronde));
   await expect(page.locator(".thumbs")).toHaveCount(0);
   await expect(page.locator(".productPhoto img")).toHaveAttribute("alt", model.config.images[0].alt);
   await expect(duoOption(page)).toHaveCount(0);
   await page.getByLabel("Diamètre (cm)").fill("82");
-  await page.getByRole("link", { name: "Guide des dimensions · table basse" }).click();
+  await page.getByRole("link", { name: "Vérifier la place devant mon canapé" }).click();
   await expect(page).toHaveURL(/\/guides\/dimensions-table-basse\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("table basse");
-  await page.getByRole("link", { name: "Revenir à Ronde fumée" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("canapé");
+  await page.getByRole("link", { name: "Reprendre ma configuration" }).click();
   await expect(page.getByLabel("Diamètre (cm)")).toHaveValue("82");
   await page.goto("/guides/dimensions-table-a-manger/");
   await expect(page.getByRole("link", { name: "Voir les tables à manger", exact: true })).toHaveAttribute("href", "/tables-a-manger/");
@@ -112,21 +115,22 @@ test("Duo validé en gestion, estimation, mémorisation et retrait", async ({ pa
     await duoOption(page).check();
     await expect(page.locator(".estimate")).toContainText("chiffrer cette configuration sur devis");
     for (const lang of ["ar", "en", "fr"]) {
-      await page.locator(".langMenu summary").click();
-      await page.locator(".langMenu a[lang=" + lang + "]").click();
+      const languageMenu = page.locator(".reviewHeaderActions > .langMenu:visible");
+      await languageMenu.locator("summary").click();
+      await languageMenu.locator("a[lang=" + lang + "]").click();
       await expect(page.locator(".duoChoice input")).toBeChecked();
       await expect(page.locator("h1")).toHaveText(a.name);
     }
     const response = await api("estimation", selection);
     expect(response.status).toBe(200);
-    const { snapshot, token } = await response.json();
+    const { snapshot, token, deliveryLabels } = await response.json();
     expect(snapshot).toMatchObject({ duoId: b.id, duoName: b.name, price: null });
     const request = { channel: "catalogue", phone: "+12025550133", note: "Essai duo", token };
     const submitted = await api("demande", { ...request, key: randomUUID() });
     expect(submitted.status).toBe(200);
     reference = (await submitted.json()).reference;
     const saved = ok(await service.from("inquiries").select("snapshot").eq("reference", reference).single());
-    expect(saved.snapshot).toEqual(snapshot);
+    expect(saved.snapshot).toEqual({ ...snapshot, deliveryLabel: deliveryLabels.fr });
     b.config.duo = null;
     await save(b);
     await page.reload();

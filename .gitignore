@@ -1,17 +1,44 @@
+# Dépendances, compilations et caches
 node_modules/
 .next/
-.env*
-!.env.example
-.taste-skill/
-.local/
-supabase/.temp/
-supabase/.branches/
-test-results/
-playwright-report/
+/out/
+/.vercel/
+/coverage/
 *.tsbuildinfo
 next-env.d.ts
+*.log
+supabase/.temp/
+supabase/.branches/
+
+# Configuration et données de travail propres au poste
+.env*
+!.env.example
+/.local/
+/exports/
+/exports-prives/
+/backups/
+*.dump
+*.sql.gz
+*.pem
+*.pfx
+*.key
+/docs/NOTES-PRIVEES-LANCEMENT.md
+
+# Captures et sessions générées par les recettes
+/test-results/
+/playwright-report/
+/playwright/.cache/
+/playwright/.auth/
+/docs/recette/*/
+/docs/recette/dashboard-desktop.webp
+/docs/recette/dashboard-mobile.webp
+/design/references/
+
+# Polices soumises à licence et dépendances de design installées localement
 /Champagne & Limousines.ttf
 /Champagne & Limousines Bold.ttf
-public/fonts/*.ttf
-public/fonts/*.woff2
-.agents/skills/design-taste-frontend/
+/public/fonts/champagne-*.ttf
+/public/fonts/champagne-*.woff2
+/.taste-skill/
+/.agents/skills/design-taste-frontend/
+/.agents/skills/animate/

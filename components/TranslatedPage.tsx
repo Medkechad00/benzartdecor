@@ -1,15 +1,11 @@
 import { notFound } from "next/navigation";
-import { catalog, settings, live } from "@/lib/db";
-import { estimate, isDuoPartner } from "@/lib/domain";
+import { catalog } from "@/lib/db";
 import {
   paths,
-  pageId,
   pageIds,
   tablePath,
   translationReady,
   modelLinks,
-  collectionId,
-  guideId,
   type Language,
 } from "@/lib/languages";
 import { publishedStories as readStories } from "@/lib/story-data";
@@ -24,38 +20,52 @@ import labels from "@/lib/nav-copy.json";
 import articles from "@/lib/article-copy.json";
 import home from "@/lib/home-copy.json";
 import { words } from "@/lib/words";
-import { Crumbs, DiningModels } from "./Site";
-import { Product } from "./Product";
-import { Delivery, ProductNotes } from "./Delivery";
+import { ProductPage } from "./ProductPage";
+import { Delivery } from "./Delivery";
+import { CollectionPage } from "./CollectionPage";
+import { ContactPage, PolicyPage } from "./PublicInformation";
+import { CustomProject } from "./CustomProject";
+import { publicPageCopy } from "@/lib/public-page-copy";
+import { projectCopy } from "@/lib/public-request-copy";
 import { HomePage } from "./HomePage";
 import { LocalizedArticle } from "./LocalizedArticle";
-import { PlateauGuide } from "./PlateauGuide";
 import { GuideIndex } from "./GuideIndex";
 import { StoryPage } from "./StoryPage";
+import { editorialPagesCopy } from "@/lib/editorial-pages-copy";
+import { EditorialGuide } from "./EditorialGuide";
+import { guideUrl, isLegacyGuide } from "@/lib/guide-content";
+import { publishedGuides, resolveGuide, staticPublicPage } from "@/lib/guide-data";
+import { legalCopy } from "@/lib/legal-copy";
 type Lang = Exclude<Language, "fr">;
 export type Props = { params: Promise<{ segments: string[] }> };
 export async function staticParams(lang: Lang) {
-  const [models, publishedStories] = await Promise.all([
+  const [models, publishedStories, guides] = await Promise.all([
     catalog(),
     readStories(),
+    publishedGuides(),
   ]);
   return [
     ...pageIds
       .filter(
-        (id) => id !== "home" && (id !== "projects" || publishedStories.length),
+        (id) => id !== "home" && !isLegacyGuide(id) && (id !== "projects" || publishedStories.length),
       )
       .map((id) => paths[lang][id]),
     ...models
       .filter((m) => translationReady(m, lang))
       .map((m) => tablePath(m, lang)),
     ...publishedStories.map((s) => storyPath(s, lang)),
+    ...guides.filter((guide) => guide.language === lang).map((guide) => guideUrl(lang, guide.slug)),
   ].map((p) => ({ segments: p.split("/").slice(2, -1) }));
 }
 async function resolve(lang: Lang, props: Props) {
-  const publishedStories = await readStories();
   const { segments } = await props.params,
     path = "/" + lang + "/" + segments.join("/") + "/",
-    id = pageId(path, lang);
+    id = staticPublicPage(path, lang);
+  if (path.startsWith(paths[lang].guides) && path !== paths[lang].guides) {
+    const guide = segments.length === 2 && await resolveGuide(lang, segments[1]);
+    return guide ? { kind: "guide", ...guide, path } as const : null;
+  }
+  const publishedStories = await readStories();
   if (id && (id !== "projects" || publishedStories.length))
     return { kind: "page", id, path } as const;
   const story = publishedStories.find((s) => storyPath(s, lang) === path);
@@ -71,6 +81,7 @@ export async function translatedMeta(lang: Lang, props: Props) {
   const r = await resolve(lang, props),
     w = words[lang];
   if (!r) return { title: labels[lang].missing, robots: { index: false } };
+  if (r.kind === "guide") return meta(r.guide.content.seoTitle || r.guide.content.title, r.guide.content.meta, r.path, r.links, lang);
   if (r.kind === "model") {
     const c = r.model.config.translations![lang]!;
     return meta(
@@ -94,19 +105,25 @@ export async function translatedMeta(lang: Lang, props: Props) {
   const id = r.id,
     a = articles[lang],
     t = labels[lang];
-  const [title, desc] =
-    id === "delivery"
-      ? [w.deliveryTitle, w.intl]
-      : id === "collection"
-        ? [w.collectionTitle, w.collectionIntro]
-        : id in a
-          ? [
-              a[id as keyof typeof a][0],
-              a[id as keyof typeof a][2] ?? a.coffee[1],
-            ]
-          : id === "guides"
-            ? [home[lang].guides, home[lang].sectionIntros.guides]
-            : [t[id], t.footer];
+  if (id === "workshop") {
+    const page = editorialPagesCopy[lang].workshop;
+    return meta(page.title, page.meta, r.path, undefined, lang);
+  }
+  if (id === "delivery" || id === "contact" || id === "projects" || id === "project") {
+    const copy = id === "project" ? projectCopy[lang] : publicPageCopy[lang][id];
+    return meta(copy.title, copy.meta, r.path, undefined, lang);
+  }
+  if (id === "privacy" || id === "legal") {
+    const copy = legalCopy[lang][id];
+    return meta(copy.title, copy.meta, r.path, undefined, lang);
+  }
+  const [title, desc] = id === "collection"
+    ? [w.collectionTitle, w.collectionIntro]
+    : id === "coffee"
+      ? [a.coffee[0], a.coffee[1]]
+      : id === "guides"
+          ? [home[lang].guides, home[lang].sectionIntros.guides]
+          : [t[id], t.footer];
   return meta(title, desc, r.path, undefined, lang);
 }
 export async function TranslatedPage({
@@ -116,57 +133,10 @@ export async function TranslatedPage({
   lang: Lang;
   props: Props;
 }) {
-  const r = await resolve(lang, props),
-    p = paths[lang],
-    t = labels[lang],
-    w = words[lang];
+  const r = await resolve(lang, props);
   if (!r) notFound();
-  if (r.kind === "model") {
-    const m = r.model,
-      category = collectionId(m.category),
-      s = await settings(),
-      duo = r.models.find((x) => isDuoPartner(m, x)) ?? null;
-    return (
-      <div className="wrap">
-        <Crumbs lang={lang} items={[[t[category], p[category]], [m.name]]} />
-        <Product
-          m={m}
-          lang={lang}
-          phone={s.whatsapp}
-          duo={duo}
-          initial={estimate(
-            m,
-            {
-              id: m.id,
-              dims: m.config.reference,
-              finish: m.config.finish,
-              duo: false,
-            },
-            live,
-          )}
-        />
-        <ProductNotes
-          lang={lang}
-          dining={category === "collection"}
-          phone={s.whatsapp}
-        />
-        {r.models
-          .filter(
-            (x) => m.config.related.includes(x.id) && translationReady(x, lang),
-          )
-          .map((x) => (
-            <p key={x.id}>
-              <a className="textlink" href={tablePath(x, lang)}>
-                {w.view} · <bdi>{x.name}</bdi>
-              </a>
-            </p>
-          ))}
-        <a className="textlink" href={p[category]}>
-          {t[category]}
-        </a>
-      </div>
-    );
-  }
+  if (r.kind === "guide") return <EditorialGuide lang={lang} id={r.guide.kind} page={r.guide.content} />;
+  if (r.kind === "model") return <ProductPage lang={lang} model={r.model} models={r.models} />;
   if (r.kind === "story") return <StoryPage lang={lang} slug={r.story.id} />;
   switch (r.id) {
     case "home":
@@ -175,38 +145,21 @@ export async function TranslatedPage({
       return <Delivery lang={lang} />;
     case "guides":
       return <GuideIndex lang={lang} />;
-    case "budget":
-    case "material":
-      return <PlateauGuide lang={lang} budget={r.id === "budget"} />;
     case "projects":
       return <StoryPage lang={lang} />;
     case "collection":
-    case "coffee": {
-      const models = (await catalog()).filter(
-        (m) => collectionId(m.category) === r.id && translationReady(m, lang),
-      );
-      const dining = r.id === "collection",
-        guide = guideId(dining ? "tables-a-manger" : "tables-basses");
-      return (
-        <div className={dining ? "wrap diningCollection" : "wrap"}>
-          <Crumbs lang={lang} items={[[t[r.id]]]} />
-          <div className="pageIntro">
-            <h1>{dining ? w.collectionTitle : articles[lang].coffee[0]}</h1>
-            <p>{dining ? w.collectionIntro : articles[lang].coffee[1]}</p>
-          </div>
-          <DiningModels lang={lang} models={models} />
-          <div className="noteBlock">
-            <a className="textlink" href={p[guide]}>
-              {t[guide]}
-            </a>
-          </div>
-          <a className="btn yellow" href={p.project}>
-            {t.project}
-          </a>
-        </div>
-      );
-    }
-    default:
+    case "coffee":
+      return <CollectionPage id={r.id} lang={lang} />;
+    case "project":
+      return <CustomProject lang={lang} />;
+    case "contact":
+      return <ContactPage lang={lang} />;
+    case "privacy":
+    case "legal":
+      return <PolicyPage lang={lang} id={r.id} />;
+    case "workshop":
       return <LocalizedArticle lang={lang} id={r.id} />;
+    default:
+      notFound();
   }
 }

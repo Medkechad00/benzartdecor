@@ -3,6 +3,13 @@ import nav from "@/lib/nav-copy.json";
 import Image from "next/image";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
 import { UiIcon } from "./BrandIcons";
+import { ReviewCard } from "./component-review/Preview";
+import {
+  ReviewBanner,
+  ReviewBannerLink,
+} from "./component-review/ReviewSections";
+import reviewCopy from "@/lib/component-review-copy.json";
+import { referenceOfferText } from "@/lib/starting-offer";
 
 export function SectionTitle({
   children,
@@ -142,9 +149,11 @@ export function ModelCard({
 export function DiningModels({
   models,
   lang,
+  componentReview = false,
 }: {
   models: Model[];
   lang: Language;
+  componentReview?: boolean;
 }) {
   const count = models.length;
   const label = {
@@ -165,12 +174,62 @@ export function DiningModels({
         </SectionTitle>
         <span>{label}</span>
       </div>
-      <div className="modelGrid">
-        {models.map((m, i) => (
-          <ModelCard m={m} lang={lang} priority={i === 0} key={m.id} />
-        ))}
+      <div
+        className={componentReview ? "modelGrid reviewCardGrid" : "modelGrid"}
+      >
+        {models.map((m, i) =>
+          componentReview ? (
+            <ModelReviewCard key={m.id} m={m} lang={lang} priority={i === 0} sizes="(max-width:760px) 90vw, 46vw" />
+          ) : (
+            <ModelCard m={m} lang={lang} priority={i === 0} key={m.id} />
+          ),
+        )}
       </div>
     </section>
+  );
+}
+export function ModelReviewCard({
+  m,
+  lang,
+  photo = m.config.images[0],
+  priority,
+  sizes = "(max-width:600px) 90vw, (max-width:900px) 44vw, (max-width:1440px) 30vw, 420px",
+  focus,
+  showPrice = true,
+}: {
+  m: Model;
+  lang: Language;
+  photo?: Photo;
+  priority?: boolean;
+  sizes?: string;
+  focus?: string;
+  showPrice?: boolean;
+}) {
+  const t = reviewCopy[lang];
+  return (
+    <ReviewCard
+      href={tablePath(m, lang)}
+      title={m.name}
+      action={t.modelAction}
+      lang={lang}
+      detail={showPrice ? referenceOfferText(lang, m.config.startingOffer) : null}
+      photo={
+        photo && {
+          ...photo,
+          alt: photoAlt(
+            m,
+            Math.max(
+              0,
+              m.config.images.findIndex((p) => p.path === photo.path),
+            ),
+            lang,
+          ),
+        }
+      }
+      priority={priority}
+      sizes={sizes}
+      focus={focus}
+    />
   );
 }
 export function CollectionLinks() {
@@ -187,25 +246,54 @@ export function CollectionLinks() {
 }
 export function ProjectBand({
   linkToCollections = false,
+  componentReview = false,
+  photo,
 }: {
   linkToCollections?: boolean;
+  componentReview?: boolean;
+  photo?: Photo;
 }) {
+  const heading = <h2>Une idée de table en tête ?</h2>;
+  const intro =
+    "Une photo, un croquis ou quelques mots suffisent pour en parler avec l’atelier.";
+  const fallback = linkToCollections && (
+    <a className="textlink" href="#collections">
+      Revoir les modèles <ArrowUpRight size={16} />
+    </a>
+  );
+  if (componentReview)
+    return (
+      <ReviewBanner
+        title={heading}
+        intro={intro}
+        photo={photo}
+        actions={
+          <>
+            <ReviewBannerLink lang="fr" href="/projet-sur-mesure/">
+              Présenter mon projet
+            </ReviewBannerLink>
+            {linkToCollections && (
+              <ReviewBannerLink
+                lang="fr"
+                href="#collections"
+                variant="secondary"
+              >
+                Revoir les modèles
+              </ReviewBannerLink>
+            )}
+          </>
+        }
+      />
+    );
   return (
     <section className="projectBand">
       <div>
-        <h2>Une idée de table en tête ?</h2>
-        <p>
-          Une photo, un croquis ou quelques mots suffisent pour en parler avec
-          l’atelier.
-        </p>
+        {heading}
+        <p>{intro}</p>
       </div>
       <div className="projectActions">
         <Action href="/projet-sur-mesure/">Présenter mon projet</Action>
-        {linkToCollections && (
-          <a className="textlink" href="#collections">
-            Revoir les modèles <ArrowUpRight size={16} />
-          </a>
-        )}
+        {fallback}
       </div>
     </section>
   );

@@ -1,0 +1,12 @@
+.section { padding-block: clamp(2rem, 4vw, 4rem); }
+.questions { max-inline-size: 75ch; margin-block-start: 1.5rem; }
+.questions details { border-block-start: 1px solid var(--line); }
+.questions details:last-of-type { border-block-end: 1px solid var(--line); }
+.questions summary { padding-block: .75rem; font-weight: 700; }
+.answer { padding-block: 0 1.25rem; max-inline-size: 65ch; }
+.answer p { margin-block: 0 .5rem; }
+.anchor { display: block; block-size: 0; }
+.compact { min-inline-size: 0; }
+.compact .questions { max-inline-size: none; margin-block-start: .85rem; }
+.compact .answer { padding-block-end: .8rem; }
+@media (max-width: 760px) { .questions { margin-block-start: 1rem; } }

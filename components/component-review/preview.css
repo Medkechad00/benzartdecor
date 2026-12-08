@@ -1,0 +1,484 @@
+.publicSite {
+  --review-charcoal: #20211d;
+  --review-gold: #f5d340;
+  --review-paper: #fff;
+  --review-rule: #dedbd1;
+  --review-focus-ring: #806000;
+  --review-dark-focus-ring: #f9df69;
+}
+
+.componentReview .mast {
+  background: #fdfcf9;
+  border-block-end: 0;
+}
+
+.componentReview .mast > .wrap {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  gap: clamp(0.75rem, 2vw, 1.8rem);
+  min-block-size: 4.5rem;
+}
+
+.componentReview .mast .brand {
+  justify-self: start;
+}
+
+.componentReview .headControls {
+  display: contents;
+}
+
+.componentReview .reviewHeaderActions {
+  display: flex;
+  justify-self: end;
+  align-items: center;
+  gap: clamp(0.45rem, 1.25vw, 1.1rem);
+}
+
+.componentReview .mast .nav {
+  gap: clamp(1.05rem, 2.4vw, 2.4rem);
+}
+
+.componentReview .mast .nav > a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+.componentReview
+  .mast
+  .nav
+  > a:is([aria-current="page"], [aria-current="true"])::after {
+  position: absolute;
+  inset-block-end: 3px;
+  inset-inline-start: 0;
+  inline-size: 1.75rem;
+  block-size: 3px;
+  background: var(--review-gold);
+  content: "";
+}
+
+.componentReview .mast .nav > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+
+.componentReview .mast .nav > .reviewMobileContact {
+  display: none;
+}
+
+.componentReview .mast .langMenu summary {
+  display: flex;
+  align-items: center;
+  padding-inline: 0.3rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+}
+
+.componentReview .mast .langMenu summary::-webkit-details-marker {
+  display: none;
+}
+.componentReview .mast .langMenu > summary {
+  list-style: none;
+  justify-content: flex-start;
+}
+.componentReview .mast .langMenu > summary::after {
+  content: none;
+}
+.componentReview .mast .langMenu > summary::marker {
+  content: "";
+}
+.componentReview .reviewChevron {
+  flex: none;
+}
+.componentReview details[open] > summary .reviewChevron {
+  transform: rotate(180deg);
+}
+
+.componentReview .mast .reviewHeaderContact {
+  --split-height: 2.75rem;
+  --split-padding: 0.75rem;
+  --split-icon: 2.7rem;
+}
+
+.publicSite :is(.reviewAction, .reviewCard):focus-visible {
+  outline: 3px solid var(--review-focus-ring);
+  outline-offset: 4px;
+}
+
+.publicSite .reviewAction {
+  display: inline-flex;
+  align-self: flex-start;
+  max-inline-size: 100%;
+  text-decoration: none;
+}
+
+.componentReview .reviewFooter {
+  margin-block-start: clamp(4rem, 8vw, 7.5rem);
+  background: var(--review-charcoal);
+  color: var(--review-paper);
+}
+
+.componentReview .reviewFooterGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.35fr) minmax(0, 0.8fr);
+  grid-template-areas: "talk directory contact";
+  reading-flow: grid-rows;
+  gap: clamp(1.75rem, 4vw, 4rem);
+  padding-block: clamp(3rem, 6.4vw, 6.5rem);
+}
+.componentReview .reviewFooterTalk {
+  grid-area: talk;
+}
+.componentReview .reviewFooterDirectory {
+  grid-area: directory;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 1rem 1.25rem;
+}
+.componentReview .reviewFooterGrid > .reviewContact {
+  grid-area: contact;
+  border-inline-start: 1px solid #5c5b52;
+  padding-inline-start: clamp(1rem, 2vw, 2rem);
+}
+.componentReview .reviewContact h2 {
+  font-size: clamp(1.4rem, 2vw, 2rem);
+  line-height: 1.3;
+}
+.componentReview .reviewContactPhone {
+  margin-block: 0.65rem 0.3rem;
+  color: inherit;
+  font-weight: 700;
+}
+.componentReview .reviewContact ul {
+  display: grid;
+  gap: 0.15rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.componentReview .reviewContact a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  overflow-wrap: anywhere;
+}
+.componentReview .reviewContactActions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+}
+
+.componentReview .reviewFooterTalk h2 {
+  max-inline-size: 19ch;
+  font-size: clamp(2rem, 4.1vw, 3.8rem);
+}
+
+html[dir="rtl"] .componentReview .reviewFooterTalk h2 {
+  max-inline-size: none;
+}
+
+.componentReview .reviewFooterTalk p {
+  max-inline-size: 35ch;
+  margin-block: 0.9rem 1.4rem;
+  color: #e0ded5;
+}
+
+.componentReview .reviewFooterLinks h3 {
+  margin-block: 0.3rem 0.9rem;
+  font-size: clamp(1.13rem, 1.7vw, 1.6rem);
+}
+
+.componentReview .reviewFooter ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.componentReview .reviewFooterLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: #e0ded5;
+}
+
+.componentReview .reviewFooter a:not(.reviewAction):hover {
+  color: var(--review-gold);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.componentReview .reviewFooter :focus-visible {
+  outline-color: var(--review-dark-focus-ring);
+}
+
+.componentReview .reviewFooterBottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  border-block-start: 1px solid #5c5b52;
+  padding-block: 1.1rem 1.4rem;
+  color: #d2d0c5;
+  font-size: 1rem;
+}
+
+.componentReview .reviewFooterBottom p {
+  color: inherit;
+}
+
+.componentReview .reviewStudio {
+  color: #f1eee2;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  unicode-bidi: isolate;
+}
+
+.componentReview .reviewFaq {
+  display: grid;
+  grid-template-areas: "photo heading" "photo questions";
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  column-gap: clamp(1.75rem, 5vw, 5rem);
+}
+.componentReview .reviewFaqHeading {
+  grid-area: heading;
+}
+.componentReview .reviewFaqHeading .sectionLead {
+  margin-block-start: 0.65rem;
+}
+.componentReview .reviewFaqPhoto {
+  grid-area: photo;
+  position: relative;
+  min-width: 0;
+  align-self: start;
+  aspect-ratio: 1.16;
+}
+.componentReview .reviewFaqPhoto img {
+  object-fit: cover;
+  object-position: 50% 51%;
+}
+.componentReview .reviewFaqQuestions {
+  grid-area: questions;
+}
+.componentReview .reviewFaqQuestions details {
+  padding-block: 0;
+}
+.componentReview .reviewFaqQuestions details:last-child {
+  border-block-end: 1px solid var(--line);
+}
+.componentReview .reviewFaqQuestions summary {
+  gap: 0.8rem;
+  padding-block: 0.55rem;
+}
+.componentReview .reviewFaqQuestions p {
+  margin: 0 1.8rem 0.9rem 0;
+  max-inline-size: 55ch;
+}
+.componentReview .reviewFaqQuestions p:dir(rtl) {
+  margin-inline: 0 1.8rem;
+}
+
+.componentReview main:has(.reviewBanner) {
+  padding-block-end: 0;
+  row-gap: 0;
+}
+.componentReview main:has(.reviewBanner) + .reviewFooter {
+  margin-block-start: 0;
+}
+.componentReview .reviewBanner {
+  --banner-shade-angle: 156deg;
+  position: relative;
+  isolation: isolate;
+  min-block-size: clamp(23rem, 34vw, 32rem);
+  display: grid;
+  color: white;
+  background: var(--ink);
+}
+.componentReview .reviewBanner:dir(rtl) {
+  --banner-shade-angle: 204deg;
+}
+.componentReview .reviewBanner > img {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 50% 49%;
+}
+.componentReview .reviewBanner::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background:
+    linear-gradient(
+      var(--banner-shade-angle),
+      rgb(18 16 12 / 0.93),
+      transparent 59%
+    ),
+    linear-gradient(0deg, rgb(18 16 12 / 0.66), transparent 39%);
+}
+.componentReview .reviewBannerGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  width: 100%;
+  margin-block: 0;
+  gap: 2rem;
+  padding-block: clamp(1.8rem, 4vw, 3.8rem);
+}
+.componentReview .reviewBannerCopy {
+  grid-row: 1;
+  align-self: start;
+  justify-self: start;
+  max-inline-size: 31rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.componentReview .reviewBannerCopy p {
+  max-inline-size: 38ch;
+  margin-block-start: 0.75rem;
+  color: inherit;
+  text-shadow: 0 1px 8px #15130f;
+}
+.componentReview .reviewBannerActions {
+  grid-row: 2;
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: end;
+  gap: 0.4rem 1rem;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+.componentReview .reviewBannerActions .textlink,
+.componentReview .reviewBannerActions .textlink:hover {
+  color: white;
+}
+.componentReview .reviewBannerActions :focus-visible {
+  outline-color: var(--review-dark-focus-ring);
+}
+
+@media (max-width: 760px) {
+  .componentReview .reviewFaq {
+    grid-template: "heading" auto "photo" auto "questions" auto / minmax(0, 1fr);
+    row-gap: 1.25rem;
+  }
+  .componentReview .reviewFaqHeading .sectionLead {
+    margin-block-end: 0;
+  }
+  .componentReview .reviewFaqPhoto {
+    block-size: clamp(11.5rem, 54vw, 17rem);
+    aspect-ratio: auto;
+  }
+  .componentReview .reviewBanner {
+    min-block-size: 26rem;
+  }
+  .componentReview .reviewBanner > img {
+    object-position: 57% 52%;
+  }
+  .componentReview .reviewBanner::before {
+    background:
+      linear-gradient(
+        var(--banner-shade-angle),
+        rgb(18 16 12 / 0.95),
+        rgb(18 16 12 / 0.6) 38%,
+        transparent 68%
+      ),
+      linear-gradient(0deg, rgb(18 16 12 / 0.8), transparent 37%);
+  }
+  .componentReview .reviewBannerCopy {
+    max-inline-size: min(100%, 20rem);
+  }
+}
+
+@media (380px <= width <= 760px) {
+  .componentReview
+    .reviewBannerActions:has(> .reviewAction + .reviewAction:last-child) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    gap: 0.65rem;
+  }
+  .componentReview
+    .reviewBannerActions:has(> .reviewAction + .reviewAction:last-child)
+    > .reviewAction {
+    align-self: stretch;
+    min-inline-size: 0;
+  }
+  .componentReview
+    .reviewBannerActions:has(> .reviewAction + .reviewAction:last-child)
+    .reviewSplit {
+    inline-size: 100%;
+  }
+}
+
+@media (max-width: 940px) {
+  .componentReview .mast > .wrap {
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-block-size: 4rem;
+  }
+
+  .componentReview .mast .reviewHeaderContact {
+    display: none;
+  }
+
+  .componentReview .mast .nav {
+    display: none;
+  }
+
+  .componentReview .mast .nav-toggle {
+    display: grid;
+    place-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding: 0;
+    border: 0;
+  }
+
+  .componentReview .mast .nav-toggle svg {
+    inline-size: 1.3rem;
+    block-size: 1.3rem;
+  }
+  .componentReview .mast .nav-toggle:is(:hover, :active) {
+    background: #f1efe7;
+  }
+}
+
+@media (max-width: 760px) {
+  .componentReview .reviewFooterGrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "talk" "contact" "directory";
+  }
+  .componentReview .reviewFooterGrid > .reviewContact {
+    border-inline-start: 0;
+    border-block-start: 1px solid #5c5b52;
+    padding: 1.5rem 0 0;
+  }
+}
+
+@media (max-width: 440px) {
+  .componentReview .mast > .wrap {
+    gap: 0.35rem;
+  }
+  .componentReview .reviewHeaderActions {
+    gap: 0.3rem;
+  }
+  .componentReview .reviewFooterLinks h3 {
+    margin-block-end: 0.35rem;
+  }
+  .componentReview .reviewFooter ul {
+    gap: 0.15rem;
+  }
+  .componentReview .reviewFooterBottom {
+    flex-direction: column;
+    align-items: start;
+  }
+}

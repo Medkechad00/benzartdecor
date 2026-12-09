@@ -1,0 +1,2 @@
+[build]
+  command = "node scripts/prepare-netlify-fonts.mjs && npm run build"

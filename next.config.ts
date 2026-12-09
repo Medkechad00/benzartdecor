@@ -1,4 +1,6 @@
+import { statSync } from "node:fs";
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { localComponentReview } from "./lib/publication";
 const live =
   process.env.SITE_LIVE === "true" && process.env.VERCEL_ENV !== "preview";
@@ -66,4 +68,21 @@ const config: NextConfig = {
     ];
   },
 };
-export default config;
+export default function nextConfig(phase: string): NextConfig {
+  if (phase === PHASE_PRODUCTION_BUILD && process.env.NEXT_PUBLIC_LICENSED_FONTS === "true") {
+    const missingFonts = [
+      "public/fonts/champagne-regular.ttf",
+      "public/fonts/champagne-bold.ttf",
+    ].filter((path) => {
+      const file = statSync(path, { throwIfNoEntry: false });
+      return !file?.isFile() || file.size === 0;
+    });
+    if (missingFonts.length) {
+      throw new Error(
+        "NEXT_PUBLIC_LICENSED_FONTS=true requiert les deux fichiers Champagne & Limousines. " +
+        "Fichiers absents ou vides (" + missingFonts.join(", ") + ").",
+      );
+    }
+  }
+  return config;
+}

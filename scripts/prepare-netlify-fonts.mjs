@@ -7,7 +7,10 @@ if (process.env.NEXT_PUBLIC_LICENSED_FONTS === "true") {
     throw new Error("Les polices Champagne & Limousines sont autorisées pour le contexte Production de benzartdecor.netlify.app.");
   }
 
-  const project = "https://payfkahfedzyojexgbck.supabase.co";
+  const project = URL.parse(process.env.SUPABASE_URL ?? "");
+  if (project?.protocol !== "https:" || project.host !== "payfkahfedzyojexgbck.supabase.co") {
+    throw new Error("SUPABASE_URL doit désigner benzart-preprod pour le build des polices.");
+  }
   let sources;
   try {
     sources = JSON.parse(process.env.BENZART_FONT_SOURCE_URLS ?? "");
@@ -26,7 +29,7 @@ if (process.env.NEXT_PUBLIC_LICENSED_FONTS === "true") {
     } catch {
       throw new Error("Lien de lecture absent ou invalide pour " + name + ".");
     }
-    if (source.origin !== project || source.pathname !== path || !source.searchParams.get("token")) {
+    if (source.origin !== project.origin || source.pathname !== path || !source.searchParams.get("token")) {
       throw new Error("Le lien de lecture doit désigner le fichier approuvé " + name + " dans benzart-preprod.");
     }
 

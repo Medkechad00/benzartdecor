@@ -68,6 +68,7 @@ fs.writeFileSync(
     "WORKER_JWT=" + roleToken("benzart_worker", env.JWT_SECRET),
     "SELECTION_SECRET=" + credentials.sign,
     "CRON_SECRET=" + credentials.cron,
+    "PURGE_PROSPECTS=false",
     "MAILPIT_URL=" + mailbox,
     "ALERT_TO=atelier@example.test",
   ].join("\n") + "\n",

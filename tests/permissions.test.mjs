@@ -90,6 +90,10 @@ test("Matrice des sessions et rôles sur les données fictives et les quatre buc
       expectAccess(await db.from("inquiries").update({ note }).eq("id", id).select("id"), false, label + " écriture directe d’une demande");
       expectAccess(await db.from("inquiry_quote_versions").update({ detail: note }).eq("inquiry_id", id).select("number"), false, label + " réécriture d’un devis finalisé");
       expectAccess(await db.rpc("record_contact", { p_id: id, p_version: 1 }), allowed, label + " suivi de demande");
+      const nextVersion = ok(await service.from("inquiries").select("version").eq("id", id).single()).version;
+      expectAccess(await db.rpc("set_inquiry_retention", {
+        p_id: id, p_version: nextVersion, p_preserve: true, p_disputed: false,
+      }), allowed, label + " modifier la conservation");
       expectAccess(await db.rpc("save_inquiry_quote", { ...draft, p_expected: 1, p_paper: null }), allowed, label + " écrire le brouillon de devis");
       expectAccess(await db.from("guide_translations").update({ draft: privateGuide }).eq("guide_id", id).select("language"), allowed, label + " écrire le brouillon du guide");
       expectAccess(await db.from("order_content").update({ version: faq.version }).eq("slot", "faq").eq("version", faq.version).select("slot"), allowed, label + " écrire la FAQ");

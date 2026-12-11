@@ -4,82 +4,110 @@ const batchSize = 6;
 const emailTimeoutMs = 8000;
 const outboxOverdueMinutes = 10;
 type Job = { id: string; reference: string; lease: string; attempt: number };
-async function send(job: Job) {
-  const text =
-    "Nouvelle demande " +
-    job.reference +
-    "\n" +
-    origin +
-    "/dashboard/demandes/" +
-    job.reference +
-    "/";
-  const to = process.env.ALERT_TO || (live ? "contact@benzartdecor.com" : "");
-  if (!live && process.env.MAILPIT_URL) {
-    const url = new URL(process.env.MAILPIT_URL);
+function alertTransport() {
+  const { ALERT_TO: to, ALERT_FROM: from, MAILPIT_URL: mailpit, RESEND_API_KEY: apiKey } = process.env;
+  if (!to) return null;
+  if (!live && mailpit) {
+    const url = new URL(mailpit);
     if (!["127.0.0.1", "localhost"].includes(url.hostname))
       throw Error("Local mailbox required");
-    const r = await fetch(url.origin + "/api/v1/send", {
+    return { type: "mailpit" as const, origin: url.origin, to };
+  }
+  if (review || !apiKey || !from) return null;
+  return { type: "resend" as const, to, from, apiKey };
+}
+type Transport = NonNullable<ReturnType<typeof alertTransport>>;
+
+async function send(job: Job, transport: Transport) {
+  const link = new URL(`/dashboard/demandes/${encodeURIComponent(job.reference)}/`, origin).href;
+  const text = job.reference + "\n" + link;
+  const idempotencyKey = "inquiry-" + job.id;
+  if (transport.type === "mailpit") {
+    const messageId = idempotencyKey + "@example.test";
+    const providerId = "local-" + job.id;
+    const signal = AbortSignal.timeout(emailTimeoutMs);
+    if (job.attempt > 1) {
+      // Mailpit can accept a timed-out request when it resumes. Check its mailbox before retrying.
+      const search = new URL("/api/v1/search", transport.origin);
+      search.searchParams.set("query", "message-id:" + messageId);
+      const found = await fetch(search, { signal });
+      if (!found.ok) throw Error("Mailpit search");
+      const { messages }: { messages: { MessageID: string }[] | null } = await found.json();
+      if (messages?.some((message) => message.MessageID === messageId)) return providerId;
+    }
+    const r = await fetch(transport.origin + "/api/v1/send", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         From: { Email: "atelier@example.test" },
-        To: [{ Email: to }],
-        Subject: "Benzart Decor · " + job.reference,
+        To: [{ Email: transport.to }],
+        Subject: job.reference,
         Text: text,
+        Headers: { "Message-ID": "<" + messageId + ">" },
       }),
-      signal: AbortSignal.timeout(emailTimeoutMs),
+      signal,
     });
     if (!r.ok) throw Error("Mailpit");
-    return "local-" + job.id;
+    return providerId;
   }
-  if (review || !process.env.RESEND_API_KEY || !process.env.ALERT_FROM || !to)
-    throw Error("Email config");
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
-      Authorization: "Bearer " + process.env.RESEND_API_KEY,
+      Authorization: "Bearer " + transport.apiKey,
       "Content-Type": "application/json",
-      "Idempotency-Key": "inquiry-" + job.id,
+      "Idempotency-Key": idempotencyKey,
     },
     body: JSON.stringify({
-      from: process.env.ALERT_FROM,
-      to: [to],
-      subject: "Benzart Decor · " + job.reference,
+      from: transport.from,
+      to: [transport.to],
+      subject: job.reference,
       text,
     }),
     signal: AbortSignal.timeout(emailTimeoutMs),
   });
   if (!r.ok) throw Error("Email provider");
-  return (await r.json()).id;
+  const { id } = await r.json();
+  if (typeof id !== "string" || !id) throw Error("Email provider response");
+  return id;
 }
-export async function runMaintenance() {
-  const client = internal("worker");
-  const { data, error } = await client.rpc("claim_alerts", { p_batch: batchSize });
+export async function previewProspectPurge() {
+  const { data, error } = await internal("worker").rpc("preview_prospect_purges");
   if (error) throw error;
+  return data;
+}
+
+export async function runMaintenance(maxAlerts = batchSize) {
+  const client = internal("worker");
   let sent = 0,
     retry = 0;
-  for (const job of data as Job[]) {
-    let patch;
-    try {
-      const provider_id = await send(job);
-      patch = { state: "envoyee", provider_id };
-      sent++;
-    } catch {
-      patch = {
-        state: "attente",
-        next_attempt_at: new Date(
-          Date.now() +
-            Math.min(3600, 30 * 2 ** Math.min(job.attempt - 1, 7)) * 1000,
-        ).toISOString(),
-      };
-      retry++;
+  const transport = alertTransport();
+  if (transport) {
+    const { data, error } = await client.rpc("claim_alerts", { p_batch: maxAlerts });
+    if (error) throw error;
+    for (const job of data) {
+      let patch;
+      try {
+        const provider_id = await send(job, transport);
+        patch = { state: "envoyee", provider_id };
+      } catch {
+        patch = {
+          state: "attente",
+          next_attempt_at: new Date(
+            Date.now() + Math.min(3600, 30 * 2 ** Math.min(job.attempt - 1, 7)) * 1000,
+          ).toISOString(),
+        };
+      }
+      const r = await client
+        .from("notification_outbox")
+        .update({ ...patch, lease_until: null, lease_token: null })
+        .eq("id", job.id)
+        .eq("lease_token", job.lease)
+        .select("id")
+        .single();
+      if (r.error) throw r.error;
+      if (patch.state === "envoyee") sent++;
+      else retry++;
     }
-    const r = await client
-      .from("notification_outbox")
-      .update({ ...patch, lease_until: null, lease_token: null })
-      .eq("id", job.id)
-      .eq("lease_token", job.lease);
-    if (r.error) throw r.error;
   }
   // Signed Storage upload authorizations can outlive the 15-minute attachment window.
   const stale = await client
@@ -141,5 +169,5 @@ export async function runMaintenance() {
   if (overdue) console.warn("benzart_outbox_overdue", { thresholdMinutes: outboxOverdueMinutes });
   const pruned = await client.rpc("prune_request_quotas");
   if (pruned.error) throw pruned.error;
-  return { sent, retry, expired: stale.data.length, overdue };
+  return { sent, retry, alertsEnabled: !!transport, expired: stale.data.length, overdue };
 }

@@ -160,6 +160,22 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       if (r.error) throw r.error;
       return json({ ok: true });
     }
+    if (a === "admin/conservation") {
+      const v = z.object({
+        id: z.uuid(),
+        version: z.number().int(),
+        preserve: z.boolean(),
+        disputed: z.boolean(),
+      }).parse(p);
+      const r = await client.rpc("set_inquiry_retention", {
+        p_id: v.id,
+        p_version: v.version,
+        p_preserve: v.preserve,
+        p_disputed: v.disputed,
+      });
+      if (r.error) throw r.error;
+      return json({ ok: true });
+    }
     if (a === "admin/manuelle") return json(await submit(req, p, user.id));
     if (a === "admin/contacts") {
       const v = z

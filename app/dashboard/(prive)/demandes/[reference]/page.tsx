@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, FileText, MessageCircle } from "lucide-react";
 import { staff, date, deskInquiries } from "@/lib/dashboard";
 import { statuses, dimText, range } from "@/lib/domain";
-import { Transition, ContactDate } from "@/components/AdminActions";
+import { Transition, ContactDate, InquiryRetention } from "@/components/AdminActions";
 import { DeskTitle, DeskStatus, RequestList, requestMeasurements } from "@/components/dashboard/Workshop";
 import { WorkshopPhoto } from "@/components/dashboard/WorkshopPhoto";
 import { offerCopy, startingOfferText } from "@/lib/starting-offer";
@@ -34,6 +34,7 @@ export default async function Page({ params, searchParams }: {
   const label = (status: string) => statuses[status as keyof typeof statuses];
   const estimate = snapshot.model && snapshot.price ? range(snapshot.price) : "Sur devis";
   const photos = Array.isArray(q.inspiration_images) ? q.inspiration_images : q.inspiration_images ? [q.inspiration_images] : [];
+  const alert = (Array.isArray(q.notification_outbox) ? q.notification_outbox[0] : q.notification_outbox)?.state;
   return <>
     <div className="deskCaseTop"><a className="deskBack" href={back}><ArrowLeft size={17} aria-hidden="true" /> Retour aux demandes</a></div>
     <div className="deskCaseLayout">
@@ -91,7 +92,11 @@ export default async function Page({ params, searchParams }: {
         <section className="deskPanel deskCaseSection">
           <h2>Suivi du dossier</h2>
           {q.deposit_received_at && <p>Acompte reçu le {date(q.deposit_received_at)}</p>}
+          {!q.deposit_received_at && <p>Dernier échange consigné ou réception de la demande · {date(q.last_contact_at)}</p>}
           <Transition id={q.id} version={q.version} status={q.status} />
+          {!q.deposit_received_at && (
+            <InquiryRetention id={q.id} version={q.version} preserve={q.preservation_required} disputed={q.disputed} />
+          )}
           <details className="deskHistory">
             <summary>Historique et origine</summary>
             <dl className="deskFacts">
@@ -104,7 +109,7 @@ export default async function Page({ params, searchParams }: {
               </>}
             </dl>
             {q.inquiry_events.slice().sort((a, b) => a.occurred_at.localeCompare(b.occurred_at)).map((event) => <p key={event.occurred_at}>{date(event.occurred_at)} · {label(event.new_status)}</p>)}
-            <p>Alerte e-mail · {(Array.isArray(q.notification_outbox) ? q.notification_outbox[0] : q.notification_outbox)?.state === "envoyee" ? "envoyée" : "en attente"}</p>
+            <p>Alerte e-mail · {alert === "envoyee" ? "envoyée" : alert === "a_verifier" ? "à vérifier" : "en attente"}</p>
           </details>
         </section>
       </article>

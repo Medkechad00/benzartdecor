@@ -174,14 +174,14 @@ isOneToOne: false
                   ]
                 },"inquiries": {
                   Row: {
-                    "channel": string,"created_at": string,"created_by": string | null,"deposit_received_at": string | null,"id": string,"landing_path": string,"language": string,"last_contact_at": string,"model_id": string | null,"note": string,"phone": string,"reference": string,"snapshot": NonNullable<Json>,"source": string,"status": string,"version": number
+                    "channel": string,"created_at": string,"created_by": string | null,"deposit_received_at": string | null,"disputed": boolean,"id": string,"landing_path": string,"language": string,"last_contact_at": string,"model_id": string | null,"note": string,"phone": string,"preservation_required": boolean,"reference": string,"snapshot": NonNullable<Json>,"source": string,"status": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "channel": string,"created_at"?: string,"created_by"?: string | null,"deposit_received_at"?: string | null,"id"?: string,"landing_path": string,"language"?: string,"last_contact_at"?: string,"model_id"?: string | null,"note"?: string,"phone": string,"reference"?: string,"snapshot": NonNullable<Json>,"source": string,"status"?: string,"version"?: number
+                    "channel": string,"created_at"?: string,"created_by"?: string | null,"deposit_received_at"?: string | null,"disputed"?: boolean,"id"?: string,"landing_path": string,"language"?: string,"last_contact_at"?: string,"model_id"?: string | null,"note"?: string,"phone": string,"preservation_required"?: boolean,"reference"?: string,"snapshot": NonNullable<Json>,"source": string,"status"?: string,"version"?: number
                   }
                   Update: {
-                    "channel"?: string,"created_at"?: string,"created_by"?: string | null,"deposit_received_at"?: string | null,"id"?: string,"landing_path"?: string,"language"?: string,"last_contact_at"?: string,"model_id"?: string | null,"note"?: string,"phone"?: string,"reference"?: string,"snapshot"?: NonNullable<Json>,"source"?: string,"status"?: string,"version"?: number
+                    "channel"?: string,"created_at"?: string,"created_by"?: string | null,"deposit_received_at"?: string | null,"disputed"?: boolean,"id"?: string,"landing_path"?: string,"language"?: string,"last_contact_at"?: string,"model_id"?: string | null,"note"?: string,"phone"?: string,"preservation_required"?: boolean,"reference"?: string,"snapshot"?: NonNullable<Json>,"source"?: string,"status"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -294,14 +294,14 @@ isOneToOne: true
                   ]
                 },"notification_outbox": {
                   Row: {
-                    "attempts": number,"created_at": string,"id": string,"inquiry_id": string,"lease_token": string | null,"lease_until": string | null,"next_attempt_at": string | null,"provider_id": string | null,"state": string
+                    "attempts": number,"created_at": string,"first_attempt_at": string | null,"id": string,"inquiry_id": string,"lease_token": string | null,"lease_until": string | null,"next_attempt_at": string | null,"provider_id": string | null,"state": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"created_at"?: string,"id"?: string,"inquiry_id": string,"lease_token"?: string | null,"lease_until"?: string | null,"next_attempt_at"?: string | null,"provider_id"?: string | null,"state"?: string
+                    "attempts"?: number,"created_at"?: string,"first_attempt_at"?: string | null,"id"?: string,"inquiry_id": string,"lease_token"?: string | null,"lease_until"?: string | null,"next_attempt_at"?: string | null,"provider_id"?: string | null,"state"?: string
                   }
                   Update: {
-                    "attempts"?: number,"created_at"?: string,"id"?: string,"inquiry_id"?: string,"lease_token"?: string | null,"lease_until"?: string | null,"next_attempt_at"?: string | null,"provider_id"?: string | null,"state"?: string
+                    "attempts"?: number,"created_at"?: string,"first_attempt_at"?: string | null,"id"?: string,"inquiry_id"?: string,"lease_token"?: string | null,"lease_until"?: string | null,"next_attempt_at"?: string | null,"provider_id"?: string | null,"state"?: string
                   }
                   Relationships: [
                     {
@@ -398,6 +398,9 @@ isOneToOne: true
 "old_temporary_paths":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
+"preview_prospect_purges":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "prune_request_quotas":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -419,6 +422,9 @@ isOneToOne: true
                            },
 "save_model":
 { Args: { "p_model": Json }; Returns: string
+                           },
+"set_inquiry_retention":
+{ Args: { "p_disputed": boolean,"p_id": string,"p_preserve": boolean,"p_version": number }; Returns: undefined
                            },
 "submission_result":
 { Args: { "p_digest": string,"p_key": string }; Returns: string

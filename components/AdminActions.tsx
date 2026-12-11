@@ -275,3 +275,50 @@ export function ContactDate({ id, version }: { id: string; version: number }) {
     </div>
   );
 }
+
+export function InquiryRetention({
+  id,
+  version,
+  preserve,
+  disputed,
+}: {
+  id: string;
+  version: number;
+  preserve: boolean;
+  disputed: boolean;
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  return (
+    <form className="stack" onSubmit={async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      const fields = new FormData(event.currentTarget);
+      setBusy(true);
+      setMessage("");
+      try {
+        await post("admin/conservation", {
+          id, version, preserve: fields.has("preserve"), disputed: fields.has("disputed"),
+        });
+        setMessage("Conservation mise à jour.");
+        router.refresh();
+      } catch (e) {
+        setMessage((e as Error).message);
+      } finally {
+        setBusy(false);
+      }
+    }}>
+      <fieldset disabled={busy}>
+        <legend>Protection contre la purge</legend>
+        <p>Une case cochée conserve la demande, ses photos et ses devis.</p>
+        <div className="inlineLinks">
+          <label><input type="checkbox" name="preserve" defaultChecked={preserve} /> Pièces à conserver</label>
+          <label><input type="checkbox" name="disputed" defaultChecked={disputed} /> Dossier litigieux</label>
+        </div>
+      </fieldset>
+      <button className="btn light" disabled={busy}>Enregistrer la protection</button>
+      {message && <p role="status">{message}</p>}
+    </form>
+  );
+}

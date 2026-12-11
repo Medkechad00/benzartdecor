@@ -127,6 +127,7 @@ test("Accès, prix, écriture atomique, photos, révocation et reprise de la mes
   );
   assert.ok(q.deliveryLabels.fr);
   assert.deepEqual(row.snapshot, { ...q.snapshot, deliveryLabel: q.deliveryLabels.fr });
+  assert.equal(row.last_contact_at, row.created_at, "Sans échange, le compteur part de la demande");
   const change = (status, version) =>
     api("admin/statut", { id: row.id, status, version }, admin.token);
   assert.equal((await change("devis", 1)).status, 200);
@@ -285,16 +286,21 @@ test("Accès, prix, écriture atomique, photos, révocation et reprise de la mes
       .single(),
   );
   assert.equal(queue.state, "attente");
+  assert.equal(queue.attempts, 1);
+  assert.ok(Date.parse(queue.next_attempt_at) > Date.now());
   ok(
     await service
       .from("notification_outbox")
       .update({ next_attempt_at: new Date().toISOString() })
       .eq("id", queue.id),
   );
-  assert.ok(
-    (await (await fetch(base + "/api/maintenance/", { headers })).json())
-      .sent >= 1,
-  );
+  const concurrent = await Promise.all(Array.from({ length: 2 }, async () => {
+    const response = await fetch(base + "/api/maintenance/", { headers });
+    assert.equal(response.status, 200);
+    return response.json();
+  }));
+  assert.ok(concurrent.some((pass) => pass.sent >= 1));
+  assert.equal((await (await fetch(base + "/api/maintenance/", { headers })).json()).sent, 0);
   assert.equal(
     ok(
       await service
@@ -305,4 +311,15 @@ test("Accès, prix, écriture atomique, photos, révocation et reprise de la mes
     ).state,
     "envoyee",
   );
+  const mailbox = process.env.MAILPIT_URL;
+  const search = new URL("/api/v1/search", mailbox);
+  search.searchParams.set("query", "subject:" + row.reference);
+  const { messages } = await (await fetch(search)).json();
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].MessageID, "inquiry-" + queue.id + "@example.test");
+  const message = await (await fetch(new URL("/api/v1/message/" + messages[0].ID, mailbox))).json();
+  assert.equal(message.Subject, row.reference);
+  assert.deepEqual(message.To.map(({ Address }) => Address), [process.env.ALERT_TO]);
+  assert.equal(message.Text.replaceAll("\r\n", "\n").trim(),
+    row.reference + "\n" + base + "/dashboard/demandes/" + row.reference + "/");
 });

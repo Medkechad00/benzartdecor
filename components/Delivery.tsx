@@ -1,7 +1,7 @@
-import diningPhoto from "@/supabase/demo/photos/rive-face.webp";
 import nav from "@/lib/nav-copy.json";
 import { paths, type Language } from "@/lib/languages";
 import { publicPageCopy } from "@/lib/public-page-copy";
+import { deliveryPhoto } from "@/lib/editorial-photos";
 import { EditorialPhoto } from "./EditorialGuide";
 import { EditorialLink } from "./EditorialLink";
 import { PublicPageClosing } from "./PublicPageClosing";
@@ -39,12 +39,12 @@ export async function Delivery({ lang = "fr" }: { lang?: Language }) {
           </nav>
         </div>
         <EditorialPhoto
-          src={diningPhoto}
+          src={deliveryPhoto}
           alt={copy.photoAlt}
           className="deliveryPhotograph"
-          focus="50% 59%"
-          sizes="(max-width: 760px) 90vw, (max-width: 1440px) 46vw, 635px"
-          priority
+          focus="47% 50%"
+          sizes="(max-width: 760px) calc(100vw - max(2.5rem, 9.6vw)), (max-width: 1440px) 44.73vw, 645px"
+          fetchPriority="high"
         />
       </header>
       <section className="publicEditorialSection deliveryDestinations">

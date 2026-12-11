@@ -16,10 +16,14 @@ import { ReturnGuide } from "./PublicClient";
 
 export { editorialPhotos } from "@/lib/editorial-photos";
 
-export function EditorialPhoto({ src, alt, priority = false, focus = "50% 55%", className = "", sizes = "(max-width:760px) 90vw, 46vw", unoptimized = false }: {
-  src: StaticImageData | string; alt: string; priority?: boolean; focus?: string; className?: string; sizes?: string; unoptimized?: boolean;
+export function EditorialPhoto({ src, alt, priority = false, fetchPriority, focus = "50% 55%", className = "", sizes = "(max-width:760px) 90vw, 46vw", unoptimized = false }: {
+  src: StaticImageData | string; alt: string; priority?: boolean; fetchPriority?: "high"; focus?: string; className?: string; sizes?: string; unoptimized?: boolean;
 }) {
-  return <div className={`editorialPhoto ${className}`}><Image src={src} alt={alt} fill sizes={sizes} preload={priority} style={{ objectPosition: focus }} quality={85} unoptimized={unoptimized} /></div>;
+  return <div className={`editorialPhoto ${className}`}>
+    <Image src={src} alt={alt} fill sizes={sizes} preload={priority && !fetchPriority}
+      loading={fetchPriority ? "eager" : undefined} fetchPriority={fetchPriority}
+      style={{ objectPosition: focus }} quality={85} unoptimized={unoptimized} />
+  </div>;
 }
 
 export function GuidePhotoFrame({ photo, preview = false, priority = false }: { photo: GuidePhoto; preview?: boolean; priority?: boolean }) {

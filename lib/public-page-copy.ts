@@ -57,10 +57,10 @@ export const publicPageCopy = {
     delivery: {
       title: "Livraison de votre table au Maroc et à l’international",
       meta: "Préparez la livraison de votre table en noyer. Délais au Maroc, montage à Marrakech et informations à transmettre pour une expédition à l’étranger.",
-      intro: "Indiquez-nous où votre table doit arriver. Avec la destination, les dimensions envisagées et les contraintes d’accès, l’atelier peut préciser la livraison dans votre devis PDF.",
+      intro: "Commencez par la ville où la table sera installée. Vérifiez le passage jusqu’à la pièce et signalez les accès étroits. Ces informations nous aident à préparer la livraison et à en préciser le coût dans votre devis.",
       jump: "Préparer ma livraison",
       jumps: ["Au Maroc", "À l’international", "Informations à transmettre"],
-      photoAlt: "Vue de dessus du plateau allongé en noyer de Rive transparente, entouré de chaises",
+      photoAlt: "Une personne place une chaise près d’une table à manger en bois et résine",
       destinationsTitle: "Où recevrez-vous votre table ?",
       destinations: [
         { title: "Recevoir votre table au Maroc", text: "Nous livrons partout au Maroc. {{moroccoTiming}} À Marrakech, l’atelier peut assurer le montage. Dans les autres villes, nous pouvons vous guider à distance ou vous pouvez faire appel à un artisan de votre choix." },
@@ -72,10 +72,10 @@ export const publicPageCopy = {
       prepare: [
         { title: "Destination et réception", text: "Indiquez la ville et le pays. Si une autre personne doit recevoir la table, signalez-le lors de l’échange." },
         { title: "Modèle et dimensions", text: "Donnez le nom du modèle ou décrivez le plateau envisagé, avec ses dimensions approximatives." },
-        { title: "Accès à la pièce", text: "Précisez l’étage, la présence d’un ascenseur, les portes étroites et les escaliers avec un virage. Des mesures ou une photo peuvent aider." },
+        { title: "Accès à la pièce", text: "Relevez l’étage et mesurez le passage le plus étroit sur le trajet. Une photo des virages de l’escalier ou de l’ascenseur aide l’atelier à préparer la manutention." },
       ],
       priceTitle: "Où figure le coût de livraison ?",
-      priceText: "L’estimation en MAD sur une fiche concerne la table aux dimensions choisies, {{estimateLabel}}. Le devis PDF confirme la finition. {{quoteFees}}",
+      priceText: "La fiche indique si le prix affiché inclut la livraison et pour quelle configuration. {{quoteFees}}",
       nextTitle: "Transmettez votre destination",
       nextText: "Si vous avez un modèle en tête, ouvrez sa fiche pour joindre vos choix à la demande. Vous pouvez aussi présenter votre projet avec la ville et le pays de réception.",
       nextAction: "Présenter mon projet",
@@ -84,7 +84,7 @@ export const publicPageCopy = {
     contact: {
       title: "Contacter l’atelier Benzart Decor",
       meta: "Joignez l’atelier Benzart Decor pour parler d’une table sur mesure, poser une question de livraison ou suivre un devis.",
-      intro: "Vous avez une question sur une table, une livraison ou un devis en cours ? Choisissez le moyen qui vous convient pour joindre l’atelier à Marrakech.",
+      intro: "Écrivez-nous pour vérifier un format, préparer une livraison ou retrouver un devis. L’atelier est à Marrakech et reçoit sur rendez-vous.",
       methods: [
         { title: "WhatsApp", text: "Écrivez-nous si vous voulez partager une photo, un croquis ou un détail de votre pièce.", action: "Écrire sur WhatsApp" },
         { title: "Téléphone", text: "Appelez-nous pour parler directement de votre table ou de sa réception.", action: "Appeler l’atelier" },
@@ -94,7 +94,7 @@ export const publicPageCopy = {
       prepareTitle: "Que mettre dans votre premier message ?",
       prepare: [
         { title: "Vous choisissez une table", text: "Indiquez le modèle ou la forme qui vous plaît, les dimensions même approximatives et la ville de livraison. Une photo de la pièce ou d’inspiration peut aider." },
-        { title: "Vous avez déjà un devis", text: "Indiquez la référence de votre devis et le point à vérifier. Pour une réception en cours, précisez le lieu de livraison." },
+        { title: "Vous avez déjà un devis", text: "Ajoutez la référence affichée après l’envoi de votre demande ou celle de votre devis. Dites-nous quel point vous souhaitez vérifier." },
         { title: "Vous souhaitez voir l’atelier", text: "Les visites à Marrakech se font sur rendez-vous. Contactez-nous pour convenir d’une date." },
       ],
       nextTitle: "Vous avez déjà une idée de table ?",
@@ -127,10 +127,10 @@ export const publicPageCopy = {
     delivery: {
       title: "Table delivery across Morocco and abroad",
       meta: "Plan delivery for your Benzart Decor walnut table. Find out about timing in Morocco, assembly in Marrakech and the details needed for international shipping.",
-      intro: "Tell us where your table needs to go. The destination, approximate table size and access to the room help us work out the delivery arrangements for your PDF quote.",
+      intro: "Start with the city where the table will go. Check the route to the room and tell us about any tight spots. That helps us plan the delivery and work out the cost for your quote.",
       jump: "Prepare for delivery",
       jumps: ["Within Morocco", "International shipping", "Details to share"],
-      photoAlt: "Overhead view of the long Rive transparente walnut top with chairs around it",
+      photoAlt: "A person positions a chair beside a wood and resin dining table",
       destinationsTitle: "Where will you receive your table?",
       destinations: [
         { title: "Delivery within Morocco", text: "We deliver across Morocco. {{moroccoTiming}} We can arrange assembly in Marrakech. Elsewhere in Morocco, we can guide you remotely, or you can work with an installer of your choice." },
@@ -142,10 +142,10 @@ export const publicPageCopy = {
       prepare: [
         { title: "Destination and handover", text: "Give us the city and country. Let us know if someone else will receive the table." },
         { title: "Table design and size", text: "Name the model or describe the tabletop you have in mind and give us its approximate dimensions." },
-        { title: "Access to the room", text: "Tell us which floor it’s on and mention a lift, narrow doorways or turns on the stairs. Measurements or a photo can help." },
+        { title: "Access to the room", text: "Tell us which floor the room is on and measure the narrowest point along the route. A photo of a turn on the stairs or the lift helps us plan how to bring the table in." },
       ],
       priceTitle: "Where to find the delivery cost",
-      priceText: "A model page shows the estimate in MAD for the table in your selected size, {{estimateLabel}}. The PDF quote confirms the finish. {{quoteFees}}",
+      priceText: "The model page tells you whether the price shown includes delivery and which options it applies to. {{quoteFees}}",
       nextTitle: "Share your delivery destination",
       nextText: "If you’ve chosen a table, open its model page to send your choices with the request. You can also send us your project with the delivery city and country.",
       nextAction: "Tell us about your project",
@@ -154,7 +154,7 @@ export const publicPageCopy = {
     contact: {
       title: "Contact the Benzart Decor workshop",
       meta: "Contact the Benzart Decor workshop in Marrakech about a custom walnut table, delivery arrangements or an existing quote.",
-      intro: "For questions about a table, delivery or an existing quote, choose how you’d like to reach the workshop in Marrakech.",
+      intro: "Get in touch to check a table size, plan a delivery or ask about a quote. You can visit our Marrakech workshop by appointment.",
       methods: [
         { title: "WhatsApp", text: "Message us here if you’d like to share a photo, a sketch or a detail about your room.", action: "Message us on WhatsApp" },
         { title: "Phone", text: "Call to speak to us about your table or its delivery.", action: "Call the workshop" },
@@ -164,7 +164,7 @@ export const publicPageCopy = {
       prepareTitle: "What to put in your first message",
       prepare: [
         { title: "You’re choosing a table", text: "Share the design or shape you like, the approximate dimensions and the delivery city. A photo of the room or an inspiration image can help." },
-        { title: "You already have a quote", text: "Include your quote reference and the detail you want us to check. If delivery is underway, tell us where the table is going." },
+        { title: "You already have a quote", text: "Include the reference shown after you sent your request or the one on your quote. Tell us what you’d like us to check." },
         { title: "You’d like to visit the workshop", text: "Visits in Marrakech are by appointment. Contact us to arrange a date." },
       ],
       nextTitle: "Have a table in mind?",
@@ -197,10 +197,10 @@ export const publicPageCopy = {
     delivery: {
       title: "توصيل طاولتك داخل المغرب وإلى الخارج",
       meta: "تعرّف على مدة التوصيل داخل المغرب وخيارات التركيب في مراكش والمعلومات اللازمة لتحديد تكلفة شحن طاولتك إلى الخارج.",
-      intro: "أخبرنا أين تريد استلام الطاولة. تساعدنا الوجهة والمقاسات التقريبية وطريقة الوصول إلى الغرفة على تحديد ترتيبات التوصيل في عرض السعر.",
+      intro: "ابدأ بالمدينة التي ستوضع فيها الطاولة. تحقّق من الطريق إلى الغرفة وأخبرنا عن أي ممر ضيّق. تساعدنا هذه المعلومات على ترتيب التوصيل وتحديد تكلفته في عرض السعر.",
       jump: "جهّز معلومات التوصيل",
       jumps: ["داخل المغرب", "الشحن الدولي", "معلومات التوصيل"],
-      photoAlt: "منظر من الأعلى لسطح طاولة طويلة من خشب الجوز تحيط بها الكراسي",
+      photoAlt: "شخص يرتّب كرسياً بجوار طاولة طعام من الخشب والراتنج",
       destinationsTitle: "أين ستستلم طاولتك؟",
       destinations: [
         { title: "التوصيل داخل المغرب", text: "نوصّل إلى جميع أنحاء المغرب. {{moroccoTiming}} يمكننا تركيب الطاولة في مراكش. وفي المدن الأخرى، يمكننا إرشادك عن بُعد أو يمكنك الاستعانة بحرفي تختاره." },
@@ -212,10 +212,10 @@ export const publicPageCopy = {
       prepare: [
         { title: "الوجهة والاستلام", text: "اذكر المدينة والبلد، وأخبرنا إذا كان شخص آخر سيستلم الطاولة." },
         { title: "التصميم والمقاسات", text: "اذكر اسم التصميم أو صِف شكل سطح الطاولة الذي تفضّله، وأضف المقاسات التقريبية." },
-        { title: "الوصول إلى الغرفة", text: "اذكر الطابق وما إذا كان المبنى يضم مصعداً، وأشر إلى الأبواب الضيقة وانعطافات الدرج. يمكن أن تساعدنا القياسات أو صورة للممر." },
+        { title: "الوصول إلى الغرفة", text: "اذكر الطابق وقِس أضيق نقطة في الطريق إلى الغرفة. تساعد صورة لمنعطف الدرج أو المصعد في ترتيب إدخال الطاولة." },
       ],
       priceTitle: "أين تجد تكلفة التوصيل؟",
-      priceText: "يعرض السعر التقديري بالدرهم المغربي ثمن الطاولة بالمقاسات المختارة، {{estimateLabel}}. يؤكّد عرض السعر بصيغة PDF التشطيب. {{quoteFees}}",
+      priceText: "توضّح صفحة الطاولة ما إذا كان السعر المعروض يشمل التوصيل ولأي مواصفات ينطبق. {{quoteFees}}",
       nextTitle: "أرسل لنا وجهة التوصيل",
       nextText: "إذا اخترت طاولة، افتح صفحتها لإرسال المقاسات والتشطيب مع الطلب. ويمكنك أيضاً إرسال فكرة مشروعك مع مدينة الاستلام وبلدها.",
       nextAction: "أرسل فكرة مشروعك",
@@ -224,7 +224,7 @@ export const publicPageCopy = {
     contact: {
       title: "تواصل مع ورشة بنزرت ديكور",
       meta: "تواصل مع ورشة بنزرت ديكور في مراكش للاستفسار عن طاولة حسب المقاس أو التوصيل أو متابعة عرض سعر.",
-      intro: "هل لديك سؤال عن طاولة أو توصيل أو عرض سعر؟ اختر الطريقة المناسبة للتواصل مع الورشة في مراكش.",
+      intro: "راسلنا للتحقق من المقاسات أو لترتيب التوصيل أو للاستفسار عن عرض سعر. تستقبلك الورشة في مراكش بموعد مسبق.",
       methods: [
         { title: "واتساب", text: "راسلنا إذا أردت إرسال صورة أو رسم أو توضيح أحد تفاصيل الغرفة.", action: "راسلنا عبر واتساب" },
         { title: "الهاتف", text: "اتصل بنا للتحدث مباشرةً عن طاولتك أو ترتيبات استلامها.", action: "اتصل بالورشة" },
@@ -234,7 +234,7 @@ export const publicPageCopy = {
       prepareTitle: "ماذا تذكر في رسالتك الأولى؟",
       prepare: [
         { title: "تختار طاولة", text: "اذكر التصميم أو الشكل الذي يعجبك، والمقاسات التقريبية، ومدينة التوصيل. قد تساعد صورة الغرفة أو صورة لتصميم يعجبك." },
-        { title: "لديك عرض سعر", text: "اذكر رقم مرجع العرض والتفصيل الذي ترغب في مراجعته. إذا كنت تتابع توصيلاً جارياً، اذكر مكان الاستلام." },
+        { title: "لديك عرض سعر", text: "اذكر المرجع الذي ظهر بعد إرسال طلبك أو المرجع الموجود في عرض السعر. أخبرنا بالتفصيل الذي تريد مراجعته." },
         { title: "ترغب في زيارة الورشة", text: "تتم زيارة الورشة في مراكش بموعد مسبق. تواصل معنا للاتفاق على موعد." },
       ],
       nextTitle: "هل لديك فكرة عن طاولتك؟",

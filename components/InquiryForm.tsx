@@ -144,7 +144,7 @@ export function InquiryForm({
       }}
     >
       <label>
-        <span>{copy.phone}</span>
+        <span id={hintId + "-phone-label"}>{copy.phone}</span>
         <small id={hintId + "-phone"}>{copy.phoneHint}</small>
         <input
           ref={phoneInput}
@@ -155,21 +155,22 @@ export function InquiryForm({
           required
           maxLength={35}
           placeholder="+212 …"
+          aria-labelledby={hintId + "-phone-label"}
           aria-invalid={error?.field === "phone" || undefined}
           aria-describedby={hintId + "-phone" + (error?.field === "phone" ? " " + hintId + "-error" : "")}
         />
         {error?.field === "phone" && <small role="alert" className="inquiryFieldError" id={hintId + "-error"}>{error.message}</small>}
       </label>
       <label>
-        <span>{project ? copy.projectNote : copy.modelNote}</span>
+        <span id={hintId + "-note-label"}>{project ? copy.projectNote : copy.modelNote}</span>
         <small id={hintId + "-note"}>{project ? copy.projectNoteHint : copy.modelNoteHint}</small>
-        <textarea name="note" maxLength={1500} rows={4} aria-describedby={hintId + "-note"} />
+        <textarea name="note" maxLength={1500} rows={4} aria-labelledby={hintId + "-note-label"} aria-describedby={hintId + "-note"} />
       </label>
       {project && (
         <label>
-          <span>{copy.dimensions}</span>
+          <span id={hintId + "-dimensions-label"}>{copy.dimensions}</span>
           <small id={hintId + "-dimensions"}>{copy.dimensionsHint}</small>
-          <input name="measurements" maxLength={200} aria-describedby={hintId + "-dimensions"} />
+          <input name="measurements" maxLength={200} aria-labelledby={hintId + "-dimensions-label"} aria-describedby={hintId + "-dimensions"} />
         </label>
       )}
       <label className="uploadLabel">

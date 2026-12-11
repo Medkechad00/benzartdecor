@@ -2,7 +2,7 @@
   "fr": {
     "eyebrow": "Atelier de Marrakech",
     "title": "Tables en noyer massif sur mesure",
-    "intro": "Choisissez un plateau aux bords naturels ou une composition en noyer et résine. Nous fabriquons votre table à Marrakech, aux dimensions de votre pièce.",
+    "intro": "Tables à manger et tables basses en noyer, fabriquées sur mesure à Marrakech. Découvrez les finitions et préparez votre devis selon vos dimensions.",
     "primary": "Voir les tables à manger",
     "secondary": "Voir les tables basses",
     "collections": "Pour la salle à manger ou le salon",
@@ -36,22 +36,30 @@
     "abroad": "**Puis-je commander depuis l’étranger ?** Oui. Nous pouvons livrer à un proche au Maroc ou expédier votre table dans votre pays. Pour une livraison internationale, nous confirmons le coût et le délai selon la destination.",
     "assembly": "**Comment se passe le montage ?** À Marrakech, notre équipe peut assurer le montage. Ailleurs au Maroc, nous pouvons vous guider à distance ou vous pouvez faire appel à un artisan de votre choix.",
     "project": "Vous avez déjà une idée de table ?",
-    "projectIntro": "Envoyez-nous une photo, un croquis ou les dimensions que vous avez en tête. Nous étudierons votre projet avec vous.",
+    "projectIntro": "Un croquis, une photo ou quelques mesures suffisent pour commencer. Dites-nous ce que vous attendez de la table dans votre pièce.",
     "projectLink": "Présenter mon projet",
-    "back": "Revoir les modèles",
+    "back": "Revoir les collections",
+    "photoAlt": {
+      "hero": "Table à manger aux bords naturels traversée par une bande de résine verte",
+      "dining": "Table à manger en bois et résine sombre entourée de chaises en bois",
+      "coffee": "Table basse ronde en bois et résine verte",
+      "orderDining": "Table à manger en bois entourée de chaises à assise claire",
+      "orderCoffee": "Deux tables basses en bois et résine rouge",
+      "faq": "Table à manger en bois et résine sombre éclairée par le soleil"
+    },
     "sectionIntros": {
-      "collections": "Pour les repas, partez du nombre de convives. Pour le salon, partez de la place disponible devant le canapé.",
+      "collections": "Pour la salle à manger, pensez aux chaises et au recul nécessaire pour se lever. Pour le salon, mesurez la place devant le canapé.",
       "steps": "Vous validez les dimensions et le devis avant que l’atelier commence à travailler le bois.",
       "clients": "Une fois la table installée, on voit la place qu’elle prend dans la pièce. Nos clients racontent comment ils la vivent au quotidien.",
-      "faq": "Votre plateau aura-t-il le même veinage que sur la photo ? Qui s’occupe du montage ? Retrouvez ici les réponses de l’atelier.",
+      "faq": "Retrouvez les réponses de l’atelier sur le veinage, le devis et le délai de livraison.",
       "selected": "Observez le dessin du bord naturel, la jonction entre le bois et la résine claire, puis le contraste de la résine fumée.",
-      "guides": "Comparez les plateaux pour préparer votre budget, puis vérifiez la place pour les chaises et le piètement."
+      "guides": "Mesurez la place autour de la table, comparez les plateaux et préparez le budget de votre projet."
     }
   },
   "en": {
     "eyebrow": "Marrakech workshop",
     "title": "Solid walnut tables, made to measure",
-    "intro": "Choose a natural-edge top or a combination of walnut and resin. We make your table in Marrakech to fit your space.",
+    "intro": "Explore made-to-measure walnut dining and coffee tables from our Marrakech workshop. Choose a design, check your measurements and request a quote.",
     "primary": "Explore dining tables",
     "secondary": "Explore coffee tables",
     "collections": "For the dining room or the living room",
@@ -85,22 +93,30 @@
     "abroad": "**Can I order from abroad?** Yes. We can deliver to someone in Morocco or ship the table to your country. For international delivery, we confirm the cost and timing for your destination.",
     "assembly": "**How does assembly work?** In Marrakech, our team can assemble your table. Elsewhere in Morocco, we can guide you remotely, or you can use a local professional of your choice.",
     "project": "Have a table in mind?",
-    "projectIntro": "Send us a photo, a sketch or the dimensions you have in mind. We’ll work through the details with you.",
+    "projectIntro": "A sketch, a photo or a few measurements will get us started. Tell us where the table will go and how you’ll use it.",
     "projectLink": "Tell us about your project",
-    "back": "Browse the tables",
+    "back": "Back to the collections",
+    "photoAlt": {
+      "hero": "Live-edge dining table with a green resin river",
+      "dining": "Wood and dark resin dining table surrounded by wooden chairs",
+      "coffee": "Round wood and green resin coffee table",
+      "orderDining": "Wooden dining table surrounded by chairs with light seats",
+      "orderCoffee": "Two wood and red resin coffee tables",
+      "faq": "Sunlight on a wood and dark resin dining table"
+    },
     "sectionIntros": {
-      "collections": "For a dining table, start with how many people you seat. For a coffee table, start with the space in front of your sofa.",
+      "collections": "For a dining table, allow room for chairs to pull out. For a coffee table, measure the space in front of your sofa.",
       "steps": "You approve the dimensions and the quote before our workshop starts shaping the wood.",
       "clients": "See how each table fits into the room, and hear from the people who use it every day.",
-      "faq": "Will the grain match the photo? Who assembles the table? Find the workshop’s answers below.",
+      "faq": "Find out how the grain can vary, when the quote is confirmed and how long delivery usually takes.",
       "selected": "Look at the grain along the natural edge, where the wood meets the clear resin, and how smoked resin changes the contrast.",
-      "guides": "Compare tabletops to plan your budget, then check the space for your chairs and the table legs."
+      "guides": "Measure the space around your table, compare tabletop finishes and work out a budget for your project."
     }
   },
   "ar": {
     "eyebrow": "ورشتنا في مراكش",
     "title": "طاولات من خشب الجوز الصلب حسب الطلب",
-    "intro": "اختر سطحاً بحواف الخشب الطبيعية أو تصميماً يجمع بين الجوز والراتنج. نصنع طاولتك في مراكش بالمقاسات التي تناسب مساحتك.",
+    "intro": "اكتشف طاولات الطعام والقهوة من خشب الجوز، نصنعها حسب المقاس في مراكش. اختر التصميم والمقاسات وجهّز طلب عرض السعر.",
     "primary": "اكتشف طاولات الطعام",
     "secondary": "اكتشف طاولات القهوة",
     "collections": "لغرفة الطعام أو الصالون",
@@ -134,16 +150,24 @@
     "abroad": "**هل يمكنني الطلب من خارج المغرب؟** نعم. يمكننا توصيل الطاولة إلى أحد أقاربك داخل المغرب أو شحنها إلى بلدك. ونؤكد تكلفة الشحن الدولي ومدته حسب الوجهة.",
     "assembly": "**كيف يتم تركيب الطاولة؟** في مراكش، يمكن لفريقنا تركيبها. وفي باقي مدن المغرب، يمكننا إرشادك عن بُعد أو يمكنك الاستعانة بحرفي تختاره.",
     "project": "هل لديك تصميم معيّن في بالك؟",
-    "projectIntro": "أرسل إلينا صورة أو رسماً أولياً أو المقاسات التي تفكّر فيها، وسندرس معك تفاصيل طاولتك.",
+    "projectIntro": "يكفي رسم أو صورة أو بعض المقاسات للبدء. أخبرنا أين ستضع الطاولة وكيف ستستخدمها.",
     "projectLink": "أرسل فكرة مشروعك",
-    "back": "تصفّح الطاولات",
+    "back": "العودة إلى المجموعات",
+    "photoAlt": {
+      "hero": "طاولة طعام بحواف خشبية طبيعية يتوسطها شريط من الراتنج الأخضر",
+      "dining": "طاولة طعام من الخشب والراتنج الداكن تحيط بها كراسٍ خشبية",
+      "coffee": "طاولة قهوة مستديرة من الخشب والراتنج الأخضر",
+      "orderDining": "طاولة طعام خشبية تحيط بها كراسٍ بمقاعد فاتحة اللون",
+      "orderCoffee": "طاولتا قهوة من الخشب والراتنج الأحمر",
+      "faq": "ضوء الشمس على طاولة طعام من الخشب والراتنج الداكن"
+    },
     "sectionIntros": {
-      "collections": "لطاولة الطعام، ابدأ بعدد الأشخاص حولها. ولطاولة القهوة، قِس المساحة المتاحة أمام الأريكة.",
+      "collections": "لطاولة الطعام، اترك مساحة لسحب الكراسي والنهوض. ولطاولة القهوة، قِس الفراغ أمام الأريكة.",
       "steps": "تعتمد المقاسات وعرض السعر قبل أن نبدأ تشكيل الخشب في الورشة.",
       "clients": "شاهد كيف تبدو كل طاولة في مكانها، واقرأ تجربة أصحابها بعد استخدامها يومياً.",
-      "faq": "هل ستكون عروق الخشب مطابقة للصورة؟ ومن يتولى التركيب؟ إليك أجوبة الورشة.",
+      "faq": "تعرّف إلى ما يتغيّر في عروق الخشب ومتى يتأكد السعر وكم يستغرق التوصيل عادةً.",
       "selected": "لاحظ عروق الخشب عند الحافة الطبيعية، والتقاء الجوز بالراتنج الشفاف، ثم التباين الذي يضيفه الراتنج الدخاني.",
-      "guides": "قارن أسطح الطاولات لتقدير الميزانية، ثم تحقّق من المساحة اللازمة للكراسي وأرجل الطاولة."
+      "guides": "قِس المساحة حول الطاولة وقارن تشطيبات الأسطح وحدّد ميزانية مشروعك."
     }
   }
 }

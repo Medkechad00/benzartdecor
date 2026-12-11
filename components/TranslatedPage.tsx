@@ -85,7 +85,7 @@ export async function translatedMeta(lang: Lang, props: Props) {
   if (r.kind === "model") {
     const c = r.model.config.translations![lang]!;
     return meta(
-      r.model.name + " · " + c.title,
+      c.title.startsWith(r.model.name) ? c.title : r.model.name + " · " + c.title,
       c.description,
       r.path,
       modelLinks(r.model),

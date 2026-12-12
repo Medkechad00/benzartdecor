@@ -122,14 +122,14 @@ export async function EditorialGuide({ lang, id, page, preview = false }: {
   }).toString() : "";
   const comparisonOrder = comparisonExample && example.id === clear?.id ? [1, 0] : [0, 1];
   const dimensionCategory = id === "coffeeGuide" ? "tables-basses" : id === "guide" ? "tables-a-manger" : undefined;
-  const names = [...new Set([...comparisonModels, pictured].flatMap((model) => model ? [model.name] : []))];
+  const names = [...new Set([...comparisonModels, pictured].flatMap((model) => model ? [model.name] : []).concat(["Rive transparente", "Ronde fumée"]))];
   const pattern = lang === "ar" && names.length
-    ? new RegExp("(" + names.map((name) => name.replace(/[.*+?^{}$()|[\]\\]/g, "\\$&")).join("|") + ")", "g")
+    ? new RegExp("(" + names.map((name) => name.replace(/[.*+?^{}$()|[\]\\]/g, "\\$&")).concat(["\\d+(?:\\s*×\\s*\\d+)*(?:%|٪)?"]).join("|") + ")", "g")
     : undefined;
   function prose(value: string) {
     if (lang === "fr") return value.replace(/ (?=[?!])/g, "\u202f");
     return pattern ? value.split(pattern).map((part, index) => index % 2
-      ? <bdi className="guideModelName" key={index}>{part}</bdi> : part) : value;
+      ? <bdi dir="ltr" className="guideModelName" key={index}>{part}</bdi> : part) : value;
   }
 
   return <article className={`wrap editorialPage editorialGuide editorialGuide-${id ?? "article"}`} lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} data-text-only={textOnly || undefined}>
@@ -192,6 +192,9 @@ export async function EditorialGuide({ lang, id, page, preview = false }: {
           <div className="editorialChapterCopy">
             <SectionTitle>{prose(section.title)}</SectionTitle>
             <EditorialSectionBody section={section} renderText={prose} />
+            {section.links && <div className="editorialActions guideSectionLinks">
+              {section.links.map((link) => <EditorialLink key={link.href} href={link.href} lang={lang}>{prose(link.label)}</EditorialLink>)}
+            </div>}
           </div>
           <figure className="guideOpeningFigure">
             <GuidePhotoFrame photo={page.photo} preview={preview} />
@@ -199,7 +202,11 @@ export async function EditorialGuide({ lang, id, page, preview = false }: {
               href={tablePath(example, lang)} /></figcaption>}
           </figure>
         </section>
-        : <EditorialChapter key={section.id} section={section} renderText={prose} />)}
+        : <EditorialChapter key={section.id} section={section} renderText={prose}>
+            {section.links && <div className="editorialActions guideSectionLinks">
+              {section.links.map((link) => <EditorialLink key={link.href} href={link.href} lang={lang}>{prose(link.label)}</EditorialLink>)}
+            </div>}
+          </EditorialChapter>)}
     </div>
 
     <section className="editorialNext">
@@ -210,7 +217,7 @@ export async function EditorialGuide({ lang, id, page, preview = false }: {
       {closingAdvice
         ? <h3 className="sectionTitle editorialDecisionTitle"><span className="sectionHighlight">{prose(page.next.title)}</span></h3>
         : <SectionTitle>{prose(page.next.title)}</SectionTitle>}
-      <div><p>{prose(page.next.text)}</p><div className="editorialActions">
+      <div>{page.next.text && <p>{prose(page.next.text)}</p>}<div className="editorialActions">
         {cta && (dimensionCategory && !preview
           ? <ReturnGuide lang={lang} category={dimensionCategory} fallback={{ href: cta, label: prose(page.next.action) }} />
           : <EditorialLink lang={lang} href={cta} direction="end" className="guideReturn">{prose(page.next.action)}</EditorialLink>)}

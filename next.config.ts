@@ -1,13 +1,17 @@
 import { statSync } from "node:fs";
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
-import { localComponentReview } from "./lib/publication";
+import { localComponentReview, localReview } from "./lib/publication";
 const live =
   process.env.SITE_LIVE === "true" && process.env.VERCEL_ENV !== "preview";
 const project = process.env.SUPABASE_URL
   ? new URL(process.env.SUPABASE_URL).origin
   : "";
 const config: NextConfig = {
+  // The isolated audit can avoid persistent caches when the workstation disk is constrained.
+  ...(process.env.BENZART_AUDIT_NO_CACHE === "true" && localReview({ ...process.env, SITE_LIVE: "false" }) && {
+    webpack(webpackConfig) { webpackConfig.cache = false; return webpackConfig; },
+  }),
   ...(localComponentReview(process.env) && {
     distDir: ".local/next-component-review",
     typescript: { tsconfigPath: "tsconfig.component-review.json" },

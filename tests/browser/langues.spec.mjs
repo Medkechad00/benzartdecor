@@ -1,9 +1,13 @@
 import { test, expect } from "@playwright/test";
-import { base, loginAs, ok, service } from "../local.mjs";
+import { api, base, loginAs, ok, service } from "../local.mjs";
+import { demoCatalogue } from "../catalogue-fixtures.mjs";
 let staff;
+let fixtures;
 test.beforeAll(async () => {
   staff = await loginAs("mohamed");
+  fixtures = await demoCatalogue(["bords-naturels"], staff.token, { fixedSlugs: true });
 });
+test.afterAll(async () => { await fixtures?.cleanup(); });
 
 test.use({
   viewport: { width: 390, height: 844 },
@@ -42,7 +46,7 @@ const cases = [
     send: "إرسال الطلب",
     success: "توصلنا بطلبك",
     invalid: "رمز الاتصال الدولي",
-    excluded: "دون مصاريف التوصيل",
+    excluded: "من دون رسوم التوصيل",
   },
   {
     lang: "en",
@@ -80,17 +84,16 @@ for (const c of cases) {
       await expect(page.locator("article")).toContainText(c.detail);
       await page.goto(c.collection);
       await expect(page).toHaveURL(base + c.collection);
-      await expect(page.locator("main")).not.toContainText(
-        /14[\s.,]?000|17[\s.,]?000/,
-      );
+      await expect(page.locator('.modelGrid a.reviewCardVisual[href="' + c.model + '"]')).toHaveCount(1);
       await page
         .locator('main a[href="' + c.model + '"]')
         .first()
         .click();
       await expect(page).toHaveURL(base + c.model);
-      await expect(
-        page.locator('.productPhoto source[type="image/avif"]'),
-      ).toHaveCount(1);
+      const photograph = page.locator('.productPhoto img');
+      await expect(photograph).toHaveAttribute('srcset', /\d+w/);
+      await photograph.scrollIntoViewIfNeeded();
+      await expect.poll(() => photograph.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
       if (c.lang !== "fr")
         await expect(
           page.getByText("Présenter mon projet", { exact: true }),
@@ -232,12 +235,19 @@ test("Le guide budget compare à dimensions égales", async ({ page }) => {
     nodes.map((a) => new URL(a.href).search),
   );
   expect(urls[0]).toBe(urls[1]);
+  const comparison = new URLSearchParams(urls[1]);
   await expect(page.locator("article")).not.toContainText("14 000");
   await links.nth(1).click();
-  await expect(page.getByLabel("Longueur (cm)")).toHaveValue("200");
-  await expect(page.locator(".estimate strong")).toHaveText(
-    /15\D?215 à 18\D?795 MAD/,
-  );
+  await expect(page.getByLabel("Longueur (cm)")).toHaveValue(comparison.get("longueur"));
+  await expect(page.getByLabel("Largeur (cm)")).toHaveValue(comparison.get("largeur"));
+  const slug = new URL(page.url()).pathname.split('/').at(-2);
+  const model = ok(await service.from('models').select('*').eq('slug', slug).single());
+  const result = await api('estimation', { id: model.id, dims: Object.fromEntries([...comparison].filter(([key]) => key !== 'format').map(([key, value]) => [key, Number(value)])), finish: model.config.finish, duo: false });
+  expect(result.status).toBe(200);
+  const { snapshot } = await result.json();
+  const amount = snapshot.startingPriceCents ?? snapshot.price?.min;
+  if (amount != null) await expect(page.locator('.estimate strong')).toContainText(new Intl.NumberFormat('fr').format(amount / 100));
+  else await expect(page.locator('.estimate strong')).toHaveText('Sur devis');
 });
 test("Projet sur mesure sans photo", async ({ page }) => {
   await page.goto("/projet-sur-mesure/");

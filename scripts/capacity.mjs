@@ -24,7 +24,8 @@ const profiles = {
 };
 const deadline = 10000;
 const note = "Recette capacité " + randomUUID();
-const headers = process.env.BENZART_TEST_PROXY === "true" ? { "x-vercel-forwarded-for": "192.0.2.54" } : {};
+const headers = process.env.BENZART_TEST_PROXY === "netlify" ? { "x-nf-client-connection-ip": "192.0.2.54" }
+  : process.env.BENZART_TEST_PROXY === "true" ? { "x-vercel-forwarded-for": "192.0.2.54" } : {};
 
 async function sample(profile, run) {
   const start = performance.now();

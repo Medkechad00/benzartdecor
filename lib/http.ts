@@ -5,7 +5,7 @@ import {
   timingSafeEqual,
   randomBytes,
 } from "node:crypto";
-import { isIP } from "node:net";
+import { netlifyRuntime, trustedRequestAddress } from "./request-network.mjs";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { internal, Problem, origin, review } from "./db";
@@ -119,13 +119,11 @@ const limits = {
   decodages: { hits: 24, seconds: 600 },
 };
 export async function quota(req: Request, kind: keyof typeof limits) {
-  const forwarded = process.env.VERCEL === "1"
-    ? req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()
-    : undefined;
+  const forwarded = trustedRequestAddress(req);
   // An untrusted or unavailable address shares a bounded fallback window.
-  const network = forwarded && isIP(forwarded)
+  const network = forwarded
     ? forwarded
-    : review && process.env.VERCEL !== "1" ? "local" : "unknown";
+    : review && process.env.VERCEL !== "1" && !netlifyRuntime() ? "local" : "unknown";
   const { hits, seconds } = limits[kind];
   const { data, error } = await internal("intake").rpc("take_request_quota", {
     p_bucket: sign(kind + ":" + network),

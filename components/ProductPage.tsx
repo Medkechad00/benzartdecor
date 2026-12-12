@@ -9,6 +9,7 @@ import { EditorialLink } from "./EditorialLink";
 import { PurchaseFaqs } from "./PurchaseFaqs";
 import { orderConditions } from "@/lib/order-content-data";
 import { conditionText } from "@/lib/order-content";
+import { ModelStory } from "./ModelStory";
 
 export async function ProductPage({ model, models, lang = "fr" }: {
   model: Model;
@@ -40,6 +41,7 @@ export async function ProductPage({ model, models, lang = "fr" }: {
         duo={models.find((item) => isDuoPartner(model, item)) ?? null}
         initial={estimate(model, { id: model.id, dims: reference, finish, duo: false }, live)}
       />
+      <ModelStory model={model} lang={lang} />
       {suggestions.length > 0 && (
         <section className="productRelated">
           <SectionTitle>{copy.relatedTitle}</SectionTitle>

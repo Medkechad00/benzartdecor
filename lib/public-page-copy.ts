@@ -264,3 +264,79 @@ export const publicPageCopy = {
     },
   },
 } satisfies Record<Language, PublicPageCopy>;
+
+/** Approved access checklist; #access remains the entry anchor. */
+export const deliveryAccessCopy = {
+  "fr": {
+    "title": "La table passera-t-elle par la porte ou l’escalier ?",
+    "intro": "Suivez le trajet depuis l’entrée du bâtiment jusqu’à la pièce. Relevez les points étroits et les endroits où il faudra tourner, y compris à l’arrivée dans la pièce.",
+    "items": [
+      {
+        "title": "Portes et couloirs",
+        "text": "Relevez la largeur libre avec la porte ouverte. Notez la hauteur si une ouverture est basse ou si le trajet comporte un obstacle."
+      },
+      {
+        "title": "Escalier",
+        "text": "Indiquez l’étage, la largeur au point le plus étroit et l’espace disponible sur les paliers. Photographiez les virages serrés."
+      },
+      {
+        "title": "Ascenseur",
+        "text": "Relevez les dimensions de l’ouverture et de la cabine. Notez aussi l’espace pour manœuvrer devant la porte."
+      },
+      {
+        "title": "Dernier passage",
+        "text": "Prenez une photo de l’entrée de la pièce et signalez les meubles, rampes ou autres éléments fixes qui réduisent l’espace."
+      }
+    ],
+    "after": "Envoyez ces mesures avec le modèle envisagé et la ville de livraison. L’atelier pourra examiner le trajet avec vous avant la validation du devis. En cas de doute sur un virage, prenez une photo de chaque côté du passage.",
+    "action": "Préparer ma demande de devis"
+  },
+  "en": {
+    "title": "Will my table fit through the door or up the stairs?",
+    "intro": "Follow the entire route from the building entrance to the room. Note the tightest points and any turns, including the final turn into the room.",
+    "items": [
+      {
+        "title": "Doors and hallways",
+        "text": "Measure the clear width with the door open. Note the height if there’s a low opening or an obstruction."
+      },
+      {
+        "title": "Stairs",
+        "text": "Tell us the floor, the width at the narrowest point and the space on the landings. Photograph tight turns."
+      },
+      {
+        "title": "Lift",
+        "text": "Measure both the door opening and the inside of the lift. Note the space available to manoeuvre outside it."
+      },
+      {
+        "title": "Final doorway",
+        "text": "Take a photo of the room entrance and flag any furniture, handrails or fixed features that limit the space."
+      }
+    ],
+    "after": "Send the measurements with your preferred model and delivery city. The workshop can review the route with you before you approve the quote. If you’re unsure about a turn, take a photo from each side.",
+    "action": "Prepare my quote request"
+  },
+  "ar": {
+    "title": "هل تمرّ الطاولة عبر الباب أو الدرج؟",
+    "intro": "تتبّع المسار كاملاً من مدخل المبنى إلى الغرفة. سجّل أضيق النقاط والأماكن التي تحتاج فيها الطاولة إلى الدوران، بما فيها المنعطف الأخير عند دخول الغرفة.",
+    "items": [
+      {
+        "title": "الأبواب والممرات",
+        "text": "قِس العرض المتاح والباب مفتوح. وسجّل الارتفاع إذا كانت الفتحة منخفضة أو كان هناك عائق."
+      },
+      {
+        "title": "الدرج",
+        "text": "اذكر الطابق، وعرض أضيق نقطة، والمساحة المتاحة عند بسطات الدرج. وصوّر المنعطفات الضيّقة."
+      },
+      {
+        "title": "المصعد",
+        "text": "قِس فتحة الباب والأبعاد الداخلية للمصعد، وانتبه أيضاً إلى المساحة المتاحة للحركة أمامه."
+      },
+      {
+        "title": "مدخل الغرفة",
+        "text": "صوّر المدخل واذكر أي أثاث أو درابزين أو عناصر ثابتة تقلّل المساحة المتاحة."
+      }
+    ],
+    "after": "أرسل هذه القياسات مع اسم النموذج الذي تفكّر فيه ومدينة التوصيل. يمكن للورشة مراجعة المسار معك قبل تأكيد عرض السعر. وإذا كنت غير متأكد من أحد المنعطفات، فالتقط صورة من كل جهة.",
+    "action": "حضّر طلب عرض السعر"
+  }
+} satisfies Record<Language, { title: string; intro: string; items: {title: string; text: string}[]; after: string; action: string }>;

@@ -1,6 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { base as localBase, client, loginAs, ok, service } from "../local.mjs";
+import { demoCatalogue } from "../catalogue-fixtures.mjs";
+let fixtures;
+test.beforeAll(async () => { const { token } = await loginAs("mohamed"); fixtures = await demoCatalogue(["bords-naturels"], token, { fixedSlugs: true }); });
+test.afterAll(async () => { await fixtures?.cleanup(); });
 
 const base = process.env.ORDER_TEST_URL || localBase;
 if (new URL(base).hostname !== "127.0.0.1") throw Error("Recette des conditions locale uniquement.");

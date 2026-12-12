@@ -124,7 +124,12 @@ test("Devis · estimation sur devis et frais de livraison inconnus ou à zéro",
     await expect(page.locator(".quotePaper")).toHaveAttribute("dir", "rtl");
     await expect(total(page, "التوصيل")).toHaveText(new Intl.NumberFormat("ar").format(0) + " MAD");
     await expect(total(page, "المجموع")).toHaveText(new Intl.NumberFormat("ar").format(8000) + " MAD");
+    await expect(total(page, "المجموع").locator('bdi')).toHaveAttribute('dir', 'ltr');
     await expect(page.locator(".quotePaper")).toContainText("مراكش خلال أربعة أسابيع");
+    await page.emulateMedia({ media: "print" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.pdf({ path: ".local/editorial-audit/devis-ar.pdf", format: "A4", preferCSSPageSize: true });
+    await page.emulateMedia({ media: "screen" });
     expect(ok(await service.from("inquiries").select("snapshot").eq("id", inquiry.id).single()).snapshot).toEqual(inquiry.snapshot);
     await page.goto(dossierPath(inquiry.reference));
     await expect(page.locator(".deskEstimate")).toContainText("Sur devis");

@@ -200,7 +200,7 @@ export function Product({
       </header>
 
       {gallery && (
-        <figure className={c.images.length > 1 ? "productGallery multiple" : "productGallery"}>
+        <figure id="galerie" tabIndex={-1} className={c.images.length > 1 ? "productGallery multiple" : "productGallery"}>
           <div className="productPhoto" data-view={photo + 1}>
             <Image
               src={source(photo)}

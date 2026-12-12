@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
-import { api, base, loginAs, ok, service } from "../local.mjs";
+import { api, base, loginAs, ok, service, localContainer } from "../local.mjs";
 import { models } from "../../supabase/demo/catalogue.mjs";
 
 test("Recette mobile · tarif au seuil, hors plage, WhatsApp, demande et PDF", async ({ page, context }) => {
@@ -118,7 +118,7 @@ test("Recette mobile · tarif au seuil, hors plage, WhatsApp, demande et PDF", a
   } finally {
     model.status = "retire";
     await save();
-    execFileSync("docker", ["exec", "-i", "supabase_db_benzart-decor-v1", "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres"], {
+    execFileSync("docker", ["exec", "-i", localContainer, "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres"], {
       input: "begin; delete from public.inquiries where model_id='" + id + "'; delete from benzart.model_revisions where model_id='" + id + "'; delete from public.models where id='" + id + "'; commit;",
       stdio: ["pipe", "pipe", "pipe"],
     });

@@ -6,6 +6,7 @@ export type EditorialSection = {
   title: string;
   paragraphs: string[];
   items?: { title: string; text: string }[];
+  links?: { label: string; href: string }[];
 };
 export type EditorialNext = { title: string; text: string; action: string };
 export type GuidePageCopy = {

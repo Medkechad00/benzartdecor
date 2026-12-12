@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { api, base, client, loginAs, ok, service } from "../local.mjs";
-import { models } from "../../supabase/demo/catalogue.mjs";
 
 test("Témoignage · publication, photos privées, capacités et éditions concurrentes", async ({
   page,
@@ -18,7 +17,7 @@ test("Témoignage · publication, photos privées, capacités et éditions concu
   ]);
   const guest = await browser.newContext({ baseURL: base }),
     home = await guest.newPage();
-  const model = models.find((m) => m.slug === "rive-transparente");
+  const model = ok(await service.from("models").select("id,config").eq("slug", "rive-transparente").eq("status", "publie").single());
   const files = model.config.images.map(
     (p) => "supabase/demo/photos/" + p.path,
   );

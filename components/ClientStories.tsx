@@ -170,6 +170,7 @@ export async function ClientStories({ lang, stories, models }: { lang: Language;
     <section id="chez-nos-clients" className="clientStorySection homeStories homeClientPortrait" aria-labelledby="clients-heading">
       <div className="wrap">
         <SectionTitle id="clients-heading">{t.title}</SectionTitle>
+        {examples && <p className="previewLabel">{{ fr: "Témoignages de démonstration · exemples fictifs réservés à la recette locale", en: "Demo testimonials · fictional examples for local review", ar: "شهادات تجريبية · أمثلة افتراضية للمراجعة المحلية فقط" }[lang]}</p>}
         <p className="sectionLead homeTestimonialIntro">{reviewCopy[lang].homeRevision.stories.intro}</p>
         <HomeTestimonials projects={projects} lang={lang} />
         {confirmed.length > 0 && <EditorialLink href={paths[lang].projects} lang={lang}>{nav[lang].projects}</EditorialLink>}

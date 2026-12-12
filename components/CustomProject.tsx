@@ -1,3 +1,4 @@
+import { StickyPanel } from "./PublicScroll";
 import { settings } from "@/lib/db";
 import { paths, type Language } from "@/lib/languages";
 import nav from "@/lib/nav-copy.json";
@@ -27,11 +28,11 @@ export async function CustomProject({ lang = "fr" }: { lang?: Language }) {
             ))}
           </dl>
         </section>
-        <section className="customProjectForm" aria-labelledby="project-form">
+        <StickyPanel className="customProjectForm" labelledBy="project-form">
           <SectionTitle id="project-form">{copy.formTitle}</SectionTitle>
           <p>{copy.formIntro}</p>
           <InquiryForm lang={lang} channel="inspiration" phone={whatsapp} email={email} />
-        </section>
+        </StickyPanel>
       </div>
       <PurchaseFaqs lang={lang} journey="order" />
       <div className="projectNext">

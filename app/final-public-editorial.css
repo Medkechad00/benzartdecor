@@ -20,7 +20,7 @@
 }
 
 .publicEditorial :is(section, div)[id] {
-  scroll-margin-block-start: 7rem;
+  scroll-margin-block-start: 1rem;
 }
 
 .publicEditorialOpening {
@@ -226,7 +226,6 @@
 
 .policySections > section {
   padding-block: 1.6rem;
-  border-block-end: 1px solid var(--line);
 }
 
 .policySections > section:first-child {
@@ -234,7 +233,6 @@
 }
 
 .policySections > section p {
-  max-inline-size: 65ch;
   margin-block: 0.85rem 0;
 }
 

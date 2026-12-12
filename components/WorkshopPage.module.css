@@ -52,7 +52,7 @@
 
 .views {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   align-items: stretch;
   gap: clamp(1rem, 2.2vw, 2rem);
 }
@@ -66,15 +66,15 @@
 }
 
 .detail img {
-  transform: scale(1.7);
+  transform: scale(1.35);
   transform-origin: 50% 62%;
 }
 
 .caption {
   display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1.9fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 1rem clamp(1.5rem, 3vw, 2.75rem);
+  gap: .65rem;
   margin-block-start: 1.25rem;
 }
 
@@ -140,10 +140,6 @@
   .deliveryPhoto { grid-column: 1; grid-row: 2; }
 }
 
-@media (max-width: 1000px) {
-  .caption { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
-  .caption > :global(.editorialLink) { grid-column: 2; }
-}
 
 @media (max-width: 760px) {
   .page .opening h1 { font-size: clamp(2.3rem, 9.5vw, 3.2rem); }

@@ -54,7 +54,7 @@ export async function WorkshopPage({ lang = "fr" }: { lang?: Language }) {
       <SectionTitle id="workshop-piece-heading">{modelName(study.pieceTitle)}</SectionTitle>
       <div className={styles.views}>
         <EditorialPhoto src={editorialPhotos.clear} alt={clearAlt} focus="50% 58%" className={styles.whole} sizes="(max-width:760px) 90vw, 57vw" />
-        <EditorialPhoto src={editorialPhotos.edge} alt={edgeAlt} focus="50% 62%" className={styles.detail} sizes="(max-width:760px) 150vw, 61vw" />
+        <EditorialPhoto src={editorialPhotos.edge} alt={edgeAlt} focus="50% 62%" className={styles.detail} sizes="(max-width:760px) 122vw, 41vw" />
       </div>
       <div className={styles.caption}>
         <h3><bdi>Rive transparente</bdi></h3>

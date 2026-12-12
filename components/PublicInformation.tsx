@@ -1,3 +1,4 @@
+import { StickyPanel } from "./PublicScroll";
 import nav from "@/lib/nav-copy.json";
 import { settings } from "@/lib/db";
 import { paths, type Language } from "@/lib/languages";
@@ -114,10 +115,10 @@ export async function PolicyPage({ lang = "fr", id }: { lang?: Language; id: Pol
         <p className="sectionLead">{copy.intro}</p>
       </header>
       <div className="policyLayout">
-        <nav className="policyNav" aria-labelledby="policy-contents">
+        <StickyPanel as="nav" className="policyNav" labelledBy="policy-contents">
           <p id="policy-contents">{contents[lang]}</p>
           <ul>{copy.sections.map(section => <li key={section.id}><EditorialLink href={"#" + section.id} lang={lang} direction="end">{section.title}</EditorialLink></li>)}</ul>
-        </nav>
+        </StickyPanel>
         <div className="policySections">
           {copy.sections.map(section => <section id={section.id} key={section.id}>
             <SectionTitle>{section.title}</SectionTitle>

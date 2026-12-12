@@ -40,7 +40,7 @@ html:focus-within { scroll-behavior: auto; }
 .publicSite button.reviewAction:disabled { cursor: wait; opacity: .65; }
 :is(.publicSite, .productPreview) .publicActionLabel > svg { flex: none; }
 
-.publicSite:has(.homePage) .mast:not(.reviewMenuHeader) {
+.publicSite .mast:not(.reviewMenuHeader) {
   background: var(--paper);
 }
 .publicSite .homePhotoHero {

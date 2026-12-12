@@ -601,3 +601,33 @@ details[open] > .faqSummary .faqIndicator::before { content: "−"; }
     grid-area: 1 / 1;
   }
 }
+
+/* Preserve the header's space while its visual state follows scroll direction. */
+html:has(.publicSite) {
+  scroll-padding-block-start: calc(var(--public-header-height, 84px) + 1rem);
+}
+.publicSite .mast {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  transition: transform 180ms ease-out;
+}
+.publicSite .mast[data-hidden="true"] { transform: translateY(-100%); }
+.publicSite .mast:focus-within,
+.publicSite .mast:has(details[open], dialog[open]) { transform: none; }
+.publicSite .faqSummary { inline-size: 100%; }
+.publicSite .faqSummary > span:first-child { flex: 1; }
+.publicSite .viewportSticky { align-self: start; }
+@media (min-width: 761px) {
+  .publicSite .policyNav {
+    max-block-size: calc(100dvh - var(--public-header-height, 84px) - 2rem);
+    overflow-y: auto;
+  }
+  .publicSite .viewportSticky[data-sticky="true"] {
+    position: sticky;
+    inset-block-start: calc(var(--public-header-height, 84px) + 1rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .publicSite .mast { transition: none; }
+}

@@ -155,37 +155,18 @@ export function DiningModels({
   lang: Language;
   componentReview?: boolean;
 }) {
-  const count = models.length;
-  const label = {
-    fr: count === 1 ? "1 modèle" : count + " modèles",
-    en: count === 1 ? "1 model" : count + " models",
-    ar:
-      "الطاولات المعروضة (" +
-      new Intl.NumberFormat("ar-MA", { numberingSystem: "arab" }).format(
-        count,
-      ) +
-      ")",
-  }[lang];
   return (
-    <section aria-labelledby="dining-models-title">
-      <div className="sectionHead">
-        <SectionTitle id="dining-models-title">
-          {words[lang].models}
-        </SectionTitle>
-        <span>{label}</span>
-      </div>
-      <div
-        className={componentReview ? "modelGrid reviewCardGrid" : "modelGrid"}
-      >
-        {models.map((m, i) =>
-          componentReview ? (
-            <ModelReviewCard key={m.id} m={m} lang={lang} priority={i === 0} sizes="(max-width:760px) 90vw, 46vw" />
-          ) : (
-            <ModelCard m={m} lang={lang} priority={i === 0} key={m.id} />
-          ),
-        )}
-      </div>
-    </section>
+    <div
+      className={componentReview ? "modelGrid reviewCardGrid" : "modelGrid"}
+    >
+      {models.map((m, i) =>
+        componentReview ? (
+          <ModelReviewCard key={m.id} m={m} lang={lang} priority={i === 0} sizes="(max-width:760px) 90vw, 46vw" />
+        ) : (
+          <ModelCard m={m} lang={lang} priority={i === 0} key={m.id} />
+        ),
+      )}
+    </div>
   );
 }
 export function ModelReviewCard({

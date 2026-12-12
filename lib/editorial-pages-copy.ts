@@ -1288,26 +1288,26 @@ export const editorialPagesCopy: Record<Language, EditorialLocaleCopy> = {
 
 export const workshopStudyCopy = {
   "fr": {
-    "openingNote": "Nous regardons les contours du noyer et la place que ses veines prennent dans le plateau. Le bois donne ses courbes et ses nuances ; nous définissons avec vous la forme, les dimensions et la finition avant la fabrication.",
+    "openingNote": "Le contour du noyer guide la découpe et le dessin du plateau. Avant de fabriquer votre table, nous convenons avec vous de la forme, des dimensions et de la finition. Le plateau gardera les veines et les nuances du bois choisi.",
     "orderAction": "Voir les étapes de commande",
     "pieceTitle": "Rive transparente, du plateau à la rive",
-    "pieceObservation": "Sur cette pièce, le contour irrégulier du noyer reste visible dans la partie transparente.",
+    "pieceObservation": "Sur la vue d’ensemble, suivez la longueur du plateau. Le gros plan montre l’endroit où les veines du noyer s’arrêtent contre la résine.",
     "pieceVariation": "Les veines, les nuances et les contours de votre table varieront avec le noyer retenu.",
     "modelAction": "Voir Rive transparente"
   },
   "en": {
-    "openingNote": "We look at the walnut’s outline and the way its grain sits within the tabletop. The wood brings its own curves and shades; we agree the shape, dimensions and finish with you before production.",
+    "openingNote": "The outline of the walnut guides the cut and the design of the tabletop. Before we make your table, we agree the shape, dimensions and finish with you. The top will have the grain and shades of the wood we use.",
     "orderAction": "See the ordering steps",
     "pieceTitle": "Rive transparente, from tabletop to edge",
-    "pieceObservation": "On this piece, the irregular walnut outline remains visible within the clear area.",
+    "pieceObservation": "Follow the length of the top in the full view. The close-up shows where the walnut grain stops at the resin.",
     "pieceVariation": "Your table’s grain, shades and contours will vary with the walnut selected.",
     "modelAction": "View Rive transparente"
   },
   "ar": {
-    "openingNote": "ننظر إلى حدود خشب الجوز وإلى حضور عروقه في السطح. يمنح الخشب انحناءاته ودرجاته اللونية، ونتّفق معك على الشكل والمقاسات والتشطيب قبل التصنيع.",
+    "openingNote": "يرشدنا محيط خشب الجوز عند قصّه ورسم السطح. نتّفق معك على الشكل والمقاسات والتشطيب قبل التصنيع، ويحتفظ السطح بعروق الخشب الذي نختاره ودرجاته اللونية.",
     "orderAction": "شاهد مراحل الطلب",
     "pieceTitle": "Rive transparente، من السطح إلى الحافة",
-    "pieceObservation": "في هذه القطعة، يبقى محيط الجوز غير المنتظم ظاهرًا داخل الجزء الشفاف.",
+    "pieceObservation": "تتبّع طول السطح في الصورة الكاملة. وتُظهر اللقطة القريبة أين تنتهي عروق الجوز عند الراتنج.",
     "pieceVariation": "تختلف عروق طاولتك ودرجاتها اللونية وحدودها بحسب خشب الجوز المختار.",
     "modelAction": "شاهد Rive transparente"
   }

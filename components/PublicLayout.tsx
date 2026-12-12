@@ -1,3 +1,4 @@
+import { PublicHeader } from "./PublicScroll";
 import { Document } from "./Document";
 import { Brand } from "./Site";
 import { FooterReview } from "./component-review/FooterReview";
@@ -46,7 +47,7 @@ export async function PublicLayout({
   return (
     <Document lang={lang} publicSite componentReview>
       <RoutesProvider value={entries}>
-        <header className="mast">
+        <PublicHeader>
           <div className="wrap">
             <Brand lang={lang} />
             <LocaleNavigation
@@ -56,7 +57,7 @@ export async function PublicLayout({
               reviewContacts={<ContactReview lang={lang} settings={s} />}
             />
           </div>
-        </header>
+        </PublicHeader>
         <main id="contenu">{children}</main>
         <FooterReview lang={lang} settings={s} showProjects={publishedStories.length > 0}>
           <PublicMeasure lang={lang} />

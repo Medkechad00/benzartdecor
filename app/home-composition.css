@@ -40,7 +40,7 @@ html:focus-within { scroll-behavior: auto; }
 .publicSite button.reviewAction:disabled { cursor: wait; opacity: .65; }
 :is(.publicSite, .productPreview) .publicActionLabel > svg { flex: none; }
 
-.publicSite:has(.homePage) .mast:not(.reviewMenuHeader) {
+.publicSite .mast:not(.reviewMenuHeader) {
   background: var(--paper);
 }
 .publicSite .homePhotoHero {
@@ -102,7 +102,7 @@ html:focus-within { scroll-behavior: auto; }
   background: #e8e2d8;
 }
 .homeHeroVisual > picture { position: absolute; inset: 0; }
-.homeHeroVisual .homePhotoHeroImage { object-fit: cover; object-position: 50% 48%; }
+.homeHeroVisual .homePhotoHeroImage { object-fit: cover; object-position: 48% 50%; }
 .homeHeroDetail {
   position: relative;
   grid-column: 2;
@@ -114,9 +114,9 @@ html:focus-within { scroll-behavior: auto; }
 }
 .homeHeroDetail img {
   object-fit: cover;
-  object-position: 35% 53%;
+  object-position: 54% 58%;
   transform: scale(1.35);
-  transform-origin: 35% 53%;
+  transform-origin: 54% 58%;
 }
 .homePhotoHeroActions {
   justify-self: start;
@@ -153,8 +153,6 @@ html:focus-within { scroll-behavior: auto; }
 .homeCollectionHeading .sectionTitle { margin-block-start: 0; }
 .homeCollectionHeading .sectionLead { margin-block-end: 0; }
 .homeCollectionChoices { grid-column: 1; grid-row: 2; align-self: end; display: flex; flex-direction: column; gap: 3rem; }
-.homeCollectionIndex.withoutPhoto { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
-.homeCollectionIndex.withoutPhoto .homeCollectionChoices { grid-row: 2; max-inline-size: 34rem; }
 .homeCollectionChoice { display: block; min-inline-size: 0; }
 .publicSite .homeCollectionChoice h3 {
   display: flex;
@@ -185,7 +183,6 @@ html:focus-within { scroll-behavior: auto; }
 .homeCollectionIndex:has(.homeCollectionChoice[data-collection="dining"]:focus-visible) .homeCollectionStagePhoto[data-collection="dining"] { opacity: 1; visibility: visible; }
 .homeCollectionIndex:has(.homeCollectionChoice[data-collection="dining"]:focus-visible) .homeCollectionChoice:first-child h3 > span { text-decoration-line: underline; }
 .homeCollectionIndex:has(.homeCollectionChoice[data-collection="dining"]:focus-visible) .homeCollectionChoice[data-collection="coffee"] h3 > span { text-decoration-line: none; }
-.homeCollectionIndex .homeCollectionStage[data-photo-count="1"] .homeCollectionStagePhoto[data-collection] { opacity: 1; visibility: visible; }
 
 .publicSite .reviewCard {
   display: flex;
@@ -280,7 +277,7 @@ html:focus-within { scroll-behavior: auto; }
   .publicSite .homePhotoHero:dir(rtl) h1 { font-size: 1.95rem; }
   .publicSite .homeHeroIntro { font-size: 1.0625rem; max-inline-size: none; }
   .homeHeroVisual { grid-column: 1; grid-row: 2; block-size: auto; aspect-ratio: 7 / 6; }
-  .homeHeroVisual .homePhotoHeroImage { object-position: 50% 46%; }
+  .homeHeroVisual .homePhotoHeroImage { object-position: 50% 50%; }
   .homeHeroContext { grid-column: 1; grid-row: 3; }
   .homeHeroDetail { display: none; }
   .homePhotoHeroActions { gap: .25rem; }

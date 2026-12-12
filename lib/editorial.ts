@@ -5,11 +5,11 @@ export const modelCopy: Record<string, { title: string; meta: string }> = {
   },
   "rive-transparente": {
     title: "Table à manger en noyer et résine transparente",
-    meta: "Observez les rives du noyer à travers la résine et demandez une estimation de cette table à vos dimensions.",
+    meta: "Observez le bord du noyer à travers la résine transparente. Comparez le format photographié, essayez vos dimensions et demandez un devis à l’atelier.",
   },
   "ronde-fumee": {
     title: "Table basse ronde en noyer et résine fumée",
-    meta: "Choisissez le diamètre de votre table basse ronde en noyer et résine fumée et consultez son estimation.",
+    meta: "Découvrez Ronde fumée, une table basse ronde en noyer sur pieds en métal noir. Essayez le diamètre et la hauteur qui conviennent à votre canapé.",
   },
 };
 export const budgetPath = "/guides/prix-table-noyer/";

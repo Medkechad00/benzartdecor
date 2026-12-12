@@ -30,7 +30,7 @@ export function ReviewFaq({
   missingAnchors = [],
 }: {
   heading: ReactNode;
-  photo?: Photo;
+  photo: { src: string; alt: string };
   entries: { id?: string; question: string; answer: ReactNode }[];
   missingAnchors?: string[];
 }) {
@@ -41,10 +41,10 @@ export function ReviewFaq({
       <div className="reviewFaqHeading">{heading}</div>
       <div className="reviewFaqPhoto">
         <Image
-          src={photo ? "/media/" + photo.path : "/photos/atelier.webp"}
-          alt={photo?.alt ?? ""}
+          src={photo.src}
+          alt={photo.alt}
           fill
-          sizes="(max-width: 760px) 90vw, 48vw"
+          sizes="(max-width: 760px) calc(100vw - max(2.5rem, 9.6vw)), (max-width: 1440px) 45.31vw, 653px"
         />
       </div>
       <div className="reviewFaqQuestions">

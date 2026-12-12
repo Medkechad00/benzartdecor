@@ -13,7 +13,7 @@ const fr = {
   skip: "Aller au contenu",
   collectionTitle: "Tables à manger en noyer massif sur mesure",
   collectionIntro:
-    "Fabriquées à Marrakech, nos tables associent le noyer massif à des bords naturels ou à la résine. Choisissez un modèle pour voir son estimation à vos dimensions.",
+    "Commencez par la place que prennent vos chaises, même une fois reculées. Ouvrez un modèle pour voir le plateau et le piètement, puis saisissez les dimensions qui conviennent à votre pièce.",
   modelTitle: "Table à manger en noyer massif à bords naturels",
   modelIntro:
     "Les contours du plateau suivent ceux du bois. De près, les veines se prolongent jusqu’aux rives, dont le dessin change avec chaque pièce de noyer.",
@@ -62,12 +62,12 @@ const fr = {
   sending: "Envoi en cours…",
   received: "Demande reçue",
   success:
-    "Votre demande a bien été reçue. Notre équipe vous recontactera pour préciser votre projet.",
+    "Votre demande a bien été reçue. L’atelier vous recontactera sur WhatsApp. Gardez cette référence si vous nous écrivez entre-temps.",
   reference: "Votre référence",
   failed:
     "Votre demande n’a pas pu être envoyée. Réessayez ou contactez-nous sur WhatsApp.",
-  invalidPhone: "Indiquez votre numéro avec son indicatif international.",
-  invalidFile: "Vérifiez le format et la taille de la photo.",
+  invalidPhone: "Saisissez votre numéro WhatsApp avec son indicatif international, par exemple +212 pour le Maroc.",
+  invalidFile: "Choisissez une image JPEG, PNG ou WebP de 8 Mio et 25 mégapixels maximum.",
   changed: "L’estimation a changé. Relisez-la et confirmez votre demande.",
   limited: "Trop de tentatives. Réessayez dans quelques minutes.",
   deliveryTitle: "Où souhaitez-vous recevoir votre table ?",
@@ -107,7 +107,7 @@ const en: Words = {
   skip: "Skip to content",
   collectionTitle: "Custom walnut dining tables made in Marrakech",
   collectionIntro:
-    "Made in Marrakech, our solid walnut dining tables come with natural edges or resin details. Choose a design to see an estimate for your dimensions.",
+    "Start with the room your chairs need when pulled out. Open a model to see the tabletop and legs, then enter the dimensions that work in your room.",
   modelTitle: "Live-edge walnut dining table",
   modelIntro:
     "The edge follows the outline of the wood. The grain and contours vary from one piece to the next.",
@@ -157,12 +157,12 @@ const en: Words = {
   sending: "Sending…",
   received: "Request received",
   success:
-    "We’ve received your request. Our team will contact you about your table.",
+    "We’ve received your request. The workshop will message you on WhatsApp. Keep this reference if you need to get in touch first.",
   reference: "Your reference",
   failed:
     "Your request could not be sent. Please try again or contact us on WhatsApp.",
-  invalidPhone: "Enter your phone number with its international calling code.",
-  invalidFile: "Check the file format and size.",
+  invalidPhone: "Enter your WhatsApp number with its international calling code, such as +212 for Morocco.",
+  invalidFile: "Choose a JPEG, PNG or WebP image up to 8 MiB and 25 megapixels.",
   changed: "Your estimate has changed. Review it and confirm your request.",
   limited: "Too many attempts. Please try again in a few minutes.",
   deliveryTitle: "Where would you like your table delivered?",
@@ -201,7 +201,7 @@ const ar: Words = {
   skip: "انتقل إلى المحتوى",
   collectionTitle: "طاولات طعام من الجوز الصلب حسب الطلب",
   collectionIntro:
-    "نصنع طاولاتنا في مراكش من خشب الجوز الصلب بحواف طبيعية أو بتفاصيل من الراتنج. اختر التصميم للاطلاع على السعر التقديري حسب مقاساتك.",
+    "ابدأ بالمساحة التي تحتاجها كراسيك بعد سحبها. افتح صفحة الطاولة لتشاهد السطح والأرجل، ثم أدخل المقاسات التي تناسب غرفتك.",
   modelTitle: "طاولة طعام من خشب الجوز بحواف طبيعية",
   modelIntro:
     "تتبع الحافة شكل الخشب، وتختلف العروق والانحناءات من قطعة إلى أخرى.",
@@ -249,11 +249,11 @@ const ar: Words = {
   send: "إرسال الطلب",
   sending: "جارٍ الإرسال…",
   received: "تم استلام الطلب",
-  success: "توصلنا بطلبك. سيتواصل معك فريقنا للحديث عن تفاصيل طاولتك.",
+  success: "توصلنا بطلبك. ستتواصل معك الورشة عبر واتساب. احتفظ بهذا المرجع إذا أردت مراسلتنا قبل ذلك.",
   reference: "مرجع طلبك",
   failed: "تعذّر إرسال الطلب. حاول مرة أخرى أو تواصل معنا عبر واتساب.",
-  invalidPhone: "أدخل رقم هاتفك مع رمز الاتصال الدولي.",
-  invalidFile: "تحقق من صيغة الصورة وحجمها.",
+  invalidPhone: "أدخل رقم واتساب مع رمز الاتصال الدولي، مثل ‎+212‎ للمغرب.",
+  invalidFile: "اختر صورة بصيغة JPEG أو PNG أو WebP لا تتجاوز ٨ ميبيبايت و٢٥ ميغابكسل.",
   changed: "تغيّر السعر التقديري. راجعه وأكد طلبك.",
   limited: "محاولات كثيرة. حاول مجدداً بعد بضع دقائق.",
   deliveryTitle: "أين تودّ استلام طاولتك؟",

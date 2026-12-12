@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: Props) {
   return meta(
     categories[category.data] + " en noyer massif sur mesure",
     category.data === "tables-basses"
-      ? "Tables basses rondes, à bords libres ou en duo. Découvrez le noyer et la résine en détail, puis adaptez votre modèle aux dimensions du salon."
-      : "Comparez nos tables à manger en noyer naturel ou en noyer et résine. Ouvrez un modèle pour choisir vos dimensions et consulter son estimation.",
+      ? "Explorez nos tables basses en noyer faites à Marrakech. Comparez les plateaux et choisissez les dimensions qui laissent le passage devant votre canapé."
+      : "Explorez nos tables à manger en noyer faites à Marrakech. Comparez les plateaux et les piètements, puis essayez vos dimensions sur une fiche.",
     "/" + category.data + "/",
   );
 }

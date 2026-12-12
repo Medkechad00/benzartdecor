@@ -128,14 +128,14 @@
 .editorialModelAction .editorialOffer { margin-block: 0 .35rem; }
 .editorialOpeningText { display: block; }
 .publicSite .editorialOpeningText h1 {
-  max-inline-size: 23ch;
+  max-inline-size: none;
   font-size: clamp(2.55rem, 5vw, 4.8rem);
 }
-.publicSite .editorialOpeningText:dir(rtl) h1 { max-inline-size: 28ch; font-size: clamp(2rem, 4vw, 3.8rem); }
+.publicSite .editorialOpeningText:dir(rtl) h1 { max-inline-size: none; font-size: clamp(2rem, 4vw, 3.8rem); }
 .editorialOpeningText .sectionLead { max-inline-size: 64ch; }
 .editorialPhoto { position: relative; aspect-ratio: 1; overflow: clip; background: #e7dfd3; }
 .editorialPhoto img { object-fit: cover; }
-.editorialPage .sectionTitle { margin: 0; max-inline-size: 28ch; line-height: 1.35; }
+.editorialPage .sectionTitle { margin: 0; line-height: 1.35; }
 .editorialPage:dir(rtl) .sectionTitle { line-height: 1.65; }
 .publicSite .editorialPage h2 { font-size: clamp(1.8rem, 2.9vw, 2.75rem); }
 .publicSite .editorialPage:dir(rtl) h2 { font-size: clamp(1.55rem, 2.35vw, 2.2rem); }
@@ -320,8 +320,8 @@
 .workshopFinished .editorialPhoto { aspect-ratio: 1; }
 .workshopOrder .editorialFacts > div { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 1.25rem; }
 .workshopOrder .editorialFacts dd { margin: 0; }
-.collectionGuideInvite p { max-inline-size: 60ch; margin-block: 0 0.35rem; }
-.collectionGuideInvite { margin-block-start: clamp(2rem, 4vw, 3.5rem); }
+.collectionGuideInvite p { max-width: none; max-inline-size: none; margin-block: 0 0.35rem; }
+.collectionGuideInvite { margin-block: var(--space) 0; padding-block: 2rem; }
 
 @media (max-width: 760px) {
   .editorialOpening, .editorialComparisonGrid, .editorialChapter, .editorialNext, .workshopMaterial, .workshopFinished, .workshopChoices .editorialFacts, .workshopOrder .editorialFacts > div { grid-template-columns: minmax(0,1fr); }

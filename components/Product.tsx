@@ -315,7 +315,10 @@ export function Product({
             : <>
               {!offer && <small>{t.estimate} · {deliveryLabel}</small>}
               <strong>{starting ? starting.amount : offer ? offerWords.onQuote : priceText(snapshot.price, lang)}</strong>
-              {starting && <p>{starting.delivery.charAt(0).toLocaleUpperCase(lang) + starting.delivery.slice(1)}</p>}
+              {starting && <>
+                <p>{starting.delivery.charAt(0).toLocaleUpperCase(lang) + starting.delivery.slice(1)}</p>
+                <p>{starting.confirm}</p>
+              </>}
               {offer && !starting && <p>{destination === "abroad" ? offerWords.abroadAdvice : offerWords.quoteAdvice}</p>}
               {!offer && !snapshot.price && snapshot.reference.price && (
                 <p>{t.ref} · <bdi dir={lang === "ar" ? "ltr" : "auto"}>{measurements(c.reference, lang)}</bdi>,{" "}

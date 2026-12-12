@@ -1,6 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { base } from "../local.mjs";
-import { models } from "../../supabase/demo/catalogue.mjs";
+import { base, client, ok } from "../local.mjs";
 
 test("Les pages du sitemap ont des équivalents réciproques et des liens locaux valides", async ({
   page,
@@ -8,8 +7,12 @@ test("Les pages du sitemap ont des équivalents réciproques et des liens locaux
 }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  // Local review can crawl the demos via the catalogue, outside the sitemap.
-  for (const model of models) {
+  expect(new Set(urls).size).toBe(urls.length);
+  // The active slug may differ from the seed, including when a commercial model takes over the URL.
+  const published = ok(await client().from("models").select("id,category,slug,config").eq("status", "publie"));
+  const demos = published.filter((model) => model.id.startsWith("bd000000-0000-4000-8000-") ||
+    model.config.prices.some((price) => price.demo));
+  for (const model of demos) {
     const dining = model.category === "tables-a-manger";
     for (const root of [
       model.category,
@@ -18,6 +21,9 @@ test("Les pages du sitemap ont des équivalents réciproques et des liens locaux
     ]) {
       const path = base + "/" + root + "/" + model.slug + "/";
       expect(urls).not.toContain(path);
+      const response = await request.get(path);
+      if (response.status() === 404) continue;
+      expect(response.status(), path).toBe(200);
       urls.push(path);
     }
   }
@@ -46,9 +52,8 @@ test("Les pages du sitemap ont des équivalents réciproques et des liens locaux
             a.getAttribute("href"),
           ),
           ids: [...doc.querySelectorAll("[id]")].map((e) => e.id),
-          parts: [...doc.querySelectorAll("header.mast nav,footer")].map(
-            (e) => e.textContent,
-          ),
+          navigation: doc.querySelector("header.mast nav")?.textContent,
+          footers: doc.querySelectorAll("footer").length,
           body: [
             ...doc.querySelectorAll(
               "main p,main h1,main h2,main label,main summary,main a,footer a",
@@ -68,7 +73,8 @@ test("Les pages du sitemap ont des équivalents réciproques et des liens locaux
     expect(info.canonical, url).toBe(url);
     expect(info.alts[info.lang], url).toBe(url);
     expect(info.dir, url).toBe(info.lang === "ar" ? "rtl" : "ltr");
-    expect(info.parts, url).toHaveLength(2);
+    expect(info.navigation?.trim(), url).toBeTruthy();
+    expect(info.footers, url).toBe(1);
     if (info.lang !== "fr")
       expect(info.body, url).not.toMatch(
         /Choisissez vos|Présenter mon projet|Demander un devis|Consulter le guide|Quel budget prévoir|Comparer deux tables|Quelle longueur|Voir le modèle|Notre atelier|L’estimation en MAD/,
@@ -112,6 +118,6 @@ test("Les pages du sitemap ont des équivalents réciproques et des liens locaux
         ar: "الصفحة غير موجودة",
       }[locale(u)],
     );
-    await expect(page.locator(".langMenu summary")).toBeVisible();
+    await expect(page.locator(".reviewHeaderActions > .langMenu:visible summary")).toBeVisible();
   }
 });

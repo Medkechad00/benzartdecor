@@ -19,10 +19,16 @@
     "local:access": "node scripts/access.mjs",
     "test:capacite": "node scripts/capacity.mjs",
     "test:restauration": "node scripts/restore-drill.mjs",
-    "test:mobile": "node scripts/mobile-metrics.mjs"
+    "test:mobile": "node scripts/mobile-metrics.mjs",
+    "cf:build": "node scripts/cloudflare.mjs build",
+    "cf:preview": "node scripts/cloudflare.mjs preview",
+    "cf:deploy": "node scripts/cloudflare.mjs deploy",
+    "cf:dry-run": "node scripts/cloudflare.mjs dry-run",
+    "cf:audit": "node --env-file-if-exists=.env.local scripts/audit-cloudflare-publication.mjs"
   },
   "dependencies": {
     "@fontsource/fahkwang": "^5.3.0",
+    "@opennextjs/cloudflare": "1.21.0",
     "@supabase/supabase-js": "^2.100.0",
     "@vercel/analytics": "^1.5.0",
     "lucide-react": "^0.577.0",
@@ -43,6 +49,10 @@
     "postcss": "^8.5.0",
     "supabase": "^3.4.0",
     "tailwindcss": "^4.2.0",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "wrangler": "4.173.1"
+  },
+  "overrides": {
+    "terser": "5.51.3"
   }
 }

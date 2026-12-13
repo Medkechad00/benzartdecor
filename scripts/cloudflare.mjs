@@ -1,0 +1,59 @@
+import { spawn, execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { loadEnvFile } from "node:process";
+
+if (existsSync(".env.local")) loadEnvFile(".env.local");
+const action = process.argv[2];
+if (!["build", "preview", "deploy", "dry-run"].includes(action)) throw Error("Unknown Workers command");
+const local = (url) => ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+const supabase = new URL(process.env.SUPABASE_URL || "https://missing.example.invalid");
+const site = new URL(process.env.SITE_URL || "https://missing.example.invalid");
+if (supabase.hostname === "payfkahfedzyojexgbck.supabase.co") throw Error("Live Supabase is forbidden for this migration candidate");
+if (process.env.SITE_LIVE !== "false" || process.env.PURGE_PROSPECTS !== "false") throw Error("Recette must remain noindex with purge disabled");
+if (!local(supabase) && !process.env.BENZART_RECETTE_SUPABASE_REF) throw Error("Verify and pin the hosted recette project ref first");
+if (!local(supabase) && supabase.hostname !== process.env.BENZART_RECETTE_SUPABASE_REF + ".supabase.co") throw Error("Recette Supabase identity mismatch");
+if (action === "preview" && (!local(site) || !local(supabase))) throw Error("Local preview requires local site and Supabase");
+if (action === "build") await import("./prepare-cloudflare-fonts.mjs");
+if (action === "deploy") {
+  if (local(site) || local(supabase) || !site.hostname.endsWith(".workers.dev")) throw Error("Deploy only to an isolated workers.dev recette");
+  const config = readFileSync("wrangler.jsonc", "utf8");
+  if (/replace-with-|example\.invalid/.test(config)) throw Error("Replace Wrangler placeholders privately before deployment");
+  const sha = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  const remote = execFileSync("git", ["ls-remote", "--heads", "origin", "refs/heads/codex/cloudflare-workers"], { encoding: "utf8" }).trim().split(/\s+/)[0];
+  const audit = JSON.parse(readFileSync(".local/cloudflare/publication-audit.json", "utf8"));
+  if (sha !== remote || audit.sha !== sha || audit.findings.length || audit.sensitivePaths.some((item) => !item.licensedBuildAsset)) {
+    throw Error("Deployment requires an audited candidate matching the migration branch on GitHub");
+  }
+}
+const args = action === "dry-run"
+  ? ["wrangler", "deploy", "--dry-run", "--outdir", ".local/cloudflare/dry-run"]
+  : ["opennextjs-cloudflare", action];
+const secrets = Object.entries(process.env)
+  .filter(([key, value]) => /SECRET|TOKEN|JWT|KEY|PASSWORD|FONT_SOURCE/.test(key) && value?.length >= 8)
+  .map(([, value]) => value).sort((a, b) => b.length - a.length);
+const redact = (value) => {
+  let text = String(value);
+  for (const secret of secrets) text = text.replaceAll(secret, "[REDACTED]");
+  return text.replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[REDACTED_JWT]")
+    .replace(/([?&]token=)[^\s"'&]+/g, "$1[REDACTED]");
+};
+const [command, ...commandArgs] = args;
+const packageName = command === "wrangler" ? "wrangler" : "@opennextjs/cloudflare";
+const packagePath = "node_modules/" + packageName;
+const bins = JSON.parse(readFileSync(packagePath + "/package.json", "utf8")).bin;
+const entry = typeof bins === "string" ? bins : bins[command];
+const child = spawn(process.execPath, [packagePath + "/" + entry, ...commandArgs], { env: process.env });
+child.on("error", () => { process.exitCode = 1; });
+function maskedLines(stream, output) {
+  let pending = "";
+  stream.setEncoding("utf8");
+  stream.on("data", (chunk) => {
+    pending += chunk;
+    const end = pending.lastIndexOf("\n");
+    if (end >= 0) { output.write(redact(pending.slice(0, end + 1))); pending = pending.slice(end + 1); }
+  });
+  stream.on("end", () => { if (pending) output.write(redact(pending)); });
+}
+maskedLines(child.stdout, process.stdout);
+maskedLines(child.stderr, process.stderr);
+child.on("exit", (code) => { process.exitCode = code ?? 1; });

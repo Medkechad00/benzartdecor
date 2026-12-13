@@ -42,7 +42,9 @@ const packageName = command === "wrangler" ? "wrangler" : "@opennextjs/cloudflar
 const packagePath = "node_modules/" + packageName;
 const bins = JSON.parse(readFileSync(packagePath + "/package.json", "utf8")).bin;
 const entry = typeof bins === "string" ? bins : bins[command];
-const child = spawn(process.execPath, [packagePath + "/" + entry, ...commandArgs], { env: process.env });
+const child = spawn(process.execPath, [packagePath + "/" + entry, ...commandArgs], {
+  env: { ...process.env, ...(action === "build" ? { BENZART_BUILD_TARGET: "cloudflare" } : {}) },
+});
 child.on("error", () => { process.exitCode = 1; });
 function maskedLines(stream, output) {
   let pending = "";

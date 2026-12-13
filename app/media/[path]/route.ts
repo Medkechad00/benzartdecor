@@ -1,20 +1,7 @@
 import { componentReview, db } from "@/lib/db";
 import { homeHeroPhotoWidths, mobilePhotoWidths } from "@/lib/product-photo";
 import { unstable_cache } from "next/cache";
-import sharp from "sharp";
-
-async function avifCrop(
-  photo: Blob,
-  requestedWidth: number,
-  ratio: number,
-  quality: number,
-) {
-  const image = sharp(await photo.arrayBuffer());
-  const { width, height } = await image.metadata();
-  const w = Math.min(requestedWidth, width, Math.floor(height * ratio));
-  const h = Math.max(1, Math.round(w / ratio));
-  return image.resize(w, h).avif({ quality, effort: 2 }).toBuffer();
-}
+import { cropPublicPhoto as avifCrop } from "@/lib/image-reencode";
 
 const heroCrop = unstable_cache(
   async (path: string, width: number) => {

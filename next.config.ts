@@ -1,4 +1,5 @@
 import { statSync } from "node:fs";
+import { resolve } from "node:path";
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { localComponentReview, localReview } from "./lib/publication";
@@ -9,9 +10,17 @@ const project = process.env.SUPABASE_URL
   : "";
 const config: NextConfig = {
   // The isolated audit can avoid persistent caches when the workstation disk is constrained.
-  ...(process.env.BENZART_AUDIT_NO_CACHE === "true" && localReview({ ...process.env, SITE_LIVE: "false" }) && {
-    webpack(webpackConfig) { webpackConfig.cache = false; return webpackConfig; },
-  }),
+  webpack(webpackConfig, { webpack }) {
+    if (process.env.BENZART_AUDIT_NO_CACHE === "true" && localReview({ ...process.env, SITE_LIVE: "false" })) webpackConfig.cache = false;
+    if (process.env.BENZART_BUILD_TARGET === "cloudflare") {
+      webpackConfig.plugins.push(new webpack.NormalModuleReplacementPlugin(
+        /(?:^@\/lib\/|[\\/]lib[\\/])image-reencode(?:\.ts)?$/,
+        resolve("lib/image-reencode.cloudflare.ts"),
+      ));
+      console.log("Benzart image processor: Cloudflare Images");
+    }
+    return webpackConfig;
+  },
   ...(localComponentReview(process.env) && {
     distDir: ".local/next-component-review",
     typescript: { tsconfigPath: "tsconfig.component-review.json" },

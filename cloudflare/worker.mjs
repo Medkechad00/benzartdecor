@@ -1,9 +1,12 @@
 import handler from "../.open-next/worker.js";
 import { platformRequest, privateResponse } from "./boundary.mjs";
+import { optimizePublicMedia, preferWebp } from "./media-optimizer.mjs";
 
 export default {
   async fetch(request, env, ctx) {
-    return privateResponse(request, await handler.fetch(platformRequest(request), env, ctx));
+    const trusted = preferWebp(platformRequest(request));
+    const image = await optimizePublicMedia(trusted, env, ctx, handler.fetch);
+    return privateResponse(request, image ?? await handler.fetch(trusted, env, ctx));
   },
   async scheduled(_event, env, ctx) {
     if (env.BENZART_CRON_ENABLED !== "true") return;

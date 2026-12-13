@@ -1,5 +1,7 @@
 # Migration Netlify → Cloudflare Workers
 
+Suite de la préparation : [recette de reprise et arrêt des déclencheurs](RECETTE-CLOUDFLARE-REPRISE.md). La nouvelle consigne autorise le push de la seule branche de migration après contrôle Git/assets et vérification de l'absence de déclencheurs **Netlify et Vercel**, indépendamment de l'avancement du Worker de recette. Les résultats ci-dessous restent le relevé historique du premier passage.
+
 Relevé du 13 décembre 2026. **Préparation locale, migration non validée pour publication. Aucun push ni déploiement.** Supabase Auth, PostgreSQL et Storage restent les services de données. Aucun domaine, statut éditorial, contenu hébergé ou réglage du Live n'a été modifié.
 
 ## Branche et contrôle avant push

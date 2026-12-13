@@ -28,7 +28,7 @@ for (const line of git("ls-files", "--stage").toString().trim().split("\n")) {
 }
 const patterns = {
   privateKey: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g,
-  providerToken: /(?:sb_secret_[A-Za-z0-9_-]{16,}|re_[A-Za-z0-9]{24,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[A-Z0-9]{16})/g,
+  providerToken: /(?<![A-Za-z0-9_])(?:sb_secret_[A-Za-z0-9_-]{16,}|re_[A-Za-z0-9_-]{24,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[A-Z0-9]{16})(?![A-Za-z0-9_])/g,
   jwt: /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g,
   signedStorage: /https:\/\/[^\s"']+\/storage\/v1\/object\/sign\/[^\s"']+[?&]token=[A-Za-z0-9_.-]+/g,
   literalCredential: /(?:SECRET|SERVICE_ROLE_KEY|RESEND_API_KEY|PASSWORD|INTAKE_JWT|WORKER_JWT)["']?\s*[:=]\s*["'][A-Za-z0-9_+\/.=-]{24,}["']/g,
@@ -89,7 +89,7 @@ function walk(path) {
     }
   }
 }
-for (const path of ["public", ".next/static", ".next/server", ".open-next/assets", ".open-next/server-functions", ".open-next/middleware", ".open-next/worker.js"]) walk(path);
+for (const path of ["public", ".next/static", ".next/server", ".open-next/assets", ".open-next/cache", ".open-next/server-functions", ".open-next/middleware", ".open-next/worker.js", ".local/cloudflare/full-dry-run"]) walk(path);
 const result = { sha, commitsNotOnRemote: commits, scanned, findings, sensitivePaths, assets,
   note: "Automated patterns require manual review; licensed font build assets need deployment rights. Not a Netlify trigger approval." };
 mkdirSync(".local/cloudflare", { recursive: true });

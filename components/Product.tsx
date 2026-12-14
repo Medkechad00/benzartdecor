@@ -209,6 +209,7 @@ export function Product({
               sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1500px) 53vw, 780px"
               loading="eager"
               fetchPriority={photo === 0 ? "high" : "auto"}
+              data-public-critical-image={photo === 0 || undefined}
               unoptimized={preview}
             />
           </div>

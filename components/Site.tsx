@@ -80,6 +80,7 @@ export function Picture({
       fill
       sizes={sizes}
       preload={priority}
+      data-public-critical-image={priority || undefined}
       unoptimized={preview}
       quality={85}
     />
@@ -162,7 +163,7 @@ export function DiningModels({
     >
       {models.map((m, i) =>
         componentReview ? (
-          <ModelReviewCard key={m.id} m={m} lang={lang} priority={i === 0} sizes="(max-width:760px) 90vw, 46vw" />
+          <ModelReviewCard key={m.id} m={m} lang={lang} priority={i === 0} deferUntilCritical={i > 0} sizes="(max-width:760px) 90vw, 46vw" />
         ) : (
           <ModelCard m={m} lang={lang} priority={i === 0} key={m.id} />
         ),
@@ -178,6 +179,7 @@ export function ModelReviewCard({
   sizes = "(max-width:600px) 90vw, (max-width:900px) 44vw, (max-width:1440px) 30vw, 420px",
   focus,
   showPrice = true,
+  deferUntilCritical = false,
 }: {
   m: Model;
   lang: Language;
@@ -186,6 +188,7 @@ export function ModelReviewCard({
   sizes?: string;
   focus?: string;
   showPrice?: boolean;
+  deferUntilCritical?: boolean;
 }) {
   const t = reviewCopy[lang];
   return (
@@ -211,6 +214,7 @@ export function ModelReviewCard({
       priority={priority}
       sizes={sizes}
       focus={focus}
+      deferUntilCritical={deferUntilCritical}
     />
   );
 }

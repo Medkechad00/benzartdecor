@@ -3,7 +3,9 @@ export { metadata } from "@/components/Document";
 export default async function Layout({ children, params }: {
   children: React.ReactNode; params: Promise<{ segments?: string[] }>;
 }) {
-  const first = (await params).segments?.[0];
+  const parts = (await params).segments || [], first = parts[0];
   const lang = first === "en" || first === "ar" ? first : "fr";
-  return <PublicLayout lang={lang}>{children}</PublicLayout>;
+  const deferArabicSemibold = lang === "ar" && parts.length === 2 &&
+    ["tawilat-qahwa", "tawilat-taam"].includes(parts[1]);
+  return <PublicLayout lang={lang} deferArabicSemibold={deferArabicSemibold}>{children}</PublicLayout>;
 }

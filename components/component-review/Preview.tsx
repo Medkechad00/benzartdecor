@@ -1,5 +1,6 @@
 import { PublicLink } from "../PublicLink";
 import Image from "next/image";
+import { DeferredPublicImage } from "../DeferredPublicImage";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import type { Photo } from "@/lib/domain";
 import type { Language } from "@/lib/languages";
@@ -70,6 +71,7 @@ export function ReviewCard({
   focus,
   className,
   detail,
+  deferUntilCritical = false,
 }: {
   href: string;
   title: string;
@@ -81,8 +83,10 @@ export function ReviewCard({
   focus?: string;
   className?: string;
   detail?: string | null;
+  deferUntilCritical?: boolean;
 }) {
   const id = useId();
+  const CardImage = deferUntilCritical ? DeferredPublicImage : Image;
   return (
     <article
       className={className ? `reviewCard ${className}` : "reviewCard"}
@@ -90,7 +94,7 @@ export function ReviewCard({
     >
       <PublicLink className="reviewCardVisual" href={href} aria-labelledby={`${id}-title`}>
         {photo && (
-          <Image
+          <CardImage
             className="reviewCardPhoto"
             src={"/media/" + photo.path}
             alt={photo.alt}
@@ -98,6 +102,7 @@ export function ReviewCard({
             sizes={sizes}
             quality={75}
             preload={priority}
+            data-public-critical-image={priority || undefined}
           />
         )}
       </PublicLink>

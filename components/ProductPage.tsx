@@ -46,7 +46,7 @@ export async function ProductPage({ model, models, lang = "fr" }: {
         <section className="productRelated">
           <SectionTitle>{copy.relatedTitle}</SectionTitle>
           <div className="modelGrid reviewCardGrid">
-            {suggestions.map((item) => <ModelReviewCard key={item.id} m={item} lang={lang} />)}
+            {suggestions.map((item) => <ModelReviewCard key={item.id} m={item} lang={lang} deferUntilCritical />)}
           </div>
         </section>
       )}

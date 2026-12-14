@@ -378,6 +378,7 @@ export function Product({
           {!preview && <div className="productSupportLinks">
             {showSizeGuide && <EditorialLink
               className="guideLink"
+              data-guide-origin={JSON.stringify({ id: m.id, path: productPath, name: m.name })}
               direction="end"
               href={sizeGuide}
               lang={lang}

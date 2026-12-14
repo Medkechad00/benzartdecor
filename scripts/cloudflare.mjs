@@ -5,6 +5,8 @@ import { loadEnvFile } from "node:process";
 if (existsSync(".env.local")) loadEnvFile(".env.local");
 const action = process.argv[2];
 if (!["build", "preview", "deploy", "dry-run"].includes(action)) throw Error("Unknown Workers command");
+// Keep real account/recipe settings in an ignored configuration, not in the template.
+const wranglerConfig = process.env.BENZART_WRANGLER_CONFIG || "wrangler.jsonc";
 const local = (url) => ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
 const supabase = new URL(process.env.SUPABASE_URL || "https://missing.example.invalid");
 const site = new URL(process.env.SITE_URL || "https://missing.example.invalid");
@@ -16,7 +18,10 @@ if (action === "preview" && (!local(site) || !local(supabase))) throw Error("Loc
 if (action === "build") await import("./prepare-cloudflare-fonts.mjs");
 if (action === "deploy") {
   if (local(site) || local(supabase) || !site.hostname.endsWith(".workers.dev")) throw Error("Deploy only to an isolated workers.dev recette");
-  const config = readFileSync("wrangler.jsonc", "utf8");
+  if (execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim()) {
+    throw Error("Commit and audit a clean migration candidate before deployment");
+  }
+  const config = readFileSync(wranglerConfig, "utf8");
   if (/replace-with-|example\.invalid/.test(config)) throw Error("Replace Wrangler placeholders privately before deployment");
   const sha = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   const remote = execFileSync("git", ["ls-remote", "--heads", "origin", "refs/heads/codex/cloudflare-workers"], { encoding: "utf8" }).trim().split(/\s+/)[0];
@@ -26,8 +31,8 @@ if (action === "deploy") {
   }
 }
 const args = action === "dry-run"
-  ? ["wrangler", "deploy", "--dry-run", "--outdir", ".local/cloudflare/dry-run"]
-  : ["opennextjs-cloudflare", action];
+  ? ["wrangler", "deploy", "--config", wranglerConfig, "--dry-run", "--outdir", ".local/cloudflare/dry-run"]
+  : ["opennextjs-cloudflare", action, ...(action === "build" ? [] : ["--config", wranglerConfig])];
 const secrets = Object.entries(process.env)
   .filter(([key, value]) => /SECRET|TOKEN|JWT|KEY|PASSWORD|FONT_SOURCE/.test(key) && value?.length >= 8)
   .map(([, value]) => value).sort((a, b) => b.length - a.length);

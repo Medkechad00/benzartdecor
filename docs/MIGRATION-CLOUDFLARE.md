@@ -1,5 +1,33 @@
 # Migration Netlify → Cloudflare Workers
 
+## Commandes avec configuration privée
+
+Le template `wrangler.jsonc` conserve ses placeholders. `scripts/prepare-cloudflare-config.mjs` génère `.local/cloudflare/wrangler-hosted.json`, ignoré par Git, à partir de paramètres publics vérifiés. Aucun secret n'est copié dans ce JSON. La génération refuse le Supabase Live, un domaine final, un cron actif ou une purge active. Le déploiement exige un worktree propre, un audit du SHA courant et le même SHA sur `codex/cloudflare-workers` distant.
+
+Paramètres supplémentaires, publics et de portée build/déploiement : `CLOUDFLARE_ACCOUNT_ID`, `BENZART_WORKER_NAME`, `BENZART_WRANGLER_CONFIG=.local/cloudflare/wrangler-hosted.json`. `BENZART_BUILD_SHA` est généré depuis Git et devient une variable runtime publique de provenance. Le tableau des secrets build/runtime plus bas reste applicable. Les secrets runtime sont configurés séparément sur le Worker ; les variables de build ne les remplacent pas.
+
+Commandes exactes Workers Builds, après connexion du dépôt et sélection de la seule branche de migration :
+
+```sh
+# Build command
+npm ci && node scripts/prepare-cloudflare-config.mjs && npm run cf:build
+# Deploy command
+npm run cf:audit && npm run cf:deploy
+```
+
+Définir `NODE_VERSION=24.18.0`, les trois paramètres de déploiement ci-dessus et les variables build du tableau. Garder `SITE_LIVE=false`, `PURGE_PROSPECTS=false`, `BENZART_CRON_ENABLED=false`, le ref de recette épinglé et l'origine workers.dev. Avec les fontes sous licence activées, le build neuf requiert le secret build `BENZART_FONT_SOURCE_URLS` : URLs signées du bucket privé de recette, vérifiées par hash, sans copie des fontes source dans Git. Une URL expirée doit être renouvelée. Aucun build Git n'est activé sur Netlify/Vercel par ces commandes.
+
+Pour le poste local, avec le fichier privé de recette déjà renseigné :
+
+```powershell
+node --env-file=.local/cloudflare/hosted.env scripts/prepare-cloudflare-config.mjs
+node --env-file=.local/cloudflare/hosted.env scripts/cloudflare.mjs build
+node --env-file=.local/cloudflare/hosted.env scripts/cloudflare.mjs dry-run
+node --env-file=.local/cloudflare/hosted.env scripts/cloudflare.mjs deploy
+```
+
+Une preview locale utilise une autre configuration privée et ses `.dev.vars`, avec des URL localhost. Ne pas réutiliser les caches et pages générés d'un environnement pour l'autre. Les bilans de recette locaux et hébergés sont consignés dans le rapport lié ci-dessous.
+
 Suite de la préparation : [recette de reprise et arrêt des déclencheurs](RECETTE-CLOUDFLARE-REPRISE.md). La nouvelle consigne autorise le push de la seule branche de migration après contrôle Git/assets et vérification de l'absence de déclencheurs **Netlify et Vercel**, indépendamment de l'avancement du Worker de recette. Les résultats ci-dessous restent le relevé historique du premier passage.
 
 Relevé du 13 décembre 2026. **Préparation locale, migration non validée pour publication. Aucun push ni déploiement.** Supabase Auth, PostgreSQL et Storage restent les services de données. Aucun domaine, statut éditorial, contenu hébergé ou réglage du Live n'a été modifié.

@@ -11,6 +11,7 @@ import { words } from "@/lib/words";
 import type { Language } from "@/lib/languages";
 import type { Metadata } from "next";
 import { origin, indexable } from "@/lib/db";
+import { guideNavigationBootstrap } from "@/lib/guide-navigation-bootstrap.mjs";
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
   title: { default: "Benzart Decor", template: "%s | Benzart Decor" },
@@ -31,6 +32,9 @@ export function Document({
 }) {
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} data-type="product">
+      {publicSite && <head>
+        <script id="bd-guide-navigation" dangerouslySetInnerHTML={{ __html: guideNavigationBootstrap }} />
+      </head>}
       <body
         className={[
           publicSite && "publicSite",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { languageNames, languages, pageIds, paths, type Language } from "@/lib/languages";
 import {
@@ -17,6 +17,8 @@ type Translation = NonNullable<FaqRow["copy"][Language]>;
 const blankTranslation: Translation = { question: "", answer: "" };
 
 function useSave(initial: number) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { setReady(true); }, []);
   const [version, setVersion] = useState(initial);
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
   const [pending, start] = useTransition();
@@ -34,7 +36,8 @@ function useSave(initial: number) {
       }
     });
   }
-  return { pending, persist, notice, clear: () => setNotice(undefined) };
+  // Controlled fields must not accept input before their onChange handlers exist.
+  return { pending: pending || !ready, persist, notice, clear: () => setNotice(undefined) };
 }
 
 function Languages({ lang, change }: LanguageControl) {

@@ -125,6 +125,14 @@ test("Accès, prix, écriture atomique, photos, révocation et reprise de la mes
       .eq("reference", created[0])
       .single(),
   );
+  // This fixture must be claimed even when earlier browser runs left a backlog.
+  // Change only its own outbox row; existing messages keep their order and dates.
+  const oldest = ok(await service.from("notification_outbox")
+    .select("created_at").order("created_at").limit(1));
+  const first = oldest[0] ? Date.parse(oldest[0].created_at) : Date.now();
+  ok(await service.from("notification_outbox").update({
+    created_at: new Date(first - 1000).toISOString(),
+  }).eq("inquiry_id", row.id));
   assert.ok(q.deliveryLabels.fr);
   assert.deepEqual(row.snapshot, { ...q.snapshot, deliveryLabel: q.deliveryLabels.fr });
   const change = (status, version) =>

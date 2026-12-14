@@ -46,7 +46,7 @@ for(const lang of languages)for(const width of [390,1440]){
    for(const image of await page.locator('.modelEditorialStory img').all())await expect.poll(()=>image.evaluate(i=>i.complete&&i.naturalWidth>0)).toBe(true);
    if(kind==='quote'){
     await expect(page.locator('link[rel=alternate][hreflang]')).toHaveCount(3);await expect(page.locator('a[href="'+routes[lang].project+'"]')).not.toHaveCount(0);
-    await page.locator('a[href="'+routes[lang].delivery+'#access"]').click();await expect(page.locator('#access')).toBeVisible();expect(await page.locator('#access').evaluate(e=>e.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+    await page.locator('a[href="'+routes[lang].delivery+'#access"]').click();await expect(page.locator('#access')).toBeVisible();await expect.poll(()=>page.locator('#access').evaluate(e=>e.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
    }else if(kind==='delivery')await expect(page.locator('#access a')).toHaveAttribute('href',guideURL(lang));
    else{const target=kind==='rive'?'#galerie':'#configuration';await page.locator('.modelEditorialStory a').focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(new RegExp(target+'$'));await expect.poll(()=>page.locator(target).evaluate(e=>e.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);}
   }

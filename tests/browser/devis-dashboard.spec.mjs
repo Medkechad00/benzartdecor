@@ -82,6 +82,13 @@ test("Devis · brouillon partagé, conflit et réimpression de V1 après V2", as
     await expect(second).toHaveURL(base + path + "?version=1");
     await expect(total(second, "Total")).toHaveText("14,000 MAD");
     await expect(second.locator(".quotePaper")).toHaveText(originalPaper, { useInnerText: true });
+    const scripts = /\/_next\/static\/.*\.js(?:\?|$)/;
+    await second.route(scripts, (route) => route.abort());
+    await second.reload({ waitUntil: "domcontentloaded" });
+    await expect(second.getByRole("button", { name: "Imprimer ou enregistrer en PDF" })).toBeDisabled();
+    await expect(v1).toHaveText(originalPaper, { useInnerText: true });
+    await second.unroute(scripts);
+    await second.reload();
     await second.evaluate(() => { window.print = () => { document.body.dataset.printed = "true"; }; });
     await second.getByRole("button", { name: "Imprimer ou enregistrer en PDF" }).click();
     await expect(second.locator("body")).toHaveAttribute("data-printed", "true");

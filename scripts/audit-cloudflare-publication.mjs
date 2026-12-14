@@ -28,7 +28,7 @@ for (const line of git("ls-files", "--stage").toString().trim().split("\n")) {
 }
 const patterns = {
   privateKey: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g,
-  providerToken: /(?<![A-Za-z0-9_])(?:sb_secret_[A-Za-z0-9_-]{16,}|re_[A-Za-z0-9_-]{24,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[A-Z0-9]{16})(?![A-Za-z0-9_])/g,
+  providerToken: /(?<![A-Za-z0-9_])(?:sbp_[A-Za-z0-9]{24,}|sb_secret_[A-Za-z0-9_-]{16,}|re_[A-Za-z0-9_-]{24,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[A-Z0-9]{16})(?![A-Za-z0-9_])/g,
   jwt: /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g,
   signedStorage: /https:\/\/[^\s"']+\/storage\/v1\/object\/sign\/[^\s"']+[?&]token=[A-Za-z0-9_.-]+/g,
   literalCredential: /(?:SECRET|SERVICE_ROLE_KEY|RESEND_API_KEY|PASSWORD|INTAKE_JWT|WORKER_JWT)["']?\s*[:=]\s*["'][A-Za-z0-9_+\/.=-]{24,}["']/g,

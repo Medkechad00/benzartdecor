@@ -114,11 +114,14 @@ export function ReturnGuide({
     } catch {}
   }, [routes, lang, category]);
   const href = item?.path || fallback.href;
+  const targets = routes.filter((route) => route.version !== undefined &&
+    (!category || route.links[lang]?.startsWith(paths[lang][collectionId(category)])))
+    .map((route) => ({ id: route.id, href: route.links[lang], paths: Object.values(route.links) }));
   const label = item
     ? item.saved ? productDetailCopy[lang].resumeConfiguration : <>{words[lang].returnTo} <bdi>{item.name}</bdi></>
     : fallback.label;
   return (
-    <EditorialLink className="guideReturn" direction="end" href={href} lang={lang}>{label}</EditorialLink>
+    <EditorialLink className="guideReturn" data-guide-targets={JSON.stringify(targets)} direction="end" href={href} lang={lang}>{label}</EditorialLink>
   );
 }
 export function PublicMeasure({ lang = "fr" }: { lang?: Language }) {

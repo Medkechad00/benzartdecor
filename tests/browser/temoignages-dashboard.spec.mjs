@@ -26,6 +26,7 @@ test("Témoignage · publication, photos privées, capacités et éditions concu
     counter = editor.locator("legend span");
   const publicCard = home.locator(".completedStory");
   const save = async (label) => {
+    await expect(editor.locator("fieldset").first()).toBeEnabled();
     const response = page.waitForResponse(
       (r) =>
         r.url().endsWith("/api/admin/temoignage/") &&
@@ -52,6 +53,14 @@ test("Témoignage · publication, photos privées, capacités et éditions concu
   try {
     await page.goto("/dashboard/temoignages/");
     await page.getByRole("link", { name: "Créer un brouillon" }).click();
+    const scripts = /\/_next\/static\/.*\.js(?:\?|$)/;
+    await page.route(scripts, (route) => route.abort());
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(editor.getByLabel("Témoignage original")).toBeDisabled();
+    await expect(editor.getByRole("button", { name: "Enregistrer le brouillon", exact: true })).toBeDisabled();
+    await expect(editor.getByRole("button", { name: "Publier le témoignage", exact: true })).toBeDisabled();
+    await page.unroute(scripts);
+    await page.reload();
     await save("Enregistrer le brouillon");
     await expect(page).toHaveURL(/temoignages\/[0-9a-f-]{36}\/$/);
     id = new URL(page.url()).pathname.split("/").at(-2);

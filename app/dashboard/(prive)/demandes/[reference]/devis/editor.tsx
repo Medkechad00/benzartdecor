@@ -90,5 +90,7 @@ export function QuoteEditor({ paper, fields, revision, finalized, next, date, ve
 }
 
 export function PrintQuoteButton() {
-  return <button type="button" className="btn yellow" onClick={() => window.print()}>Imprimer ou enregistrer en PDF</button>;
+  const [ready, setReady] = useState(false);
+  useEffect(() => { setReady(true); }, []);
+  return <button type="button" className="btn yellow" disabled={!ready} onClick={() => window.print()}>Imprimer ou enregistrer en PDF</button>;
 }

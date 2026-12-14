@@ -29,6 +29,30 @@ async function restore(page, slot, payload) {
   await save(page, slot === "faq" ? "Enregistrer la FAQ" : "Enregistrer les conditions");
 }
 
+test("Réglages commande · saisie protégée avant hydratation", async ({ page, context }) => {
+  await authenticated(context);
+  const scripts = /\/_next\/static\/.*\.js(?:\?|$)/;
+  let blocked = 0;
+  await page.route(scripts, (route) => { blocked++; return route.abort(); });
+  await page.goto(conditions, { waitUntil: "domcontentloaded" });
+  const minimum = page.getByLabel("Minimum (semaines)");
+  const maximum = page.getByLabel("Maximum (semaines)");
+  const submit = page.getByRole("button", { name: "Enregistrer les conditions", exact: true });
+  await expect(minimum).toBeDisabled();
+  await expect(maximum).toBeDisabled();
+  await expect(submit).toBeDisabled();
+  expect(blocked).toBeGreaterThan(0);
+  await page.unroute(scripts);
+  await page.reload();
+  await expect(minimum).toBeEnabled();
+  await expect(submit).toBeEnabled();
+  await minimum.fill("6");
+  await maximum.fill("7");
+  await page.getByRole("button", { name: "العربية", exact: true }).click();
+  await expect(minimum).toHaveValue("6");
+  await expect(maximum).toHaveValue("7");
+});
+
 test("Conditions · délai FR/EN/AR, calcul et réimpression de V1", async ({ browser, page, context }, info) => {
   test.setTimeout(390000);
   page.setDefaultTimeout(20000);

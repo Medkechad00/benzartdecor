@@ -1,4 +1,5 @@
 import "server-only";
+import { phase } from "./flow-trace";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { unstable_cache } from "next/cache";
@@ -55,14 +56,14 @@ export class Problem extends Error {
 export async function admin() {
   const token = (await cookies()).get("bd-access")?.value;
   if (!token) throw new Problem(401, "Connectez-vous à l’espace atelier.");
-  const client = db(token, true);
+  const client = phase("auth.client", () => db(token, true));
   const {
     data: { user },
     error,
-  } = await client.auth.getUser(token);
+  } = await phase("auth.user", () => client.auth.getUser(token));
   if (error || !user)
     throw new Problem(401, "Session expirée. Reconnectez-vous.");
-  const role = await client.rpc("is_admin");
+  const role = await phase("auth.role-session", () => client.rpc("is_admin"));
   if (role.error || role.data !== true)
     throw new Problem(
       403,

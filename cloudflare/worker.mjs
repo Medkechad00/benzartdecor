@@ -4,6 +4,7 @@ import { staticPilot } from "./static-pilot.mjs";
 import pilot from "../.open-next/pilot-manifest.mjs";
 import { fastPublicMedia, fastPublicAsset } from "./public-media-fast.mjs";
 import { guestMediaDenial } from "./guest-guard.mjs";
+import { phase, traceFlow } from "../lib/flow-trace.ts";
 const nextHandler = async () => (await import("../.open-next/worker.js")).default;
 let nextUsed = false;
 const seenFlowRoutes = new Set();
@@ -24,15 +25,17 @@ export default {
       : /^\/dashboard\/demandes\/BD-[A-F0-9]{14}\/devis\/?$/.test(path) ? "/dashboard/demandes/[reference]/devis/" : null;
     const firstFlowRoute = flowRoute !== null && !seenFlowRoutes.has(flowRoute);
     if (flowRoute) seenFlowRoutes.add(flowRoute);
-    const handler = await nextHandler();
+    return traceFlow(request, "next", async () => {
+    const handler = await phase("next.load", nextHandler);
     const trusted = preferWebp(platformRequest(request));
     const image = await optimizePublicMedia(trusted, env, ctx, handler.fetch);
-    const result = privateResponse(request, image ?? await handler.fetch(trusted, env, ctx));
+    const result = privateResponse(request, image ?? await phase("next.dispatch", () => handler.fetch(trusted, env, ctx)));
     if (flowRoute) {
       result.headers.set("X-Benzart-Next-Use", firstNextUse ? "first" : "repeat");
       result.headers.set("X-Benzart-Flow-Route-Use", firstFlowRoute ? "first" : "repeat");
     }
     return result;
+    });
   },
   async scheduled(_event, env, ctx) {
     if (env.BENZART_CRON_ENABLED !== "true") return;

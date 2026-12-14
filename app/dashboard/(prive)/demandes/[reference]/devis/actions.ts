@@ -7,6 +7,7 @@ import { settings } from "@/lib/db";
 import { quoteFieldsSchema } from "@/lib/quote";
 import { quotePaper } from "@/lib/quote-paper";
 import { orderConditions } from "@/lib/order-content-data";
+import { phase } from "@/lib/flow-trace";
 
 const inputSchema = z.object({
   reference: z.string().regex(/^BD-[A-F0-9]{14}$/),
@@ -32,12 +33,12 @@ export async function saveQuote(input: unknown) {
   if (inquiry.error || !inquiry.data) return { error: "Le dossier n’est plus disponible." } as const;
   if (terms && terms.depositPercent * 100 !== parsed.data.depositBasisPoints)
     return { error: "Le taux d’acompte a changé. Enregistrez le brouillon puis rechargez le devis avant de le finaliser." } as const;
-  const { data, error } = await client.rpc("save_inquiry_quote", {
+  const { data, error } = await phase("quote.atomic-save", () => client.rpc("save_inquiry_quote", {
     p_inquiry: inquiry.data.id, p_expected: expected,
     p_detail: fields.detail, p_schedule: fields.schedule, p_table: fields.tableCents,
     p_delivery: fields.deliveryCents,
     p_paper: contacts && terms ? quotePaper(reference, inquiry.data.snapshot, inquiry.data.language, contacts.email, terms.depositPercent) : null,
-  }).single();
+  }).single());
   if (error?.code === "40001")
     return { error: "Un autre compte a enregistré ce devis. Vos modifications sont toujours affichées. Rechargez pour retrouver la dernière version.", conflict: true } as const;
   if (error || !data) return { error: "Le devis n’a pas été enregistré. Réessayez." } as const;

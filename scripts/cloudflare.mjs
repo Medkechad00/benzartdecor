@@ -63,4 +63,10 @@ function maskedLines(stream, output) {
 }
 maskedLines(child.stdout, process.stdout);
 maskedLines(child.stderr, process.stderr);
-child.on("exit", (code) => { process.exitCode = code ?? 1; });
+child.on("exit", async (code) => {
+  process.exitCode = code ?? 1;
+  if (action === "build" && code === 0) {
+    try { (await import("./prepare-static-pilot.mjs")).prepareStaticPilot(); }
+    catch (error) { console.error(error.message); process.exitCode = 1; }
+  }
+});

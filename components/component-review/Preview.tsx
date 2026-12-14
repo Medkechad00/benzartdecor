@@ -1,3 +1,4 @@
+import { PublicLink } from "../PublicLink";
 import Image from "next/image";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import type { Photo } from "@/lib/domain";
@@ -47,14 +48,14 @@ export function SplitAction({
   className?: string;
 }) {
   return (
-    <a
+    <PublicLink
       href={href}
       className={className ? `reviewAction ${className}` : "reviewAction"}
     >
       <SplitLabel lang={lang} tone={tone} variant={variant}>
         {children}
       </SplitLabel>
-    </a>
+    </PublicLink>
   );
 }
 
@@ -87,7 +88,7 @@ export function ReviewCard({
       className={className ? `reviewCard ${className}` : "reviewCard"}
       style={focus ? ({ "--review-focus": focus } as CSSProperties) : undefined}
     >
-      <a className="reviewCardVisual" href={href} aria-labelledby={`${id}-title`}>
+      <PublicLink className="reviewCardVisual" href={href} aria-labelledby={`${id}-title`}>
         {photo && (
           <Image
             className="reviewCardPhoto"
@@ -99,7 +100,7 @@ export function ReviewCard({
             preload={priority}
           />
         )}
-      </a>
+      </PublicLink>
       <div className="reviewCardCopy">
         <h3 id={`${id}-title`}>
           <bdi>{title}</bdi>

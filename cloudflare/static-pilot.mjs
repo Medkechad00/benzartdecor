@@ -18,7 +18,7 @@ export async function staticPilot(request, env, manifest) {
   headers.set("X-Benzart-Render", "static-asset");
   headers.set("X-Benzart-Snapshot", manifest.sha);
   if (manifest.revision) headers.set("X-Benzart-Data-Revision", manifest.revision);
-  headers.set("Vary", "RSC");
+  headers.set("Vary", "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Url");
   if (!file || page.status === 404) {
     headers.set("Content-Type", "text/html; charset=utf-8");
     return new Response(request.method === "HEAD" ? null : "<!doctype html><title>404</title><h1>404</h1>", { status: 404, headers });

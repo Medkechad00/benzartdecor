@@ -1,3 +1,4 @@
+import { PublicLink } from "./PublicLink";
 import "server-only";
 import { storyPath, type Story } from "@/lib/client-stories";
 import { review } from "@/lib/db";
@@ -97,12 +98,12 @@ function projectFor(
         {!revision && (
           <div className="inlineLinks">
             {link && (
-              <a className="textlink" href={link}>
+              <PublicLink className="textlink" href={link}>
                 {t.view} <UiIcon kind="out" lang={lang} />
-              </a>
+              </PublicLink>
             )}
             {!detail && (
-              <a href={storyPath(story, lang)}>{t.explore}</a>
+              <PublicLink href={storyPath(story, lang)}>{t.explore}</PublicLink>
             )}
           </div>
         )}

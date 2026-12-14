@@ -14,6 +14,14 @@ const config: NextConfig = {
     if (process.env.BENZART_AUDIT_NO_CACHE === "true" && localReview({ ...process.env, SITE_LIVE: "false" })) webpackConfig.cache = false;
     if (process.env.BENZART_BUILD_TARGET === "cloudflare") {
       webpackConfig.plugins.push(new webpack.NormalModuleReplacementPlugin(
+        /(?:^@\/app\/|[\\/]app[\\/])cloudflare-fonts\.css$/,
+        resolve(".local/cloudflare/public-fonts.css"),
+      ));
+      webpackConfig.plugins.push(new webpack.NormalModuleReplacementPlugin(
+        /[\\/]lib[\\/]public-image-sources\.json$|^\.\/public-image-sources\.json$/,
+        resolve(".local/cloudflare/public-image-sources.json"),
+      ));
+      webpackConfig.plugins.push(new webpack.NormalModuleReplacementPlugin(
         /(?:^@\/lib\/|[\\/]lib[\\/])image-reencode(?:\.ts)?$/,
         resolve("lib/image-reencode.cloudflare.ts"),
       ));
@@ -29,7 +37,8 @@ const config: NextConfig = {
   trailingSlash: true,
   poweredByHeader: false,
   devIndicators: false,
-  images: { qualities: [75, 85], formats: ["image/avif", "image/webp"] },
+  images: { qualities: [75, 85], formats: ["image/avif", "image/webp"],
+    ...(process.env.BENZART_BUILD_TARGET === "cloudflare" ? { loader: "custom" as const, loaderFile: "./lib/cloudflare-public-image-loader.ts" } : {}) },
   async redirects() {
     return [
       ["/en/dining-table-dimensions/", "/en/guides/dining-table-dimensions/"],

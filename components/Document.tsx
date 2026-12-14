@@ -1,6 +1,7 @@
 import "@fontsource/fahkwang/latin-400.css";
 import "@fontsource/fahkwang/latin-700.css";
 import "@/app/globals.css";
+import "@/app/cloudflare-fonts.css";
 import "@/app/public-ui.css";
 import "@/app/home-review.css";
 import "@/app/guide-ui.css";

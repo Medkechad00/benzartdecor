@@ -1,4 +1,6 @@
 "use client";
+import { PublicLink } from "./PublicLink";
+
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { SplitLabel } from "./component-review/Preview";
@@ -37,7 +39,7 @@ export function WhatsApp({
     : paths[lang].project;
   if (primary && phone)
     return (
-      <a
+      <PublicLink
         className="reviewAction"
         href={href}
         onClick={() => track("whatsapp_click", category, model, lang)}
@@ -45,7 +47,7 @@ export function WhatsApp({
         target="_blank"
       >
         <SplitLabel lang={lang}>{children}</SplitLabel>
-      </a>
+      </PublicLink>
     );
   if (editorial && phone)
     return (
@@ -61,7 +63,7 @@ export function WhatsApp({
     );
   if (!phone)
     return (
-      <a className="textlink" href={paths[lang].project}>
+      <PublicLink className="textlink" href={paths[lang].project}>
         {
           {
             fr: "Présenter mon projet",
@@ -70,10 +72,10 @@ export function WhatsApp({
           }[lang]
         }{" "}
         <ArrowUpRight size={16} />
-      </a>
+      </PublicLink>
     );
   return (
-    <a
+    <PublicLink
       className="textlink"
       href={href}
       onClick={() => track("whatsapp_click", category, model, lang)}
@@ -81,7 +83,7 @@ export function WhatsApp({
       target="_blank"
     >
       {children} <ArrowUpRight size={16} />
-    </a>
+    </PublicLink>
   );
 }
 export function ReturnGuide({

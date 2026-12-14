@@ -9,7 +9,7 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
-    "run_worker_first": true,
+    "run_worker_first": ["/api", "/api/*", "/dashboard", "/dashboard/*", "/media", "/media/*", "/photos-clients/*", "/_next/image", "/_next/image/*", "/__benzart_pilot/*"],
     "html_handling": "none",
     "not_found_handling": "none"
   },

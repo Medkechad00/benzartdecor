@@ -1,3 +1,4 @@
+import { PublicLink } from "./PublicLink";
 import Image, { getImageProps } from "next/image";
 import type { Language } from "@/lib/languages";
 import { paths, translationReady } from "@/lib/languages";
@@ -186,9 +187,9 @@ export async function HomePage({ lang }: { lang: Language }) {
             {collections.map(({ href, body, icon }) => {
               const [name] = splitCopy(body);
               return (
-                <a className="homeCollectionChoice" data-collection={icon} href={href} key={href}>
+                <PublicLink className="homeCollectionChoice" data-collection={icon} href={href} key={href}>
                   <h3><span>{name}</span><UiIcon kind="out" lang={lang} /></h3>
-                </a>
+                </PublicLink>
               );
             })}
           </div>

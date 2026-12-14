@@ -1,4 +1,6 @@
 "use client";
+import { PublicLink } from "./PublicLink";
+
 import { readFormState, rememberForm } from "@/lib/form-navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, ImagePlus } from "lucide-react";
@@ -197,7 +199,7 @@ export function InquiryForm({
       {error && !error.field && (
         <p role="alert" className="error" ref={errorNotice} tabIndex={-1}>
           {error.message}{" "}
-          {phone ? <a href={"https://wa.me/" + phone.slice(1)}>{t.chat}</a> : <a href={paths[lang].contact}>{copy.contactAction}</a>}
+          {phone ? <PublicLink href={"https://wa.me/" + phone.slice(1)}>{t.chat}</PublicLink> : <PublicLink href={paths[lang].contact}>{copy.contactAction}</PublicLink>}
         </p>
       )}
       <button

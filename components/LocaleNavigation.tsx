@@ -1,4 +1,6 @@
 "use client";
+import { PublicLink } from "./PublicLink";
+
 import { transferForm } from "@/lib/form-navigation";
 import {
   createContext,
@@ -71,7 +73,7 @@ export function LocaleNavigation({
         {languages.map((l) => {
           const href = current?.links[l];
           return href ? (
-            <a
+            <PublicLink
               key={l}
               href={href}
               hrefLang={l}
@@ -117,7 +119,7 @@ export function LocaleNavigation({
               }}
             >
               {languageNames[l]}
-            </a>
+            </PublicLink>
           ) : (
             <span key={l} lang={l} aria-disabled="true">
               {languageNames[l]}
@@ -153,7 +155,7 @@ export function LocaleNavigation({
       <div className="headControls" onKeyDown={onEscape}>
         <nav id="navigation" aria-label={t.menu} className="nav">
           {links.slice(0, 3).map(({ href, label, current }) => (
-            <a
+            <PublicLink
               href={href}
               key={href}
               aria-current={
@@ -161,7 +163,7 @@ export function LocaleNavigation({
               }
             >
               {label}
-            </a>
+            </PublicLink>
           ))}
         </nav>
         <div className="reviewHeaderActions">
@@ -200,14 +202,14 @@ export function LocaleNavigation({
       >
         {(["coffee", "collection", "workshop", "project"] as const).map(
           (id) => (
-            <a
+            <PublicLink
               key={id}
               href={paths[lang][id]}
               aria-current={pathname === paths[lang][id] ? "page" : undefined}
               className={id === "project" ? "btn dark" : undefined}
             >
               {t[id]}
-            </a>
+            </PublicLink>
           ),
         )}
       </nav>

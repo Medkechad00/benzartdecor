@@ -1,3 +1,4 @@
+import { PublicLink } from "./PublicLink";
 import { paths, tablePath, type Language } from "@/lib/languages";
 import nav from "@/lib/nav-copy.json";
 import Image from "next/image";
@@ -36,15 +37,15 @@ export function Action({
   light?: boolean;
 }) {
   return (
-    <a className={"btn " + (light ? "light" : "yellow")} href={href}>
+    <PublicLink className={"btn " + (light ? "light" : "yellow")} href={href}>
       {children}
       <ArrowUpRight size={17} />
-    </a>
+    </PublicLink>
   );
 }
 export function Brand({ lang = "fr" }: { lang?: Language } = {}) {
   return (
-    <a
+    <PublicLink
       className="brand"
       href={paths[lang].home}
       aria-label={"Benzart Decor, " + nav[lang].home}
@@ -54,7 +55,7 @@ export function Brand({ lang = "fr" }: { lang?: Language } = {}) {
       <span>
         BENZART <strong>DECOR</strong>
       </span>
-    </a>
+    </PublicLink>
   );
 }
 export function Picture({
@@ -93,12 +94,12 @@ export function Crumbs({
 }) {
   return (
     <nav className="crumb" aria-label={words[lang].breadcrumbs}>
-      <a href={paths[lang].home}>{nav[lang].home}</a>
+      <PublicLink href={paths[lang].home}>{nav[lang].home}</PublicLink>
       {items.map(([t, h]) => (
         <span key={t}>
           <UiIcon kind="end" lang={lang} />
           {h ? (
-            <a href={h}>{t}</a>
+            <PublicLink href={h}>{t}</PublicLink>
           ) : (
             <span aria-current="page">
               <bdi>{t}</bdi>
@@ -120,7 +121,7 @@ export function ModelCard({
 }) {
   const view = words[lang].view;
   return (
-    <a
+    <PublicLink
       className="card"
       href={tablePath(m, lang)}
       aria-label={lang === "fr" ? "Voir " + m.name : view + " · " + m.name}
@@ -142,7 +143,7 @@ export function ModelCard({
       <span className="textlink">
         {view} <UiIcon kind="out" lang={lang} />
       </span>
-    </a>
+    </PublicLink>
   );
 }
 
@@ -217,10 +218,10 @@ export function CollectionLinks() {
   return (
     <div className="inlineLinks">
       {Object.entries(categories).map(([k, v]) => (
-        <a className="textlink" key={k} href={"/" + k + "/"}>
+        <PublicLink className="textlink" key={k} href={"/" + k + "/"}>
           {v}
           <ArrowRight size={15} />
-        </a>
+        </PublicLink>
       ))}
     </div>
   );
@@ -238,9 +239,9 @@ export function ProjectBand({
   const intro =
     "Une photo, un croquis ou quelques mots suffisent pour en parler avec l’atelier.";
   const fallback = linkToCollections && (
-    <a className="textlink" href="#collections">
+    <PublicLink className="textlink" href="#collections">
       Revoir les modèles <ArrowUpRight size={16} />
-    </a>
+    </PublicLink>
   );
   if (componentReview)
     return (

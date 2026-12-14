@@ -1,4 +1,6 @@
 "use client";
+import { PublicLink } from "../PublicLink";
+
 
 import {
   useEffect,
@@ -153,7 +155,7 @@ export function ReviewMenu({
 
   function closeOnNavigation(event: MouseEvent<HTMLDialogElement>) {
     if (
-      event.defaultPrevented ||
+      (event.defaultPrevented && !(event.target instanceof Element && event.target.closest("a[data-benzart-client-link]"))) ||
       event.button !== 0 ||
       event.altKey ||
       event.ctrlKey ||
@@ -219,13 +221,13 @@ export function ReviewMenu({
           <div className="wrap reviewMenuBody">
             <nav className="reviewMenuLinks" aria-label={labels.navigation}>
               {links.map(({ href, label, current }) => (
-                <a
+                <PublicLink
                   key={href}
                   href={href}
                   aria-current={current ? "page" : undefined}
                 >
                   {label}
-                </a>
+                </PublicLink>
               ))}
             </nav>
             <div className="reviewMenuContacts">{contacts}</div>

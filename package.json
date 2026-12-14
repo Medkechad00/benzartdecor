@@ -50,6 +50,7 @@
     "supabase": "^3.4.0",
     "tailwindcss": "^4.2.0",
     "typescript": "~5.9.3",
+    "wawoff2": "2.0.1",
     "wrangler": "4.173.1"
   },
   "overrides": {

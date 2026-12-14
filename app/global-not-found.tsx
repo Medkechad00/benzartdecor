@@ -1,4 +1,4 @@
-import Missing from "./(site)/not-found";
+import Missing from "@/components/public-pages/fr/not-found";
 import { PublicLayout } from "@/components/PublicLayout";
 
 export const metadata = {

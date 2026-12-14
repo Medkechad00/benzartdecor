@@ -26,6 +26,13 @@
   --space: clamp(3.25rem, 7vw, 6rem);
   font: 400 1rem/1.6 var(--body);
 }
+.publicEnvironmentNotice {
+  padding: .25rem var(--gutter);
+  border-block-end: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--wash);
+  font: 400 .75rem/1.5 system-ui, "IBM Plex Sans Arabic", sans-serif;
+}
 html[dir="rtl"] .publicSite {
   font-family: var(--arabic);
   line-height: 1.7;

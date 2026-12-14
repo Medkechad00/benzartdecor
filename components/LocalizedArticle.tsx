@@ -1,3 +1,4 @@
+import { PublicLink } from "./PublicLink";
 import { WorkshopPage } from "./WorkshopPage";
 import { InquiryForm } from "./InquiryForm";
 import { WhatsApp } from "./PublicClient";
@@ -13,23 +14,23 @@ export async function LocalizedArticle({ lang, id }: { lang: Exclude<Language, "
   if (id === "workshop") return <WorkshopPage lang={lang} />;
 
   const s = await settings(), p = paths[lang], t = labels[lang], content = copy[lang][id], w = words[lang];
-  const mail = <a href={"mailto:" + s.email} dir="ltr">{s.email}</a>;
+  const mail = <PublicLink href={"mailto:" + s.email} dir="ltr">{s.email}</PublicLink>;
   return <div className="wrap">
-    <a className="crumb" href={p.home}>{t.home}</a>
+    <PublicLink className="crumb" href={p.home}>{t.home}</PublicLink>
     <div className="pageIntro"><h1>{content[0]}</h1></div>
     <div className="editorial"><article>
       {content.slice(1).map((line, index) => index % 2 === 0 ? <h2 key={index}>{line}</h2> : <p key={index}>{line}</p>)}
       {id === "project" && <>
-        <a href={p.collection}>{t.collection}</a>
+        <PublicLink href={p.collection}>{t.collection}</PublicLink>
         <p>{w.pdf}</p>
         <InquiryForm lang={lang} channel="inspiration" phone={s.whatsapp} />
       </>}
       {id === "contact" && <>
         <p>{mail}</p>
         <WhatsApp phone={s.whatsapp} lang={lang} message={content[0]}>{w.chat}</WhatsApp>
-        <p><a href={p.project}>{t.project}</a></p>
+        <p><PublicLink href={p.project}>{t.project}</PublicLink></p>
       </>}
-      {(id === "privacy" || id === "legal") && <p>{mail}{id === "legal" && <> · <a href={p.privacy}>{t.privacy}</a></>}</p>}
+      {(id === "privacy" || id === "legal") && <p>{mail}{id === "legal" && <> · <PublicLink href={p.privacy}>{t.privacy}</PublicLink></>}</p>}
     </article></div>
   </div>;
 }

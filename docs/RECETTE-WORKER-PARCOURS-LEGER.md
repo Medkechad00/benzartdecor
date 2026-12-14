@@ -1,0 +1,17 @@
+# Tranche recette du parcours devis sur Workers Free
+
+Départ : `8f5fe5e58196eb17c2c6283ee35edd874784bc2a`. Le public reste servi par les snapshots HTML/assets validés. La branche légère est limitée à la recette distincte, `SITE_LIVE=false`, avec project ref Supabase épinglé et exclusion du Live. Aucun service, abonnement, cache de réponse privée ou ordonnanceur ajouté.
+
+Routes couvertes : POST `/api/estimation/`, POST `/api/demande/`, GET et POST `/dashboard/demandes/BD-…/devis/`. Les anciennes Server Actions portant `next-action` continuent sur Next ; tous les autres parcours atelier, TOTP et upload restent sur Next. Le code Netlify et ses vérifications restent disponibles.
+
+Le bundle léger importe les **mêmes** `quote`, `submit`, schémas de sélection/champs, calcul de prix, signatures et quotas, `saveQuote`, `quotePaper` et RPC `save_inquiry_quote`. L'adaptateur remplace seulement les transports Next/Supabase SDK par fetch/PostgREST. Les lectures privées portent le JWT utilisateur ; Auth getUser, is_admin/session active et RLS restent vérifiés à chaque requête. Aucune clé privilégiée n'est utilisée dans ce chemin. Le JWT intake conserve ses seuls RPC de quota et de demande. Aucun rôle n'est déduit d'un cookie ou d'un simple décodage JWT.
+
+L'ouverture sert un document privé minimal avec des données JSON échappées, puis monte l'éditeur React existant depuis un asset nommé par SHA. La présentation des dates, montants et conditions d'impression se fait dans le navigateur. La finalisation utilise toujours le code serveur partagé pour produire le document archivé et le RPC atomique avec révision attendue. Les versions archivées relisent leur propre paper/champs, jamais les conditions courantes. Un formulaire sans JavaScript indique clairement son besoin et offre le retour à l'atelier.
+
+Le PDF actuel est une impression navigateur, pas un endpoint de génération Worker. L'ouverture d'une version finalisée ne régénère pas de fichier PDF serveur. Aucun fichier PDF existant n'est donc déplacé vers Storage et aucun stockage d'artefact PDF supplémentaire n'est ajouté. Les mesures distinguent CPU Worker de lecture HTML et durée navigateur de création/lecture du PDF arabe. Une génération PDF asynchrone n'est pas proposée sans coût serveur correspondant établi.
+
+Instrumentation : les marqueurs bornés relient chaque requête aux traces Cloudflare, avec version, méthode et chemin. Les phases ne consignent aucune donnée métier, cookie, token ou corps de requête. Les horloges Workers avancent après I/O : leurs durées, y compris les zéros, **ne sont pas des CPU par fonction**. Le CPU total et `exceededCpu` viennent du tail ; les traces absentes sont « non mesuré ». Voir [les limites des timers](https://developers.cloudflare.com/workers/runtime-apis/performance/).
+
+Protocole : trois essais de la version Next instrumentée, puis six parcours bornés sur le candidat léger (premiers passages et répétitions), avec mêmes données fictives. Le candidat final doit passer les neuf groupes hébergés et un inventaire de 69 URL. Rapporter par étape effectifs, CPU maximum, dépassements de 10 ms, traces absentes, 5xx et exceededCpu. Si une étape critique reste régulièrement hors budget, arrêt de cette passe avec le prochain changement minimal identifié.
+
+Les preuves restent dans `.local/cloudflare/flow-slice/`. Publication manuelle conservée. Pas de push, de DNS, de main, de Live ou d'indexation modifiés.

@@ -1,4 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+// Workers clocks advance on I/O, not on synchronous CPU work. These spans locate
+// request phases; only Cloudflare trace cpuTime measures total request CPU.
 type Trace = { probe: string; engine: string; phases: { name: string; ms: number; kind: string }[] };
 const registry = globalThis as unknown as Record<symbol, AsyncLocalStorage<Trace>>;
 const key = Symbol.for("benzart.flow.trace.v1");

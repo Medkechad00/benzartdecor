@@ -7,6 +7,7 @@ import { guestMediaDenial } from "./guest-guard.mjs";
 import { phase, traceFlow } from "../lib/flow-trace.ts";
 const nextHandler = async () => (await import("../.open-next/worker.js")).default;
 let nextUsed = false;
+let lightUsed = false;
 const seenFlowRoutes = new Set();
 
 export default {
@@ -19,6 +20,22 @@ export default {
     if (media) return media;
     const denial = guestMediaDenial(request, pilot.headers);
     if (denial) return denial;
+    const routePath = new URL(request.url).pathname;
+    const lightRoute = (request.method === "POST" && /^\/api\/(?:estimation|demande)\/$/.test(routePath)) ||
+      (["GET", "POST"].includes(request.method) && /^\/dashboard\/demandes\/BD-[A-F0-9]{14}\/devis\/$/.test(routePath) && !request.headers.has("next-action"));
+    if (lightRoute && env.BENZART_DEPLOY_ENV === "recette" && env.SITE_LIVE === "false" &&
+        env.BENZART_RECETTE_SUPABASE_REF !== "payfkahfedzyojexgbck" &&
+        env.SUPABASE_URL === "https://" + env.BENZART_RECETTE_SUPABASE_REF + ".supabase.co") {
+      const firstLightUse = !lightUsed; lightUsed = true;
+      return traceFlow(request, "light-wrapper", async () => {
+        const { fetchFlow } = await phase("light.load", () => import("../.open-next/flow-worker.mjs"));
+        const response = await fetchFlow(platformRequest(request), env, pilot);
+        for (const [key, value] of pilot.headers) if (!response.headers.has(key)) response.headers.set(key, value);
+        response.headers.set("X-Benzart-Flow", "light");
+        response.headers.set("X-Benzart-Flow-Use", firstLightUse ? "first" : "repeat");
+        return privateResponse(request, response);
+      });
+    }
     const firstNextUse = !nextUsed; nextUsed = true;
     const path = new URL(request.url).pathname;
     const flowRoute = /^\/api\/(?:estimation|demande)\/?$/.test(path) ? path

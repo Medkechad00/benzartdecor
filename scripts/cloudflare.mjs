@@ -97,6 +97,7 @@ child.on("exit", async (code) => {
       const captured = JSON.parse(readFileSync(process.env.BENZART_PUBLIC_SNAPSHOT_FILE, "utf8"));
       const current = await (await import("./capture-public-snapshot.mjs")).readPublicSnapshot();
       if (current.revision !== captured.revision) throw Error("Public data changed during the build: keep last deployment and rebuild");
+      await (await import("./prepare-flow-worker.mjs")).prepareFlowWorker();
       (await import("./prepare-static-pilot.mjs")).prepareStaticPilot();
     }
     catch (error) { console.error(error.message); process.exitCode = 1; }

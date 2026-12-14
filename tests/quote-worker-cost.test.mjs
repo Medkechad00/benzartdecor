@@ -8,7 +8,7 @@ import { guestMediaDenial } from "../cloudflare/guest-guard.mjs";
 const require = createRequire(import.meta.url);
 function source(file, deps = {}) {
   const code = ts.transpileModule(fs.readFileSync(file, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-  const module = { exports: {} }; new Function("require", "module", "exports", code)(id => deps[id] ?? require(id), module, module.exports); return module.exports;
+  const module = { exports: {} }; new Function("require", "module", "exports", code)(id => deps[id] ?? (id === "@/lib/flow-trace" ? { phase: (_name, work) => work() } : require(id)), module, module.exports); return module.exports;
 }
 
 test("quote money formatters are reused without changing FR/EN/AR amounts, totals or RTL", () => {

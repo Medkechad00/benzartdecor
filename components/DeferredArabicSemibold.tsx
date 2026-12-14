@@ -6,12 +6,15 @@ import face from "@/lib/arabic-semibold.json";
 // Keep the original 600 face for the cards/footer as soon as the visitor moves.
 export function DeferredArabicSemibold() {
   useEffect(() => {
+    let inserted: HTMLStyleElement | undefined;
     const load = () => {
-      if (!document.getElementById("bd-arabic-semibold-face")) {
+      if (!document.getElementById("bd-arabic-semibold-face") &&
+          !document.getElementById("bd-arabic-semibold-deferred-face")) {
         const style = document.createElement("style");
-        style.id = "bd-arabic-semibold-face";
+        style.id = "bd-arabic-semibold-deferred-face";
         style.textContent = face.css;
         document.head.append(style);
+        inserted = style;
       }
     };
     const observer = new IntersectionObserver(entries => {
@@ -24,6 +27,7 @@ export function DeferredArabicSemibold() {
     return () => {
       observer.disconnect();
       window.removeEventListener("scroll", load); window.removeEventListener("keydown", load);
+      inserted?.remove();
     };
   }, []);
   return null;

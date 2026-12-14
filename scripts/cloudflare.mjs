@@ -1,5 +1,6 @@
 import { spawn, execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, mkdirSync, realpathSync, renameSync } from "node:fs";
+import { resolve, sep } from "node:path";
 import { loadEnvFile } from "node:process";
 
 if (existsSync(".env.local")) loadEnvFile(".env.local");
@@ -15,7 +16,20 @@ if (process.env.SITE_LIVE !== "false" || process.env.PURGE_PROSPECTS !== "false"
 if (!local(supabase) && !process.env.BENZART_RECETTE_SUPABASE_REF) throw Error("Verify and pin the hosted recette project ref first");
 if (!local(supabase) && supabase.hostname !== process.env.BENZART_RECETTE_SUPABASE_REF + ".supabase.co") throw Error("Recette Supabase identity mismatch");
 if (action === "preview" && (!local(site) || !local(supabase))) throw Error("Local preview requires local site and Supabase");
-if (action === "build") await import("./prepare-cloudflare-fonts.mjs");
+if (action === "build") {
+  // unstable_cache persists across builds. A publication build must read the
+  // current public data, including a change made less than 60 seconds ago.
+  const root = realpathSync(".");
+  const cache = resolve(".next/cache/fetch-cache");
+  const archive = resolve(".local/cloudflare/cache-before-pilot-" + Date.now());
+  if (existsSync(cache)) {
+    if (realpathSync(cache) !== cache || !cache.startsWith(root + sep) || !archive.startsWith(root + sep)) throw Error("Unsafe build cache path");
+    mkdirSync(resolve(".local/cloudflare"), { recursive: true });
+    renameSync(cache, archive);
+    console.log("Previous build data cache archived privately; public snapshot will be refreshed");
+  }
+  await import("./prepare-cloudflare-fonts.mjs");
+}
 if (action === "deploy") {
   if (local(site) || local(supabase) || !site.hostname.endsWith(".workers.dev")) throw Error("Deploy only to an isolated workers.dev recette");
   if (execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim()) {

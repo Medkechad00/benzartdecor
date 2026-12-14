@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { build } from "esbuild";
 import { models } from "../supabase/demo/catalogue.mjs";
 import { prepareFlowWorker } from "../scripts/prepare-flow-worker.mjs";
+import fs from "node:fs";
 const base = "https://flow-test.workers.dev", ref = "aaaaaaaaaaaaaaaaaaaa";
 const env = { SITE_URL: base, SITE_LIVE: "false", BENZART_RUNTIME: "cloudflare", BENZART_DEPLOY_ENV: "recette", BENZART_PREPROD_FIXTURES: "true", BENZART_RECETTE_SUPABASE_REF: ref, SUPABASE_URL: "https://" + ref + ".supabase.co", SUPABASE_ANON_KEY: "fictional-anon", INTAKE_JWT: "fictional-intake", SELECTION_SECRET: "fixture-" + "x".repeat(32) };
 Object.assign(process.env, env);
@@ -10,6 +11,7 @@ await prepareFlowWorker();
 await build({ entryPoints: ["lib/domain.ts"], outfile: ".local/cloudflare/flow-slice/domain-test.mjs", bundle: true, format: "esm", platform: "node", target: "es2022" });
 const { estimate } = await import("../.local/cloudflare/flow-slice/domain-test.mjs");
 const { fetchFlow } = await import("../.open-next/flow-worker.mjs?test=" + Date.now());
+const { fetchFlow: fetchGet } = await import("../.open-next/flow-get.mjs?test=" + Date.now());
 const originalFetch = globalThis.fetch;
 after(() => { globalThis.fetch = originalFetch; });
 const m = { ...structuredClone(models.find(m => m.slug === "ronde-fumee")), status: "publie", version: 7 };
@@ -39,7 +41,13 @@ globalThis.fetch = async (input, init) => {
 };
 const path = "/dashboard/demandes/BD-00000000000001/devis/";
 const request = (path, payload, token = "valid") => new Request(base + path, { method: payload === undefined ? "GET" : "POST", headers: { Origin: base, ...(token ? { Cookie: "bd-access=" + token } : {}), ...(payload === undefined ? {} : { "Content-Type": "application/json" }) }, ...(payload === undefined ? {} : { body: JSON.stringify(payload) }) });
-const invoke = req => fetchFlow(req, env, { assets: [], sha: "0".repeat(40) });
+const invoke = req => (req.method === "GET" ? fetchGet : fetchFlow)(req, env, { assets: [], sha: "0".repeat(40) });
+
+test("GET import graph excludes price/intake/mutation code and signing crypto", () => {
+  const { get } = JSON.parse(fs.readFileSync(".local/cloudflare/flow-imports.json", "utf8"));
+  assert.ok(Object.keys(get.inputs).every(p => !/(?:lib\/(?:domain|intake|quote-paper|http)\.ts|devis\/actions\.ts)$/.test(p.replaceAll("\\", "/"))));
+  assert.ok(Object.values(get.outputs).every(o => !o.imports.some(i => i.path === "node:crypto")));
+});
 
 test("light estimation uses original pricing and live availability, quota and origin checks", async () => {
   let response = await invoke(request("/api/estimation/", selection, null)); assert.equal(response.status, 200);

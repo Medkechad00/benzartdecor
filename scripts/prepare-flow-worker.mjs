@@ -1,6 +1,8 @@
 import { build } from "esbuild";
 import { resolve } from "node:path";
 import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import assert from "node:assert/strict";
 // No domain/business code is forked. Only framework/data transport adapters differ.
 export async function prepareFlowWorker() {
   const runtime = resolve("cloudflare/flow/runtime.mjs"), shim = resolve("cloudflare/flow/next-shim.mjs");
@@ -20,7 +22,16 @@ export async function prepareFlowWorker() {
       }
     });
   }};
-  await build({ entryPoints: ["cloudflare/flow/entry.ts"], outfile: ".open-next/flow-worker.mjs", bundle: true, format: "esm", platform: "node", target: "es2022", plugins: [plugin], minify: true, external: ["node:*"], metafile: false });
+  mkdirSync(".local/cloudflare", { recursive: true });
+  const graphs = {};
+  for (const [name, entry, output] of [["write", "entry.ts", "flow-worker.mjs"], ["get", "get.ts", "flow-get.mjs"]]) {
+    const result = await build({ entryPoints: ["cloudflare/flow/" + entry], outfile: ".open-next/" + output, bundle: true, format: "esm", platform: "node", target: "es2022", plugins: [plugin], minify: true, external: ["node:*"], metafile: true });
+    graphs[name] = result.metafile;
+  }
+  const forbidden = Object.keys(graphs.get.inputs).filter(p => /(?:lib\/(?:domain|intake|quote-paper|http)\.ts|devis\/actions\.ts)$/.test(p.replaceAll("\\", "/")));
+  assert.deepEqual(forbidden, [], "GET must not import pricing, intake or quote mutations");
+  assert.ok(Object.values(graphs.get.outputs).every(o => !o.imports.some(i => i.path === "node:crypto")), "GET must not initialize the selection signing dependency");
+  writeFileSync(".local/cloudflare/flow-imports.json", JSON.stringify(graphs, null, 2));
   const actions = resolve("cloudflare/flow/client-actions.mjs");
   const sha = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   await build({ entryPoints: ["cloudflare/flow/client.tsx"], outfile: ".open-next/assets/__benzart_flow/editor-" + sha + ".js", bundle: true, format: "iife", platform: "browser", target: "es2022", minify: true,

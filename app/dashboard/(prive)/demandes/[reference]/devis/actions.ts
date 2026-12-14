@@ -33,11 +33,12 @@ export async function saveQuote(input: unknown) {
   if (inquiry.error || !inquiry.data) return { error: "Le dossier n’est plus disponible." } as const;
   if (terms && terms.depositPercent * 100 !== parsed.data.depositBasisPoints)
     return { error: "Le taux d’acompte a changé. Enregistrez le brouillon puis rechargez le devis avant de le finaliser." } as const;
+  const record = inquiry.data;
   const { data, error } = await phase("quote.atomic-save", () => client.rpc("save_inquiry_quote", {
-    p_inquiry: inquiry.data.id, p_expected: expected,
+    p_inquiry: record.id, p_expected: expected,
     p_detail: fields.detail, p_schedule: fields.schedule, p_table: fields.tableCents,
     p_delivery: fields.deliveryCents,
-    p_paper: contacts && terms ? quotePaper(reference, inquiry.data.snapshot, inquiry.data.language, contacts.email, terms.depositPercent) : null,
+    p_paper: contacts && terms ? quotePaper(reference, record.snapshot, record.language, contacts.email, terms.depositPercent) : null,
   }).single());
   if (error?.code === "40001")
     return { error: "Un autre compte a enregistré ce devis. Vos modifications sont toujours affichées. Rechargez pour retrouver la dernière version.", conflict: true } as const;

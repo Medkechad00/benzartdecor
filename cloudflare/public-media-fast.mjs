@@ -13,7 +13,7 @@ async function publicSource(path, env) {
   });
   if (!response.ok) throw Error("Media authorization unavailable");
   const visible = await response.json();
-  const recipe = env.BENZART_DEPLOY_ENV === "recette" && env.SITE_LIVE === "false" && env.BENZART_PREPROD_FIXTURES === "true";
+  const recipe = (local && env.SITE_LIVE === "false") || (env.BENZART_DEPLOY_ENV === "recette" && env.SITE_LIVE === "false" && env.BENZART_PREPROD_FIXTURES === "true");
   if (visible.guide !== true && !visible.models?.some(m => recipe || (!m.id.startsWith("bd000000-0000-4000-8000-") && !m.demo))) return null;
   const stored = await fetch(new URL("/storage/v1/object/authenticated/catalogue/" + path, origin), {
     headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY, "Cache-Control": "no-cache" },

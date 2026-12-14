@@ -2,8 +2,11 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { db } from "./db";
 import type { Story } from "./client-stories";
+import { buildSnapshotRows } from "./build-snapshot";
 export const publishedStories = unstable_cache(
   async (): Promise<Story[]> => {
+    const captured = buildSnapshotRows<Story>("client_stories");
+    if (captured) return captured;
     const { data, error } = await db()
       .from("client_stories")
       .select("*")

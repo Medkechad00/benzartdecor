@@ -1,16 +1,14 @@
 import { notFound } from "next/navigation";
 import { EditorialGuide } from "@/components/EditorialGuide";
-import { resolveGuide } from "@/lib/guide-data";
+import { resolveGuide, publishedGuides } from "@/lib/guide-data";
 import { guideUrl } from "@/lib/guide-content";
 import { meta } from "@/lib/meta";
 
 type Props = { params: Promise<{ slug: string }> };
 
-// The Workers pilot exports only this French guide. EN/AR already use the
-// translated public-route generator; other French guides keep their fallback.
 export async function generateStaticParams() {
-  const slug = "devis-table-sur-mesure";
-  return process.env.BENZART_BUILD_TARGET === "cloudflare" && await resolveGuide("fr", slug) ? [{ slug }] : [];
+  return process.env.BENZART_BUILD_TARGET === "cloudflare"
+    ? (await publishedGuides()).filter(g => g.language === "fr").map(g => ({ slug: g.slug })) : [];
 }
 
 export async function generateMetadata({ params }: Props) {

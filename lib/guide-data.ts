@@ -2,6 +2,8 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { db } from "./db";
+import { buildSnapshotRows } from "./build-snapshot";
+import type { Database } from "./database";
 import { isLegacyGuide, type GuideKind, type GuideContent, guideContentSchema, guideUrl } from "./guide-content";
 import { languages, paths, pageId, type Equivalent, type Language, type Links } from "./languages";
 import { orderConditions } from "./order-content-data";
@@ -20,8 +22,9 @@ export type PublishedGuide = {
 };
 
 const readPublishedGuides = unstable_cache(async () => {
+  const captured = buildSnapshotRows<Database["public"]["Views"]["published_guides"]["Row"]>("published_guides");
   const [{ data, error }, terms] = await Promise.all([
-    db().from("published_guides").select("*").order("position").order("id"), orderConditions(),
+    captured ? Promise.resolve({ data: captured, error: null }) : db().from("published_guides").select("*").order("position").order("id"), orderConditions(),
   ]);
   if (error) throw error;
   const guides: PublishedGuide[] = data.flatMap((row) => {

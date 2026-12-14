@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { unstable_cache } from "next/cache";
+import { buildSnapshotRows } from "./build-snapshot";
 import { translationReady } from "./languages";
 import type { CatalogueModel } from "./catalogue-display";
 import type { Database } from "./database";
@@ -70,7 +71,8 @@ export async function admin() {
   return { client, user, token };
 }
 export async function published(): Promise<CatalogueModel[]> {
-  const { data, error } = await db()
+  const captured = buildSnapshotRows<CatalogueModel>("models");
+  const { data, error } = captured ? { data: captured, error: null } : await db()
     .from("models")
     .select("id,category,slug,name,config,version,status,created_at,published_at")
     .eq("status", "publie")
@@ -109,6 +111,8 @@ export type Settings = {
 };
 export const settings = unstable_cache(
   async (): Promise<Settings> => {
+    const captured = buildSnapshotRows<Settings>("site_settings");
+    if (captured) { if (captured.length !== 1) throw Error("Missing snapshot settings"); return captured[0]; }
     const { data, error } = await db().from("site_settings")
       .select("whatsapp,email,instagram,pinterest,version").eq("id", 1).single();
     if (error) throw error;

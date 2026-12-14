@@ -28,7 +28,7 @@ export function webpChunks(bytes) {
 
 // Structural checks complement the binding's real decoder; they never replace it.
 export function uploadFormat(input) {
-  const bytes = Buffer.from(input);
+  const bytes = Buffer.isBuffer(input) ? input : Buffer.from(input);
   if (!bytes.length || bytes.length > uploadByteLimit) invalid();
   if (bytes.length >= 4 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) {
     if (bytes[bytes.length - 2] !== 255 || bytes[bytes.length - 1] !== 217) invalid();
@@ -56,7 +56,7 @@ export function uploadFormat(input) {
 
 // The Images binding has no metadata:none option. Keep pixel/alpha chunks only.
 export function stripWebpMetadata(input) {
-  const bytes = Buffer.from(input), parts = [];
+  const bytes = Buffer.isBuffer(input) ? input : Buffer.from(input), parts = [];
   for (const chunk of webpChunks(bytes)) {
     if (!["VP8X", "ALPH", "VP8 ", "VP8L"].includes(chunk.type)) continue;
     const clean = Buffer.from(bytes.subarray(chunk.start, chunk.end));
@@ -90,7 +90,7 @@ async function boundedBytes(response, format = "image/webp") {
 }
 
 export async function reencodeWithImages(input, images) {
-  const bytes = Buffer.from(input), format = uploadFormat(bytes);
+  const bytes = Buffer.isBuffer(input) ? input : Buffer.from(input), format = uploadFormat(bytes);
   const meta = await images.info(stream(bytes));
   if (meta.format !== format) invalid();
   dimensions(meta, 25000000);

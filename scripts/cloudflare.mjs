@@ -1,5 +1,5 @@
 import { spawn, execFileSync } from "node:child_process";
-import { existsSync, readFileSync, mkdirSync, realpathSync, renameSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync, realpathSync, renameSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { loadEnvFile } from "node:process";
 
@@ -17,6 +17,14 @@ if (!local(supabase) && !process.env.BENZART_RECETTE_SUPABASE_REF) throw Error("
 if (!local(supabase) && supabase.hostname !== process.env.BENZART_RECETTE_SUPABASE_REF + ".supabase.co") throw Error("Recette Supabase identity mismatch");
 if (action === "preview" && (!local(site) || !local(supabase))) throw Error("Local preview requires local site and Supabase");
 if (action === "build") {
+  mkdirSync(".local/cloudflare", { recursive: true });
+  writeFileSync(".local/cloudflare/build-ready.json", JSON.stringify({ ready: false }));
+  // Preserve the last known URL set for tombstones before OpenNext cleans output.
+  if (existsSync(".open-next/pilot-manifest.mjs")) {
+    const previous = (await import("../.open-next/pilot-manifest.mjs?previous=" + Date.now())).default;
+    writeFileSync(".local/cloudflare/previous-public-paths.json", JSON.stringify(Object.keys(previous.pages)));
+  }
+  await (await import("./capture-public-snapshot.mjs")).capturePublicSnapshot();
   // unstable_cache persists across builds. A publication build must read the
   // current public data, including a change made less than 60 seconds ago.
   const root = realpathSync(".");
@@ -31,6 +39,11 @@ if (action === "build") {
   await import("./prepare-cloudflare-fonts.mjs");
 }
 if (action === "deploy") {
+  await (await import("./verify-public-build.mjs")).verifyPublicBuild();
+  const ready = JSON.parse(readFileSync(".local/cloudflare/build-ready.json", "utf8"));
+  if (!ready.ready || ready.sha !== execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim()) throw Error("A failed or stale publication build cannot be deployed");
+  const current = await (await import("./capture-public-snapshot.mjs")).readPublicSnapshot();
+  if (ready.revision !== current.revision) throw Error("Public data changed after the build: rebuild instead of deploying stale pages/sitemap");
   if (local(site) || local(supabase) || !site.hostname.endsWith(".workers.dev")) throw Error("Deploy only to an isolated workers.dev recette");
   if (execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim()) {
     throw Error("Commit and audit a clean migration candidate before deployment");
@@ -80,7 +93,12 @@ maskedLines(child.stderr, process.stderr);
 child.on("exit", async (code) => {
   process.exitCode = code ?? 1;
   if (action === "build" && code === 0) {
-    try { (await import("./prepare-static-pilot.mjs")).prepareStaticPilot(); }
+    try {
+      const captured = JSON.parse(readFileSync(process.env.BENZART_PUBLIC_SNAPSHOT_FILE, "utf8"));
+      const current = await (await import("./capture-public-snapshot.mjs")).readPublicSnapshot();
+      if (current.revision !== captured.revision) throw Error("Public data changed during the build: keep last deployment and rebuild");
+      (await import("./prepare-static-pilot.mjs")).prepareStaticPilot();
+    }
     catch (error) { console.error(error.message); process.exitCode = 1; }
   }
 });

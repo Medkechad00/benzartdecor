@@ -2,8 +2,11 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { db } from "./db";
 import { conditionsSchema, faqSchema } from "./order-content";
+import { buildSnapshotRows } from "./build-snapshot";
 
 async function read(slot: "faq" | "conditions") {
+  const captured = buildSnapshotRows<{ slot: string; payload: unknown }>("published_order_content");
+  if (captured) { const row = captured.find(r => r.slot === slot); if (!row) throw Error("Missing snapshot order content"); return row.payload; }
   const { data, error } = await db().from("published_order_content").select("payload").eq("slot", slot).single();
   if (error) throw error;
   return data.payload;

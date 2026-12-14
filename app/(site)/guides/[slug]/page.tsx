@@ -6,6 +6,13 @@ import { meta } from "@/lib/meta";
 
 type Props = { params: Promise<{ slug: string }> };
 
+// The Workers pilot exports only this French guide. EN/AR already use the
+// translated public-route generator; other French guides keep their fallback.
+export async function generateStaticParams() {
+  const slug = "devis-table-sur-mesure";
+  return process.env.BENZART_BUILD_TARGET === "cloudflare" && await resolveGuide("fr", slug) ? [{ slug }] : [];
+}
+
 export async function generateMetadata({ params }: Props) {
   const result = await resolveGuide("fr", (await params).slug);
   if (!result) notFound();

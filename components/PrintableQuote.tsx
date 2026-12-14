@@ -1,4 +1,10 @@
 import type { QuoteFields, QuotePaper } from "@/lib/quote";
+const amountFormatters = new Map<QuotePaper["lang"], Intl.NumberFormat>();
+function amountFormatter(lang: QuotePaper["lang"]) {
+  let formatter = amountFormatters.get(lang);
+  if (!formatter) { formatter = new Intl.NumberFormat(lang); amountFormatters.set(lang, formatter); }
+  return formatter;
+}
 
 export function PrintableQuote({ paper, fields, date, version }: {
   paper: QuotePaper; fields: QuoteFields; date: string; version?: number;
@@ -7,7 +13,7 @@ export function PrintableQuote({ paper, fields, date, version }: {
   const prose = (value: string) => lang !== "ar" ? value : value.split(/([0-9٠-٩]+(?:[.,٬٫][0-9٠-٩]+)*(?:\s*×\s*[0-9٠-٩]+)*(?:\s?(?:%|٪|MAD))?)/g)
     .map((part, index) => index % 2 ? <bdi dir="ltr" key={index}>{part}</bdi> : part);
   const money = (cents: number | null) => cents === null ? t[9]
-    : new Intl.NumberFormat(lang).format(cents / 100) + " MAD";
+    : amountFormatter(lang).format(cents / 100) + " MAD";
   const { tableCents, deliveryCents } = fields;
   const total = tableCents !== null && deliveryCents !== null ? tableCents + deliveryCents : null;
   const deposit = total === null ? null : Math.round(total * paper.depositBasisPoints / 10000);

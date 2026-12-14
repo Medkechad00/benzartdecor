@@ -69,6 +69,15 @@ export const quotePaperSchema = z.object({
   depositBasisPoints: z.number().int().min(0).max(10000),
 });
 export type QuotePaper = z.infer<typeof quotePaperSchema>;
+const dateFormatters = new Map<QuotePaper["lang"], Intl.DateTimeFormat>();
+export function quoteDate(value: string | Date, lang: QuotePaper["lang"] = "fr") {
+  let formatter = dateFormatters.get(lang);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "Africa/Casablanca" });
+    dateFormatters.set(lang, formatter);
+  }
+  return formatter.format(new Date(value));
+}
 
 export function quoteTerms(lang: QuotePaper["lang"], depositPercent: number) {
   const label = percent(depositPercent, lang);

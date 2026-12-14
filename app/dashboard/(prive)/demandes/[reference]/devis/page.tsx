@@ -3,13 +3,10 @@ import { staff } from "@/lib/dashboard";
 import { settings } from "@/lib/db";
 import { orderConditions } from "@/lib/order-content-data";
 import { quotePaper, quoteSelection } from "@/lib/quote-paper";
-import { quotePaperSchema, type QuoteFields } from "@/lib/quote";
-import type { Language } from "@/lib/languages";
+import { quotePaperSchema, quoteDate as dateLabel, type QuoteFields } from "@/lib/quote";
 import { PrintableQuote } from "@/components/PrintableQuote";
 import { PrintQuoteButton, QuoteEditor } from "./editor";
 
-const dateLabel = (value: string | Date, lang: Language = "fr") =>
-  new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "Africa/Casablanca" }).format(new Date(value));
 const quoteFields = (row: { detail: string; schedule: string; table_cents: number | null; delivery_cents: number | null }): QuoteFields =>
   ({ detail: row.detail, schedule: row.schedule, tableCents: row.table_cents, deliveryCents: row.delivery_cents });
 

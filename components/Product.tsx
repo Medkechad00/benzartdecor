@@ -19,6 +19,8 @@ import { post, track } from "@/lib/web";
 import { paths, tablePath, guideId, translationReady, type Language } from "@/lib/languages";
 import { words, priceText, photoAlt, finishName, measurements, namedRoundMeasurements, dimensionLabel } from "@/lib/words";
 import { WhatsApp } from "./PublicClient";
+import { WhatsAppQuotePilot } from "./WhatsAppQuotePilot";
+import { whatsappRequestCopy } from "@/lib/whatsapp-quote.mjs";
 import { EditorialLink } from "./EditorialLink";
 import { useGuideHref } from "./GuideAwareLink";
 import { SplitLabel } from "./component-review/Preview";
@@ -50,6 +52,8 @@ export function Product({
   questions,
   moroccoTiming,
   preview = false,
+  whatsappPilot = false,
+  siteOrigin = "",
   lang = "fr",
 }: {
   m: Model;
@@ -61,6 +65,8 @@ export function Product({
   questions: ReactNode;
   moroccoTiming: string;
   preview?: boolean;
+  whatsappPilot?: boolean;
+  siteOrigin?: string;
   lang?: Language;
 }) {
   const t = words[lang], copy = productCopy[lang], detail = productDetailCopy[lang];
@@ -192,6 +198,14 @@ export function Product({
   const fixedFinish = c.finishes.length === 1;
   const fixedBase = offer?.fixedBase;
   const showSizeGuide = !!sizeGuide && !preview;
+  const whatsappMessage = t.discuss + " " + m.name + " (" + selectedMeasures + ", " + finishName(sel.finish, lang, m) +
+    (offer ? ", " + offerWords.base + " : " + offerWords[sel.baseMaterial ?? offer.baseMaterial] : "") +
+    (destination ? ", " + offerWords.destination + " : " + offerWords[destination] : "") + ")." +
+    (token && snapshot
+      ? " " + (offer ? startingOfferText(lang, snapshot.startingPriceCents, snapshot.deliveryDestination)
+        : t.estimate + " · " + priceText(snapshot.price, lang) + " · " + deliveryLabel) +
+        (snapshot.price?.demo ? " · " + t.demo : "")
+      : "");
 
   return (
     <div className={preview ? "productGrid productPreview" : "productGrid modelConfiguration"} data-shape={c.shape}>
@@ -329,7 +343,8 @@ export function Product({
             </>}
         </div>
 
-        {open && !preview ? (
+        {whatsappPilot && !preview ? <WhatsAppQuotePilot phone={phone} message={whatsappMessage} lang={lang}
+          modelUrl={siteOrigin + productPath} valid={valid} ready={interactive} model={m.slug} category={m.category} /> : open && !preview ? (
           <section className="productRequest">
             <h2 ref={requestTitle} tabIndex={-1}><span className="sectionHighlight">{copy.formTitle}</span></h2>
             <p>{copy.formIntro}</p>
@@ -349,16 +364,7 @@ export function Product({
           {preview && <p>{previewActionNote[lang]}</p>}
           {!preview && phone && valid && (
             <WhatsApp phone={phone} lang={lang} model={m.slug} category={m.category} editorial
-              message={
-                t.discuss + " " + m.name + " (" + selectedMeasures + ", " + finishName(sel.finish, lang, m) +
-                (offer ? ", " + offerWords.base + " : " + offerWords[sel.baseMaterial ?? offer.baseMaterial] : "") +
-                (destination ? ", " + offerWords.destination + " : " + offerWords[destination] : "") + ")." +
-                (token && snapshot
-                  ? " " + (offer ? startingOfferText(lang, snapshot.startingPriceCents, snapshot.deliveryDestination)
-                    : t.estimate + " · " + priceText(snapshot.price, lang) + " · " + deliveryLabel) +
-                    (snapshot.price?.demo ? " · " + t.demo : "")
-                  : "")
-              }>
+              message={whatsappMessage}>
               {t.chat}
             </WhatsApp>
           )}
@@ -370,7 +376,7 @@ export function Product({
       <div className="productSupport">
         <section className="productAfterRequest" aria-labelledby="product-after-request">
           <h2 className="sectionTitle" id="product-after-request"><span className="sectionHighlight">{detail.nextHeading}</span></h2>
-          <p>{detail.afterRequest}</p>
+          <p>{whatsappPilot && !preview ? whatsappRequestCopy[lang].after : detail.afterRequest}</p>
           <p>
             {destination !== "abroad" && moroccoTiming}
             {!destination && " "}

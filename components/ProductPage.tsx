@@ -1,4 +1,4 @@
-import { settings, live } from "@/lib/db";
+import { settings, live, origin } from "@/lib/db";
 import { estimate, isDuoPartner, type Model } from "@/lib/domain";
 import { collectionId, paths, translationReady, type Language } from "@/lib/languages";
 import nav from "@/lib/nav-copy.json";
@@ -40,6 +40,8 @@ export async function ProductPage({ model, models, lang = "fr" }: {
         </div>}
         duo={models.find((item) => isDuoPartner(model, item)) ?? null}
         initial={estimate(model, { id: model.id, dims: reference, finish, duo: false }, live)}
+        siteOrigin={origin}
+        whatsappPilot={process.env.BENZART_DEPLOY_ENV === "recette" && process.env.SITE_LIVE === "false"}
       />
       <ModelStory model={model} lang={lang} />
       {suggestions.length > 0 && (

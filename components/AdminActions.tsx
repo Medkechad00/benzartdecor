@@ -202,7 +202,7 @@ export function Contacts({ settings: s }: { settings: Settings }) {
     </form>
   );
 }
-export function Manual({ phone }: { phone: string }) {
+export function Manual({ phone, whatsappPilot = false }: { phone: string; whatsappPilot?: boolean }) {
   const key = useRef("");
   const [msg, set] = useState(""),
     [busy, lock] = useState(false),
@@ -244,6 +244,12 @@ export function Manual({ phone }: { phone: string }) {
         Projet reçu sur WhatsApp
         <textarea required name="note" maxLength={1500} />
       </label>
+      {whatsappPilot && <>
+        <label>Langue du devis<select name="language" defaultValue="fr">
+          <option value="fr">Français</option><option value="ar">العربية</option><option value="en">English</option>
+        </select></label>
+        <label>Dimensions convenues (facultatif)<input name="measurements" maxLength={200} dir="auto" /></label>
+      </>}
       <button className="btn yellow" disabled={busy}>
         Créer un projet distinct
       </button>

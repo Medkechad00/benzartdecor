@@ -29,6 +29,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       {rows.length ? <RequestList rows={rows} query={params.toString()} /> : <EmptyDesk><strong>Aucune demande pour cette recherche</strong><p>Modifiez le statut ou la source.</p></EmptyDesk>}
       {hasNext && <div className="deskPagination"><a className="textlink" href={`?${next}`}>Demandes suivantes →</a></div>}
     </section>
-    <div className="deskFindContact"><PhoneSearch /></div>
+    <div className="deskFindContact"><PhoneSearch whatsappPilot={process.env.BENZART_DEPLOY_ENV === "recette" && process.env.SITE_LIVE === "false"} /></div>
   </>;
 }

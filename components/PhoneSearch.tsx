@@ -10,7 +10,7 @@ type Match = {
   snapshot: { model?: string };
   note: string;
 };
-export function PhoneSearch() {
+export function PhoneSearch({ whatsappPilot = false }: { whatsappPilot?: boolean }) {
   const [result, set] = useState<{
       phone: string;
       rows: Match[];
@@ -74,7 +74,7 @@ export function PhoneSearch() {
               Voir les projets suivants
             </button>
           )}
-          <Manual key={result.phone} phone={result.phone} />
+          <Manual key={result.phone} phone={result.phone} whatsappPilot={whatsappPilot} />
         </>
       )}
     </section>

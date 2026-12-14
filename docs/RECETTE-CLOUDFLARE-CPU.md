@@ -43,3 +43,44 @@ Le nouveau mandat autorise un déploiement de recette **avant** push. Le candida
 Preuves de cette passe, ignorées par Git : `.local/cloudflare/cpu-pass/`, notamment `baseline-correlated.json`, `asset-eligibility.json`, profils locaux, comparaison sémantique et résultats hébergés. Les résultats finaux et le SHA effectivement déployé seront dans le bilan privé de cette même passe. Si le coût restant dépasse Free, ne pas réintroduire un cache public de réponses authentifiées ou de médias privés pour contourner la limite.
 
 Références : [limites Workers](https://developers.cloudflare.com/workers/platform/limits/), [cache OpenNext](https://opennext.js.org/cloudflare/caching), [performance OpenNext](https://opennext.js.org/cloudflare/perf), guides de la version Next installée sur la mémorisation par rendu et `unstable_cache`.
+
+## Résultat final : budget Free toujours insuffisant, arrêt de la passe
+
+Code candidat commité localement : `36c7ec4f2466857bc712f044360fed3496cc96b5`. Il n'est pas poussé : la branche GitHub demeure à `a1c96d33909dd4279214a2394267bdc508d28ff2`. Le candidat reste uniquement sur le Worker de recette ; aucune promotion vers le Live.
+
+Premier essai hébergé du correctif, version `4a1b8751-29d8-41dc-88c3-262918a04ba0` : **22/22 réponses 200** sur les 11 anciennes URL. CPU disponible pour les 11 premières et 5 secondes requêtes ; premier passage médiane 47 ms, plage 31–336 ms ; second passage médiane 37 ms, plage 27–49 ms. Les réponses mesurées sont toujours `x-nextjs-cache: MISS`. La médiane initiale de 84 ms portait sur 8 traces disponibles ; pour les **5 paires chaudes comparables**, les médianes sont 69 puis 37 ms. Ce gain n'est pas une validation du budget Free de 10 ms.
+
+| URL initiale | CPU avant, chaud (ms) | CPU candidat, chaud (ms) |
+|---|---:|---:|
+| `/en/guides/custom-table-quote/` | 68 | 27 |
+| `/en/coffee-tables/ronde-fumee/` | 69 | 35 |
+| `/tables-basses/cadre-geometrique/` | 84 | indisponible |
+| `/ar/tawilat-qahwa/cadre-geometrique/` | 61 | 45 |
+| `/en/coffee-tables/riviere-fumee/` | 84 | indisponible |
+| `/tables-a-manger/rive-transparente/` | indisponible | indisponible |
+| `/ar/tawilat-taam/rive-transparente/` | 78 | 37 |
+| `/en/dining-tables/riviere-verte/` | indisponible | indisponible |
+| `/tables-a-manger/bords-naturels/` | indisponible | indisponible |
+| `/ar/tawilat-taam/bords-naturels/` | 84 | indisponible |
+| `/en/dining-tables/ronde-en-noyer/` | 90 | 49 |
+
+Une deuxième version du **même code candidat**, `f63a8b11-558a-4c26-aa9a-efd3645b6539`, a été créée par reconditionnement officiel OpenNext `build --skipNextBuild`, puis audit et déploiement. Le timestamp d'initialisation compilé change : le premier passage commence après ce nouveau déploiement, sans requête applicative de préchauffage. Cela ne prétend pas contrôler l'état de toutes les machines/POP de Cloudflare. Chaque requête conserve son CF-Ray et son marqueur pour associer la trace disponible. Plusieurs POP peuvent répondre pendant les passages.
+
+| Passage final | Requêtes | 200 | 500 | 503 | Traces disponibles | exceededCpu dans ces traces |
+|---|---:|---:|---:|---:|---:|---:|
+| Premier accès après redéploiement | 69 | 14 | 12 | 43 | 34 | 19 |
+| Passage suivant, runtime réchauffé | 69 | 26 | 0 | 43 | 38 | 20 |
+
+La trace finale contient 72 événements de cette version pour ces inventaires, **39 arrêts exceededCpu** à environ 9–10 ms et un maximum observé de 730 ms sur une requête tolérée en burst. Les traces absentes restent indisponibles, pas assimilées à un succès ou à zéro CPU. Des 500 AR signalent aussi `The default export is not a React Component` après les interruptions d'exécution. Les mêmes artefacts exécutés dans un nouveau workerd local servent en 200 trois routes témoins, dont deux AR, sans cette erreur ; aucune correction de composant ou assouplissement de sécurité n'est appliqué pour masquer cet état hébergé.
+
+Les **8 groupes de parcours ont été rejoués après ce dernier déploiement : 3 réussites sur 8**. HTTPS/noindex, connexion TOTP et déconnexion passent. Le parcours éditorial rencontre un 500 ; les contrôles upload, fichiers invalides et retrait restent en échec/bloqués faute d'interface/photo disponible ; la demande arabe reste bloquée avec son action désactivée. Ces groupes ne sont pas déclarés validés. Le harnais conserve les huit résultats, puis rejette aussi un attendant de réponse d'upload lors de la fermeture du navigateur ; ce rejet ne transforme aucun échec en réussite. Les 8/8 de la passe précédente sur a1c96d3 ne sont pas reportés sur ce candidat.
+
+Le coût dominant restant est le chemin de rendu Next/React et de conversion des réponses, réexécuté faute de cache incrémental, avec initialisation de ses modules sur le premier accès. Les requêtes d'inventaire sont des GET HTML seuls : ni upload ni transformation Images n'est impliqué. L'échantillonnage local situe 49 échantillons du contrôle fiche chaud dans le handler serveur OpenNext/Next contre un dans le middleware, sans convertir ces échantillons/attentes I/O en millisecondes CPU Cloudflare. Les cinq ou six lectures publiques Supabase restent réalisées ; le correctif élimine le développement inutile des corps de guides, pas ce rendu serveur.
+
+### Compromis nécessaire pour rester Free
+
+Il faut sortir le HTML public du rendu Next systématique : snapshots SSG servis comme assets, **avec publication liée à un build/déploiement** plutôt qu'une modification de la base visible immédiatement, ou un mécanisme de révision/invalidation cohérent à concevoir avant de servir ces snapshots. Le simple cache Static Assets en lecture seule ne préserve pas le contrat actuel. Les écrans atelier et opérations dynamiques doivent également être mesurés et, si nécessaire, alléger leur rendu/initialisation ; mettre leurs réponses ou leurs médias privés en cache public n'est pas une solution acceptable.
+
+Ce compromis constitue un changement du processus de publication/architecture, pas un réglage CPU à augmenter sur Free. Il n'est pas activé dans cette passe. Aucun abonnement payant, second Worker, nouveau service de données ou cache public n'est provisionné. Supabase Auth/PostgreSQL/Storage restent en place, le Live et son indexation sont inchangés. **Arrêt sans push**, conformément au critère demandé.
+
+Les fichiers de résultats corrélés sont `baseline-correlated.json`, `candidate-correlated.json`, `inventory-cold-correlated.json`, `inventory-hot-correlated.json`, `journeys-results.json` et `summary.json`, dans `.local/cloudflare/cpu-pass/`. Les profils et outils locaux de cette passe sont arrêtés.

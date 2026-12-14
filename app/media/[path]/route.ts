@@ -1,11 +1,15 @@
-import { componentReview, db } from "@/lib/db";
+import { componentReview, service } from "@/lib/db";
 import { homeHeroPhotoWidths, mobilePhotoWidths } from "@/lib/product-photo";
 import { unstable_cache } from "next/cache";
 import { cropPublicPhoto as avifCrop } from "@/lib/image-reencode";
+import { catalogueMediaVisible } from "@/lib/public-media";
+import { noStore } from "@/lib/http";
+
+export const dynamic = "force-dynamic";
 
 const heroCrop = unstable_cache(
   async (path: string, width: number) => {
-    const { data, error } = await db().storage.from("catalogue").download(path);
+    const { data, error } = await service(true).storage.from("catalogue").download(path);
     return error
       ? null
       : (await avifCrop(data, width, 1 / 2, 43)).toString("base64");
@@ -19,42 +23,40 @@ export async function GET(
   { params }: { params: Promise<{ path: string }> },
 ) {
   const { path } = await params;
-  if (!/^[\w-]+\.webp$/.test(path)) return new Response(null, { status: 404 });
+  const missing = () => new Response(null, { status: 404, headers: noStore });
+  if (!/^[\w-]+\.webp$/.test(path)) return missing();
   const query = new URL(req.url).searchParams;
   const format = query.get("mobile");
   const portrait = query.get("hero");
   if (portrait !== null && !componentReview)
-    return new Response(null, { status: 404 });
+    return missing();
   const portraitWidth = homeHeroPhotoWidths.find((w) => String(w) === portrait);
   const requestedWidth = mobilePhotoWidths.find((w) => String(w) === format);
   if (
     (format !== null && !requestedWidth) ||
     (portrait !== null && (!portraitWidth || format !== null))
   ) {
-    return new Response(null, { status: 400 });
+    return new Response(null, { status: 400, headers: noStore });
   }
+  if (!await catalogueMediaVisible(path)) return missing();
   let body: BodyInit | null;
   if (portraitWidth) {
     const encoded = await heroCrop(path, portraitWidth);
     body = encoded ? new Uint8Array(Buffer.from(encoded, "base64")) : null;
   } else {
-    const r = await db().storage.from("catalogue").download(path);
+    const r = await service(true).storage.from("catalogue").download(path);
     body = r.error
       ? null
       : requestedWidth
         ? new Uint8Array(await avifCrop(r.data, requestedWidth, 4 / 3, 40))
         : r.data;
   }
-  if (body === null)
-    return new Response(null, {
-      status: 404,
-      headers: { "Cache-Control": "no-store" },
-    });
+  if (body === null) return missing();
   return new Response(body, {
     headers: {
+      ...noStore,
       "Content-Type":
         portraitWidth || requestedWidth ? "image/avif" : "image/webp",
-      "Cache-Control": query.has("guide") ? "no-store" : "public,max-age=60,s-maxage=60",
       "X-Content-Type-Options": "nosniff",
     },
   });

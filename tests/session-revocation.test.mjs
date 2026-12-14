@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';import {TOTP} from 'otpauth';
 import {execFileSync} from 'node:child_process';
-import {client,service,ok,api,localContainer} from './local.mjs';
+import {client,service,ok,api,base,localContainer} from './local.mjs';
 
 test('Déconnexion : un jeton AAL2 non expiré perd aussi ses droits SQL/RPC et Storage',async()=>{
  const email='session-'+randomUUID()+'@example.test',password=randomUUID();let user;
@@ -13,7 +13,9 @@ test('Déconnexion : un jeton AAL2 non expiré perd aussi ses droits SQL/RPC et 
   const path=privateModel.config.images[0].path;
   assert.equal(ok(await db.rpc('is_admin')),true);
   assert.equal(ok(await db.from('models').select('id').eq('id',privateModel.id)).length,1);
-  ok(await db.storage.from('catalogue').download(path));
+  assert.ok((await db.storage.from('catalogue').download(path)).error);
+  const media=()=>fetch(base+'/api/admin/media/?path='+path,{headers:{cookie:'bd-access='+token}});
+  const before=await media();assert.equal(before.status,200);await before.body?.cancel();
   const claims=JSON.parse(Buffer.from(token.split('.')[1],'base64url'));
   assert.match(claims.session_id,/^[a-f0-9-]{36}$/);
   const deadline=value=>execFileSync('docker',['exec',localContainer,'psql','-XAt','-U','postgres','-v','ON_ERROR_STOP=1','-c',`update auth.sessions set not_after=${value} where id='${claims.session_id}' and user_id='${user.id}'`],{stdio:['ignore','pipe','pipe']});
@@ -25,6 +27,7 @@ test('Déconnexion : un jeton AAL2 non expiré perd aussi ses droits SQL/RPC et 
   assert.equal(ok(await replay.rpc('is_admin')),false);
   assert.equal(ok(await replay.from('models').select('id').eq('id',privateModel.id)).length,0);
   assert.ok((await replay.storage.from('catalogue').download(path)).error);
+  assert.ok([401,403].includes((await media()).status));
   assert.equal((await api('admin/recherche',{phone:'+12025550164'},token)).status,401);
   assert.ok((await client().auth.refreshSession({refresh_token:session.refresh_token})).error);
   console.log('Session révoquée : API, RPC, RLS et médias privés refusés ; renouvellement impossible.');

@@ -59,16 +59,13 @@ test("Accès, prix, écriture atomique, photos, révocation et reprise de la mes
     assert.ok(rows.error || !rows.data.length);
   }
   assert.ok(
-    !(await admin.db.storage.from("catalogue").download(draftPath)).error,
+    (await admin.db.storage.from("catalogue").download(draftPath)).error,
   );
   m.version = 1;
   m.status = "publie";
   assert.equal((await api("admin/modele", m, admin.token)).status, 200);
   assert.equal((await fetch(mobilePhoto)).status, 200);
-  assert.equal(
-    (await anon.storage.from("catalogue").download(draftPath)).error,
-    null,
-  );
+  assert.ok((await anon.storage.from("catalogue").download(draftPath)).error);
   const sel = {
     id,
     finish: m.config.finish,
@@ -228,7 +225,7 @@ test("Accès, prix, écriture atomique, photos, révocation et reprise de la mes
     200,
   );
   const signed = ok(
-    await admin.db.storage.from("inspirations").createSignedUrl(im.path, 1),
+    await service.storage.from("inspirations").createSignedUrl(im.path, 1),
   );
   await new Promise((r) => setTimeout(r, 2500));
   assert.ok(!(await fetch(signed.signedUrl)).ok);
@@ -264,6 +261,8 @@ test("Accès, prix, écriture atomique, photos, révocation et reprise de la mes
   m.status = "retire";
   m.name = "Nom modifié";
   assert.equal((await api("admin/modele", m, admin.token)).status, 200);
+  assert.equal((await fetch(mobilePhoto)).status, 404);
+  assert.equal((await fetch(base + "/media/" + draftPath)).status, 404);
   assert.equal((await api("demande", payload)).status, 200);
   assert.equal(
     ok(

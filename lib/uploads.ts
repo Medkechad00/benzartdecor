@@ -96,7 +96,7 @@ export async function finishUpload(
       const { data: clean, info } = await reencodeUpload(bytes);
       const saved = await final.upload(path, clean, {
         contentType: "image/webp",
-        // A direct Storage response must recheck publication after withdrawal.
+        // Application proxies authorize every read; do not encourage CDN reuse.
         ...(catalogue && !storyPhoto ? { cacheControl: "0" } : {}),
         upsert: false,
       });

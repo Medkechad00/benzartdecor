@@ -10,7 +10,7 @@ export async function GET(
   const missing = () => new Response(null, { status: 404, headers: noStore });
   if (!z.uuid().safeParse(id).success || !z.uuid().safeParse(photo).success)
     return missing();
-  const row = await db()
+  const row = await db(undefined, true)
     .from("client_stories")
     .select("id")
     .eq("id", id)
@@ -19,7 +19,7 @@ export async function GET(
     .maybeSingle();
   if (row.error) throw row.error;
   if (!row.data) return missing();
-  const file = await service()
+  const file = await service(true)
     .storage.from("temoignages")
     .download(id + "/" + photo + ".webp");
   if (file.error) return missing();

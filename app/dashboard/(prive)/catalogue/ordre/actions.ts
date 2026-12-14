@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { staff } from "@/lib/dashboard";
-import { catalog } from "@/lib/db";
+import { catalog, service } from "@/lib/db";
 import { categorySlots } from "@/lib/catalogue-display";
 
 const ids = z.array(z.uuid()).refine((value) => new Set(value).size === value.length, "Les modèles doivent être distincts.");
@@ -33,7 +33,7 @@ export async function saveDisplay(input: unknown) {
     const model = eligible.find((entry) => entry.id === modelId);
     if (!model?.config.images.some((entry) => entry.path === path))
       return { error: "Cette photo ne fait plus partie d’une galerie publiée de la collection." } as const;
-    const media = await client.storage.from("catalogue").exists(path);
+    const media = await service(true).storage.from("catalogue").exists(path);
     if (!media.data || media.error) return { error: "La photo n’est plus disponible." } as const;
   }
   const fields = "ids" in value ? { model_ids: value.ids }

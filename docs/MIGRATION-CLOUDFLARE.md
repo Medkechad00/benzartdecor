@@ -1,5 +1,15 @@
 # Migration Netlify → Cloudflare Workers
 
+Dernier état effectif : [recette hébergée et blocage Workers Free](RECETTE-CLOUDFLARE-HEBERGEE.md). Les relevés historiques ci-dessous ne remplacent pas ces mesures réelles.
+
+## Autorisation des médias et rollback SQL
+
+La recette hébergée a reproduit un téléchargement Storage encore autorisé après retrait du modèle : la base indiquait `retire`, mais le CDN Storage répondait HIT/200 avec un ancien résultat, malgré `max-age=0`. Le proxy public vérifie désormais la publication courante, sans cache de requête, **avant** toute lecture Storage ou cache de recadrage. Les réponses brutes, mobiles et optimisées restent `private, no-store`. Le proxy atelier vérifie la session active et TOTP avant sa lecture serveur. Aucune clé serveur ni URL signée privée n'est renvoyée au navigateur.
+
+La migration `202612140001_server_media_reads` ajoute une policy restrictive de lecture Storage pour `anon` et `authenticated`. Ces rôles lisent les médias via les routes applicatives ; même un administrateur actif ne télécharge plus directement avec son JWT. Les uploads signés et le rôle limité de maintenance conservent leurs règles. Les vérifications de publication reposent toujours sur les projections publiques/RLS ; la service role sert uniquement les octets après autorisation. Les tests couvrent aussi le retrait après un premier affichage via `/_next/image/`.
+
+**Ne pas appliquer cette migration au Live pendant la recette.** Le runtime Netlify historique utilise encore des lectures Storage avec JWT client. Avant toute future bascule autorisée : sauvegarde, inventaire des usages et des anciens caches Storage, répétition du déploiement compatible puis migration. Une réponse déjà mise en cache ou téléchargée ne peut pas être révoquée rétroactivement par une policy SQL ; les anciens objets/URLs nécessitent une vérification explicite d'expiration/invalidation. Le rollback vers le runtime historique exige de retirer cette seule policy (`drop policy media_reads_through_application on storage.objects;`) avant sa remise en service, ou de disposer d'un build Netlify compatible avec les nouveaux proxies. Faire répéter ce rollback en recette et vérifier les images avant réouverture. Aucun changement de policy du Live n'est autorisé par ce document.
+
 ## Commandes avec configuration privée
 
 Le template `wrangler.jsonc` conserve ses placeholders. `scripts/prepare-cloudflare-config.mjs` génère `.local/cloudflare/wrangler-hosted.json`, ignoré par Git, à partir de paramètres publics vérifiés. Aucun secret n'est copié dans ce JSON. La génération refuse le Supabase Live, un domaine final, un cron actif ou une purge active. Le déploiement exige un worktree propre, un audit du SHA courant et le même SHA sur `codex/cloudflare-workers` distant.

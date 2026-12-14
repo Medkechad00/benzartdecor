@@ -31,7 +31,7 @@ if (action === "deploy") {
   }
 }
 const args = action === "dry-run"
-  ? ["wrangler", "deploy", "--config", wranglerConfig, "--dry-run", "--outdir", ".local/cloudflare/dry-run"]
+  ? ["wrangler", "deploy", "--config", wranglerConfig, "--dry-run", "--outdir", ".local/cloudflare/full-dry-run"]
   : ["opennextjs-cloudflare", action, ...(action === "build" ? [] : ["--config", wranglerConfig])];
 const secrets = Object.entries(process.env)
   .filter(([key, value]) => /SECRET|TOKEN|JWT|KEY|PASSWORD|FONT_SOURCE/.test(key) && value?.length >= 8)

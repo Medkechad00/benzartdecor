@@ -234,7 +234,7 @@ export async function GET(req: NextRequest, ctx: Ctx) {
         .eq("state", "rattachee")
         .maybeSingle();
       if (!row.data) throw new Problem(404, "Photo introuvable.");
-      const signed = await client.storage
+      const signed = await service(true).storage
         .from("inspirations")
         .createSignedUrl(row.data.private_path, 45);
       if (signed.error) throw signed.error;
@@ -253,7 +253,7 @@ export async function GET(req: NextRequest, ctx: Ctx) {
         .string()
         .regex(/^[\w-]+\.webp$/)
         .parse(req.nextUrl.searchParams.get("path"));
-      const r = await client.storage.from("catalogue").download(path);
+      const r = await service(true).storage.from("catalogue").download(path);
       if (r.error) throw new Problem(404, "Photo introuvable.");
       return new Response(r.data, {
         headers: { ...noStore, "Content-Type": "image/webp" },

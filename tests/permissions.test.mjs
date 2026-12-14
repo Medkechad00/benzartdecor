@@ -98,9 +98,9 @@ test("Matrice des sessions et rôles sur les données fictives et les quatre buc
       expectAccess(await db.rpc("save_contacts", contact), allowed, label + " écrire les réglages");
       expectAccess(await db.rpc("claim_alerts", { p_batch: 0 }), false, label + " traitement réservé au worker");
       const files = [
-        ["catalogue", publicPath, true],
-        ["catalogue", rows.catalogue[0], allowed],
-        ["inspirations", privatePath, allowed],
+        ["catalogue", publicPath, false],
+        ["catalogue", rows.catalogue[0], false],
+        ["inspirations", privatePath, false],
         ["temporaires", imageId, false],
         ["temoignages", rows.temoignages[0], false],
       ];
@@ -123,7 +123,10 @@ test("Matrice des sessions et rôles sur les données fictives et les quatre buc
         assert.equal(mutation.status, allowed ? 200 : token ? 403 : 401, label + " API atelier");
         const image = await fetch(base + "/api/admin/image/?id=" + imageId, { headers });
         assert.equal(image.status, allowed ? 200 : token ? 403 : 401, label + " proxy inspiration");
-        await Promise.all([dashboard.body?.cancel(), mutation.body?.cancel(), image.body?.cancel()]);
+        const media = await fetch(base + "/api/admin/media/?path=" + rows.catalogue[0], { headers });
+        assert.equal(media.status, allowed ? 200 : token ? 403 : 401, label + " proxy catalogue privé");
+        assert.match(media.headers.get("cache-control") || "", /no-store/);
+        await Promise.all([dashboard.body?.cancel(), mutation.body?.cancel(), image.body?.cancel(), media.body?.cancel()]);
       }
       report[label] = observed;
     }

@@ -27,12 +27,16 @@ export function prepareStaticPilot() {
   mkdirSync(folder, { recursive: true });
   for (const [i, route] of pilotRoutes.entries()) {
     const key = route.replace(/\/$/, "");
-    if (!prerender.routes[key]) {
+    const status = prerender.routes[key]
+      ? JSON.parse(readFileSync(".next/server/app" + key + ".meta", "utf8")).status ?? 200
+      : 404;
+    if (status === 404) {
       // A removed publication is absent from generateStaticParams. Keep an
       // explicit tombstone so this URL cannot fall through to dynamic SSR.
       manifest.pages[route] = { status: 404 };
       continue;
     }
+    if (status !== 200) throw Error("Unexpected snapshot status: " + route);
     const page = { status: 200 };
     for (const extension of ["html", "rsc"]) {
       const source = ".next/server/app" + key + "." + extension;

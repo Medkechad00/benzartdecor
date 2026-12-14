@@ -12,10 +12,13 @@ export const origin = process.env.SITE_URL;
 export class Problem extends Error { constructor(status, message) { super(message); this.status = status; } }
 async function exchange(token, path, method = "GET", payload) {
   const { env } = context();
-  const response = await fetch(env.SUPABASE_URL + path, { method, redirect: "error", cache: "no-store",
+  const response = await fetch(env.SUPABASE_URL + path, { method, redirect: "manual", cache: "no-store",
     headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + (token || env.SUPABASE_ANON_KEY),
       ...(payload === undefined ? {} : { "Content-Type": "application/json" }) },
     ...(payload === undefined ? {} : { body: JSON.stringify(payload) }), signal: AbortSignal.timeout(15000) });
+  // redirect:error requires a newer compatibility flag than the existing
+  // recipe date. Never follow a redirect carrying the user's/internal token.
+  if (response.status >= 300 && response.status < 400) throw new Problem(503, "Service momentanément indisponible.");
   const data = await response.json();
   return response.ok ? { data, error: null } : { data: null, error: { code: data.code || String(response.status), message: data.message || "Provider failure" } };
 }

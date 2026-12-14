@@ -15,10 +15,12 @@ after(() => { globalThis.fetch = originalFetch; });
 const m = { ...structuredClone(models.find(m => m.slug === "ronde-fumee")), status: "publie", version: 7 };
 const selection = { id: m.id, dims: m.config.reference, finish: m.config.finish, duo: false };
 const locales = { fr: "Fictif", en: "Fictional", ar: "اختبار" };
-let role = true, user = true, published = true, quota = 0, conflict = false, saved, calls = [], submission, prior = false;
+let role = true, user = true, published = true, quota = 0, conflict = false, saved, calls = [], submission, prior = false, redirect = false;
 globalThis.fetch = async (input, init) => {
   const url = new URL(input); assert.equal(url.origin, env.SUPABASE_URL);
   assert.equal(init.headers.apikey, env.SUPABASE_ANON_KEY); assert.notEqual(init.headers.Authorization, "Bearer service-role");
+  assert.equal(init.redirect, "manual");
+  if (redirect) return new Response(null, { status: 307, headers: { Location: "https://attacker.example" } });
   calls.push(url.pathname);
   let data;
   if (url.pathname === "/auth/v1/user") return Response.json(user ? { id: "fictional-admin" } : { message: "Expired" }, { status: user ? 200 : 401 });
@@ -45,6 +47,7 @@ test("light estimation uses original pricing and live availability, quota and or
   published = false; response = await invoke(request("/api/estimation/", selection)); assert.equal(response.status, 409); published = true;
   quota = 9; response = await invoke(request("/api/estimation/", selection)); assert.equal(response.status, 429); assert.equal(response.headers.get("retry-after"), "9"); quota = 0;
   const bad = request("/api/estimation/", selection); bad.headers.set("Origin", "https://attacker.example"); assert.equal((await invoke(bad)).status, 403);
+  redirect = true; assert.equal((await invoke(request("/api/estimation/", selection))).status, 503); redirect = false;
 });
 
 test("light private opening checks fresh user and active admin before RLS reads", async () => {

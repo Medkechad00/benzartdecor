@@ -39,6 +39,7 @@ test("Index des guides : liens trilingues sans développer les corps ; textes vi
       return fn;
     } },
     "./db": { db: () => ({ from: table => { assert.equal(table, "published_guides"); return q; } }) },
+    "./build-snapshot": { buildSnapshotRows: () => null },
     "./guide-content": content, "./languages": languages,
     "./order-content-data": { orderConditions: async () => structuredClone(terms) },
     "./order-content": { conditionText: (text, lang, value) => {

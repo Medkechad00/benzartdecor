@@ -29,6 +29,7 @@ const loadDraft = async () => ok(await service.from("models").select("*").eq("id
 
 test("Rive transparente · aperçu privé trilingue et deux captures", async ({ page, context, request }, info) => {
   page.setDefaultTimeout(20_000);
+  page.setDefaultNavigationTimeout(test.info().project.use.navigationTimeout ?? 20_000);
   const { token } = await loginAs("mohamed");
   const model = { ...(await loadDraft()), id: randomUUID(), status: "brouillon", version: 0 };
   model.slug = "recette-rive-privee-" + model.id;
@@ -95,6 +96,7 @@ test("Rive transparente · aperçu privé trilingue et deux captures", async ({ 
 test("Rive transparente · configurateur, WhatsApp, demandes et total saisi dans le devis", async ({ page, browser }) => {
   test.setTimeout(360_000);
   page.setDefaultTimeout(20_000);
+  page.setDefaultNavigationTimeout(test.info().project.use.navigationTimeout ?? 20_000);
   const [model, { token }] = await Promise.all([loadDraft(), loginAs("mohamed")]);
   const id = randomUUID();
   const fixture = { ...model, id, slug: `recette-rive-${id}`, name: "Table de recette Rive", version: 0, status: "publie" };

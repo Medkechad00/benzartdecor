@@ -172,7 +172,7 @@ Le tableau concerne local Workers et recette hébergée. **Aucune valeur réelle
 | `BENZART_RECETTE_SUPABASE_REF` | Build/deploy | Public, project ref de recette vérifié, jamais celui du Live |
 | `PURGE_PROSPECTS` | Runtime + garde du build/deploy | Public, obligatoirement `false` |
 | `BENZART_CRON_ENABLED` | Runtime | Public, `false` tant que recette/ordonnanceur unique non validés |
-| `BENZART_PREPROD_FIXTURES` | Build + runtime si utilisé | Public, `false` par défaut ; le mécanisme existant est réservé au contexte Vercel preview et n'est pas étendu arbitrairement |
+| `BENZART_PREPROD_FIXTURES` | Build + runtime si utilisé | Public, `false` par défaut ; opt-in possible sur cette recette Workers avec origine workers.dev et ref Supabase distinct épinglé. Refusé sur un domaine final, le Live ou Netlify. |
 | `BENZART_COMPONENT_REVIEW` | Build + runtime | Public, désactivé hors revue locale |
 | `BENZART_AUDIT_NO_CACHE` | Build local | Public, `true` pour la tentative locale avec cache webpack désactivé |
 | `NEXT_PUBLIC_LICENSED_FONTS` | Build | Public, `true` seulement avec les deux fontes approuvées ; ne pas accepter une régression typographique en hébergé |
@@ -234,7 +234,7 @@ Le handler `scheduled` est préparé dans le même Worker. Aucun trigger actif (
 4. **Attendre l'accord de bascule avant toute modification du domaine, de la base Live ou du statut du guide.** Appliquer seulement la migration SQL vérifiée sur la bonne base après cet accord. Conserver Supabase et les données existantes : aucune copie globale de recette. Transférer le guide seulement avec le statut explicitement autorisé, sans modifier les publications existantes. L'indexation reste une décision distincte ; ne pas déduire `SITE_LIVE=true` de l'accord de domaine.
 5. Basculer uniquement la route/domaine prévu vers la version Worker vérifiée, avec build canonique concordant. Arrêter l'ancien ordonnanceur avant d'en activer un seul sur Workers. Ne pas activer la purge. Vérifier les requêtes et alertes pendant la fenêtre de surveillance.
 6. Smoke tests production autorisés après bascule : HTTPS, redirections historiques, pages FR/EN/AR, images/fontes, connexion atelier, offres et estimation sans écriture, canonical/hreflang, robots/sitemap et logs Worker. Une demande fictive ou un e-mail en production exige un accord explicite séparé ; autorisations complètes, charge, quotas et pannes restent en recette.
-7. Rollback si erreur : remettre le domaine sur le déploiement Netlify conservé ; n'avoir qu'un ordonnanceur actif, garder les nouvelles demandes et le schéma sécurisé compatible. Ne restaurer la base qu'après diagnostic et rapprochement des nouvelles écritures, jamais en recopiant la recette. Refaire les smoke tests et consigner l'incident.
+7. Rollback si erreur : vérifier d'abord la compatibilité des lectures Storage du build Netlify conservé avec `media_reads_through_application` ; utiliser un build compatible ou le retrait vérifié de cette seule policy, conformément au protocole en tête de document. Conserver la fonction sécurisée `is_admin`. Remettre ensuite le domaine sur Netlify ; n'avoir qu'un ordonnanceur actif et garder les nouvelles demandes. Ne restaurer la base qu'après diagnostic et rapprochement des nouvelles écritures, jamais en recopiant la recette. Refaire les smoke tests et consigner l'incident.
 
 ## Accès et actions encore nécessaires
 

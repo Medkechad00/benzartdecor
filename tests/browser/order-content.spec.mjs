@@ -56,6 +56,7 @@ test("Réglages commande · saisie protégée avant hydratation", async ({ page,
 test("Conditions · délai FR/EN/AR, calcul et réimpression de V1", async ({ browser, page, context }, info) => {
   test.setTimeout(390000);
   page.setDefaultTimeout(20000);
+  page.setDefaultNavigationTimeout(test.info().project.use.navigationTimeout ?? 20000);
   await authenticated(context);
   await page.setViewportSize({ width: 390, height: 844 });
   const baseline = await original("conditions");
@@ -146,6 +147,7 @@ test("Conditions · délai FR/EN/AR, calcul et réimpression de V1", async ({ br
 test("FAQ · question partagée, classement, retrait ciblé et ancre depuis un guide", async ({ browser, page, context }) => {
   test.setTimeout(300000);
   page.setDefaultTimeout(20000);
+  page.setDefaultNavigationTimeout(test.info().project.use.navigationTimeout ?? 20000);
   await authenticated(context);
   const baseline = await original("faq");
   const reader = await browser.newContext({ baseURL: base });

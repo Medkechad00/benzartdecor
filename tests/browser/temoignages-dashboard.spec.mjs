@@ -9,6 +9,7 @@ test("Témoignage · publication, photos privées, capacités et éditions concu
 }) => {
   test.setTimeout(360000);
   page.setDefaultTimeout(20000);
+  page.setDefaultNavigationTimeout(test.info().project.use.navigationTimeout ?? 20000);
   const mohamed = await loginAs("mohamed"),
     mehdi = await loginAs("mehdi"),
     visitor = await loginAs("visiteur");

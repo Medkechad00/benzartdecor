@@ -59,14 +59,25 @@ export function PublicHeader({ children }: { children: ReactNode }) {
       new Promise<void>((resolve) => { loaded = () => resolve(); window.addEventListener("load", loaded, { once: true }); });
     void Promise.all([pageLoaded, document.fonts.ready]).then(() => {
       if (cancelled) return;
-      frame = requestAnimationFrame(() => {
+      // Loading can finish while the browser's initial smooth fragment scroll is
+      // still moving. Inspect its final position, not an intermediate good frame.
+      let previous = window.scrollY, stable = 0, frames = 0;
+      const align = () => {
         if (cancelled || location.hash !== hash) return;
+        const current = window.scrollY;
+        stable = Math.abs(current - previous) < 0.5 ? stable + 1 : 0;
+        previous = current;
+        if (stable < 3 && ++frames < 120) {
+          frame = requestAnimationFrame(align);
+          return;
+        }
         let target: HTMLElement | null;
         try { target = document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return; }
         const height = header.current?.getBoundingClientRect().height ?? 0;
         if (target && target.getBoundingClientRect().top < height + 16)
           target.scrollIntoView({ block: "start", behavior: "instant" });
-      });
+      };
+      frame = requestAnimationFrame(align);
     });
     return () => {
       cancelled = true;

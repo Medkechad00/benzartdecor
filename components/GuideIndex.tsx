@@ -8,34 +8,41 @@ import { guideCardData, guideVisual } from "@/lib/guides";
 import { publishedGuides } from "@/lib/guide-data";
 import { editorialPhotos } from "@/lib/editorial-photos";
 import { photoAssets, type GuideAsset } from "@/lib/guide-content";
-import { EditorialLink } from "./EditorialLink";
 import { PublicLink } from "./PublicLink";
+import { UiIcon } from "./BrandIcons";
 import { Crumbs, Picture } from "./Site";
 
-type Card = ReturnType<typeof guideCardData> & { visual?: ReturnType<typeof guideVisual> };
+type Card = ReturnType<typeof guideCardData> & {
+  id: string;
+  label: string;
+  visual?: ReturnType<typeof guideVisual>;
+};
+
+/** Index rows after this one keep their text but drop the thumbnail. */
+const thumbnailRows = 12;
 
 function GuideVisual({ card, sizes, priority = false }: { card: Card; sizes: string; priority?: boolean }) {
   const { cardPhoto, visual } = card;
   if (cardPhoto) {
     const isAsset = photoAssets.some((key) => key === cardPhoto.path);
     return <Image src={isAsset ? editorialPhotos[cardPhoto.path as GuideAsset] : "/media/" + cardPhoto.path + "?guide=1"}
-      alt={cardPhoto.alt} fill sizes={sizes} unoptimized={!isAsset} preload={priority}
-      style={{ objectPosition: cardPhoto.focus }} />;
+      alt="" fill sizes={sizes} unoptimized={!isAsset} preload={priority}
+      fetchPriority={priority ? "high" : undefined} style={{ objectPosition: cardPhoto.focus }} />;
   }
-  return visual ? <Picture photo={visual.photo} sizes={sizes} priority={priority} /> : null;
+  return visual ? <Picture photo={{ ...visual.photo, alt: "" }} sizes={sizes} priority={priority} /> : null;
 }
 
-function focusOf(card: Card) {
-  return { "--guide-focus": card.cardPhoto?.focus ?? card.visual?.focus } as CSSProperties;
-}
+const hasVisual = (card: Card) => !!(card.cardPhoto || card.visual);
+const focusOf = (card: Card) => ({ "--guide-focus": card.cardPhoto?.focus ?? card.visual?.focus } as CSSProperties);
 
 export async function GuideIndex({ lang }: { lang: Language }) {
   const t = labels[lang];
   const [models, allGuides] = await Promise.all([catalog(), publishedGuides()]);
-  const cards: (Card & { id: string })[] = allGuides
+  const cards: Card[] = allGuides
     .filter((guide) => guide.language === lang)
     .map((guide) => ({
       id: guide.id,
+      label: guide.content.label,
       ...guideCardData(guide),
       visual: guide.kind ? guideVisual(models, lang, guide.kind, true) ?? guideVisual(models, lang, guide.kind) : undefined,
     }));
@@ -49,31 +56,36 @@ export async function GuideIndex({ lang }: { lang: Language }) {
       </header>
 
       {lead && (
-        <article className="guideLead">
-          <PublicLink href={lead.href} className="guideLeadImage guideFrame" style={focusOf(lead)} tabIndex={-1} aria-hidden="true">
-            <GuideVisual card={lead} priority sizes="(max-width:760px) 100vw, 62vw" />
-          </PublicLink>
+        <article className="guideLead" data-photo={hasVisual(lead) || undefined}>
+          <div className="guideFrame guideLeadImage" style={focusOf(lead)}>
+            {hasVisual(lead)
+              ? <GuideVisual card={lead} priority sizes="(max-width:760px) calc(100vw - 2.5rem), 62vw" />
+              : <span className="guideFrameWord" aria-hidden="true">{lead.label || lead.title}</span>}
+          </div>
           <div className="guideLeadCopy">
-            <h2 className="guideCardTitle">{lead.title}</h2>
-            <p>{lead.summary}</p>
-            <EditorialLink href={lead.href} lang={lang}>{lead.action}</EditorialLink>
+            {lead.label && <p className="guideLabel">{lead.label}</p>}
+            <h2 className="guideCardTitle"><PublicLink href={lead.href} className="guideStretch">{lead.title}</PublicLink></h2>
+            <p className="guideSummary">{lead.summary}</p>
+            <span className="editorialLink guideCue" aria-hidden="true"><span>{lead.action}</span><UiIcon kind="out" lang={lang} /></span>
           </div>
         </article>
       )}
 
       {rest.length > 0 && (
-        <ul className="guideShelfGrid" data-count={rest.length}>
-          {rest.map((card) => (
-            <li key={card.id} className="guideShelfItem">
-              <PublicLink href={card.href} className="guideShelfImage guideFrame" style={focusOf(card)} tabIndex={-1} aria-hidden="true">
-                <GuideVisual card={card} sizes="(max-width:760px) 100vw, (max-width:1200px) 50vw, 25vw" />
-              </PublicLink>
-              <h2 className="guideCardTitle">{card.title}</h2>
-              <p>{card.summary}</p>
-              <EditorialLink href={card.href} lang={lang}>{card.action}</EditorialLink>
+        <ol className="guideIndexList">
+          {rest.map((card, index) => (
+            <li key={card.id} className="guideRow" data-photo={(hasVisual(card) && index < thumbnailRows - 1) || undefined}>
+              <span className="guideRowNumber" aria-hidden="true">{String(index + 2).padStart(2, "0")}</span>
+              <h2 className="guideCardTitle guideRowTitle"><PublicLink href={card.href} className="guideStretch">{card.title}</PublicLink></h2>
+              <p className="guideSummary guideRowSummary">{card.summary}</p>
+              {hasVisual(card) && index < thumbnailRows - 1 && (
+                <div className="guideFrame guideRowImage" style={focusOf(card)}>
+                  <GuideVisual card={card} sizes="(max-width:760px) 30vw, 16vw" />
+                </div>
+              )}
             </li>
           ))}
-        </ul>
+        </ol>
       )}
     </div>
   );

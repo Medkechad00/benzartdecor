@@ -13,6 +13,7 @@ import nav from "@/lib/nav-copy.json";
 import { Crumbs, SectionTitle } from "./Site";
 import { EditorialLink } from "./EditorialLink";
 import { ReturnGuide } from "./PublicClient";
+import { GuideToc } from "./GuideToc";
 
 export { editorialPhotos } from "@/lib/editorial-photos";
 
@@ -26,11 +27,11 @@ export function EditorialPhoto({ src, alt, priority = false, fetchPriority, focu
   </div>;
 }
 
-export function GuidePhotoFrame({ photo, preview = false, priority = false }: { photo: GuidePhoto; preview?: boolean; priority?: boolean }) {
+export function GuidePhotoFrame({ photo, preview = false, priority = false, sizes }: { photo: GuidePhoto; preview?: boolean; priority?: boolean; sizes?: string }) {
   const isAsset = photoAssets.some((key) => key === photo.path);
   const src = isAsset ? editorialPhotos[photo.path as GuideAsset]
     : preview ? "/api/admin/media/?path=" + photo.path : "/media/" + photo.path + "?guide=1";
-  return <EditorialPhoto src={src} alt={photo.alt} focus={photo.focus} priority={priority} unoptimized={!isAsset} />;
+  return <EditorialPhoto src={src} alt={photo.alt} focus={photo.focus} priority={priority} unoptimized={!isAsset} sizes={sizes} />;
 }
 
 export function EditorialSectionBody({ section, renderText = (text) => text }: {
@@ -52,6 +53,20 @@ export function EditorialChapter({ section, children, className = "", renderText
 }
 
 const contentsLabel: Record<Language, string> = { fr: "Dans ce guide", en: "In this guide", ar: "في هذا الدليل" };
+
+/** Temps de lecture calculé à l’affichage (≈ 200 mots/min), sans champ en base. */
+function readingTime(page: GuideContent, lang: Language) {
+  const text = [page.intro, page.comparison?.intro, page.comparison?.note,
+    ...(page.comparison?.columns.flatMap((column) => [column.title, column.body]) ?? []),
+    ...page.sections.flatMap((section) => [section.title, ...section.paragraphs,
+      ...(section.items?.flatMap((item) => [item.title, item.text]) ?? [])]),
+    page.next.text].filter(Boolean).join(" ");
+  const minutes = Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 200));
+  if (lang === "fr") return `Lecture ${minutes}\u00a0min`;
+  if (lang === "en") return `${minutes} min read`;
+  const unit = minutes === 1 ? "دقيقة واحدة" : minutes === 2 ? "دقيقتان" : minutes <= 10 ? `${minutes} دقائق` : `${minutes} دقيقة`;
+  return `مدة القراءة: ${unit}`;
+}
 
 const photoAlts = {
   fr: { natural: "Le plateau Bords naturels : veinage sombre et contours clairs du noyer", clear: "Rive transparente : plateau en noyer et résine claire autour du bois", edge: "Le noyer et la résine transparente se rejoignent sur le chant du plateau", dining: "Les chaises et le piètement autour de la table Rive transparente", coffee: "La table basse Ronde fumée devant le canapé" },
@@ -139,18 +154,22 @@ export async function EditorialGuide({ lang, id, page, preview = false }: {
     ...chapters.map(({ id, title }) => ({ id, title })),
     ...(closingAdvice ? [{ id: closingAdvice.id, title: closingAdvice.title }] : []),
   ];
+  const hasToc = contents.length >= 2;
 
   return <article className={`wrap editorialPage editorialGuide guideArticle editorialGuide-${id ?? "article"}`} lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} data-text-only={textOnly || undefined}>
     <header className={`editorialOpening ${hasOpeningMedia ? "editorialOpeningMedia" : "editorialOpeningText"}`}>
       <div className="editorialOpeningCopy">
         <Crumbs lang={lang} items={[[nav[lang].guides, p.guides], [page.label || page.title]]} />
         <h1><span className="sectionHighlight">{prose(page.title)}</span></h1>
-        <p className="sectionLead">{prose(page.intro)}</p>
+        <div className="guideHeroAside">
+          <p className="guideMeta">{page.label && <span>{prose(page.label)}</span>}<span>{readingTime(page, lang)}</span></p>
+          <p className="sectionLead">{prose(page.intro)}</p>
+        </div>
       </div>
       {hasOpeningMedia && <figure className="guideOpeningFigure">
-        {openingPhoto && <GuidePhotoFrame photo={openingPhoto} preview={preview} priority />}
+        {openingPhoto && <GuidePhotoFrame photo={openingPhoto} preview={preview} priority sizes={"(max-width:1099px) calc(100vw - 2.5rem), calc(100vw - 9rem)"} />}
         {openingCover && <EditorialPhoto src={"/media/" + openingCover.path}
-          alt={photoAlt(openingModel, 0, lang)} priority focus={openingModel.config.shape === "ronde" ? "50% 72%" : "50% 61%"} />}
+          alt={photoAlt(openingModel, 0, lang)} priority sizes={"(max-width:1099px) calc(100vw - 2.5rem), calc(100vw - 9rem)"} focus={openingModel.config.shape === "ronde" ? "50% 72%" : "50% 61%"} />}
         {openingModel && <figcaption className="guideModelFigure">
           {cta === tablePath(openingModel, lang)
             ? <bdi>{openingModel.name}</bdi>
@@ -160,13 +179,9 @@ export async function EditorialGuide({ lang, id, page, preview = false }: {
       </figure>}
     </header>
 
-    {contents.length > 2 && <nav className="guideContents" aria-label={contentsLabel[lang]}>
-      <p className="guideContentsLabel">{contentsLabel[lang]}</p>
-      <ol>
-        {contents.map((entry) => <li key={entry.id}><a href={"#" + entry.id}>{prose(entry.title)}</a></li>)}
-      </ol>
-    </nav>}
-
+    <div className="guideBody" data-toc={hasToc || undefined}>
+    {hasToc && <GuideToc label={contentsLabel[lang]} entries={contents.map((entry) => ({ id: entry.id, title: prose(entry.title) }))} />}
+    <div className="guideMain">
     {page.comparison && <section className="editorialComparison" aria-labelledby="comparison-title">
       <div className="editorialComparisonHeader">
         <SectionTitle id="comparison-title">{prose(page.comparison.title)}</SectionTitle>
@@ -222,13 +237,12 @@ export async function EditorialGuide({ lang, id, page, preview = false }: {
               {section.links.map((link) => <EditorialLink key={link.href} href={link.href} lang={lang}>{prose(link.label)}</EditorialLink>)}
             </div>}
           </EditorialChapter>)}
+      {closingAdvice && <EditorialChapter section={closingAdvice} renderText={prose} className="editorialClosingAdvice" />}
+    </div>
+    </div>
     </div>
 
     <section className="editorialNext guideNext">
-      {closingAdvice && <div className="editorialClosingAdvice" id={closingAdvice.id}>
-        <SectionTitle>{prose(closingAdvice.title)}</SectionTitle>
-        <EditorialSectionBody section={closingAdvice} renderText={prose} />
-      </div>}
       {closingAdvice
         ? <h3 className="sectionTitle editorialDecisionTitle"><span className="sectionHighlight">{prose(page.next.title)}</span></h3>
         : <SectionTitle>{prose(page.next.title)}</SectionTitle>}

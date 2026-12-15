@@ -51,6 +51,8 @@ export function EditorialChapter({ section, children, className = "", renderText
   </section>;
 }
 
+const contentsLabel: Record<Language, string> = { fr: "Dans ce guide", en: "In this guide", ar: "في هذا الدليل" };
+
 const photoAlts = {
   fr: { natural: "Le plateau Bords naturels : veinage sombre et contours clairs du noyer", clear: "Rive transparente : plateau en noyer et résine claire autour du bois", edge: "Le noyer et la résine transparente se rejoignent sur le chant du plateau", dining: "Les chaises et le piètement autour de la table Rive transparente", coffee: "La table basse Ronde fumée devant le canapé" },
   en: { natural: "Bords naturels tabletop with dark walnut grain and pale natural edges", clear: "Rive transparente walnut tabletop with clear resin around the wood", edge: "Walnut and clear resin meeting at the edge of the tabletop", dining: "Chairs and table legs around the Rive transparente dining table", coffee: "Ronde fumée coffee table in front of a sofa" },
@@ -132,7 +134,13 @@ export async function EditorialGuide({ lang, id, page, preview = false }: {
       ? <bdi dir="ltr" className="guideModelName" key={index}>{part}</bdi> : part) : value;
   }
 
-  return <article className={`wrap editorialPage editorialGuide editorialGuide-${id ?? "article"}`} lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} data-text-only={textOnly || undefined}>
+  const contents = [
+    ...(page.comparison ? [{ id: "comparison-title", title: page.comparison.title }] : []),
+    ...chapters.map(({ id, title }) => ({ id, title })),
+    ...(closingAdvice ? [{ id: closingAdvice.id, title: closingAdvice.title }] : []),
+  ];
+
+  return <article className={`wrap editorialPage editorialGuide guideArticle editorialGuide-${id ?? "article"}`} lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} data-text-only={textOnly || undefined}>
     <header className={`editorialOpening ${hasOpeningMedia ? "editorialOpeningMedia" : "editorialOpeningText"}`}>
       <div className="editorialOpeningCopy">
         <Crumbs lang={lang} items={[[nav[lang].guides, p.guides], [page.label || page.title]]} />
@@ -151,6 +159,13 @@ export async function EditorialGuide({ lang, id, page, preview = false }: {
         </figcaption>}
       </figure>}
     </header>
+
+    {contents.length > 2 && <nav className="guideContents" aria-label={contentsLabel[lang]}>
+      <p className="guideContentsLabel">{contentsLabel[lang]}</p>
+      <ol>
+        {contents.map((entry) => <li key={entry.id}><a href={"#" + entry.id}>{prose(entry.title)}</a></li>)}
+      </ol>
+    </nav>}
 
     {page.comparison && <section className="editorialComparison" aria-labelledby="comparison-title">
       <div className="editorialComparisonHeader">
@@ -209,7 +224,7 @@ export async function EditorialGuide({ lang, id, page, preview = false }: {
           </EditorialChapter>)}
     </div>
 
-    <section className="editorialNext">
+    <section className="editorialNext guideNext">
       {closingAdvice && <div className="editorialClosingAdvice" id={closingAdvice.id}>
         <SectionTitle>{prose(closingAdvice.title)}</SectionTitle>
         <EditorialSectionBody section={closingAdvice} renderText={prose} />

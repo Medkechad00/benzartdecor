@@ -167,9 +167,9 @@
   --guide-measure: 65ch;
   --guide-column-gap: clamp(1.5rem, 3.2vw, 3rem);
   padding-block-start: clamp(1.15rem, 2.5vw, 2.25rem);
-  font: 400 1rem/1.7 system-ui, "Segoe UI", sans-serif;
+  font: 400 1.125rem/1.7 var(--body);
 }
-.editorialGuide:dir(rtl) { font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif; }
+.editorialGuide:dir(rtl) { font-family: var(--arabic); }
 .editorialGuide .editorialOpening {
   align-items: start;
   gap: clamp(1.6rem, 5vw, 4.5rem);
@@ -197,7 +197,7 @@
 }
 .publicSite .editorialGuide:dir(rtl) .editorialOpening h1,
 .editorialGuide:dir(rtl) .editorialOpening h1 {
-  font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif;
+  font-family: var(--arabic);
   font-size: clamp(2.1rem, 3.6vw, 3.55rem);
   line-height: 1.5;
 }

@@ -8,10 +8,10 @@
   min-height: 100vh;
   color: var(--desk-ink);
   background: var(--desk-paper);
-  font: 400 15px/1.55 system-ui, sans-serif;
+  font: 400 16px/1.55 var(--font);
   font-variant-numeric: lining-nums tabular-nums;
 }
-.workshopDesk :is(h1, h2, h3, .brand) { font-family: BenzartWeb, Fahkwang, sans-serif; }
+.workshopDesk :is(h1, h2, h3, .brand) { font-family: var(--latin); }
 .workshopDesk h1, .workshopDesk h2, .workshopDesk h3 { line-height: 1.06; }
 .workshopDesk :where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid #775b00; outline-offset: 4px; }
 .workshopDesk :is(input, select, textarea) { min-width: 0; max-width: 100%; border-color: #aaa497; font-family: inherit; font-size: 16px; background: white; }
@@ -211,7 +211,7 @@
   .deskModelImage img { transition: none; }
 }
 @media print {
-  .workshopDesk { min-height: 0; background: white; font: 11pt/1.5 Arial, sans-serif; }
+  .workshopDesk { min-height: 0; background: white; font: 11pt/1.5 var(--font); }
   .deskNav { display: none !important; }
   .deskShell { display: block; min-height: 0; }
   .workshopDesk .adminContent { padding: 0; }

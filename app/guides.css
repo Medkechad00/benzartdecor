@@ -1,0 +1,358 @@
+/* Guides · bibliothèque et articles pleine largeur.
+   Aucune largeur maximale : la grille de 12 colonnes occupe tout l’écran entre
+   les gouttières. Les polices restent celles du projet (BenzartWeb en FR/EN,
+   IBM Plex Sans Arabic en AR) via --display, --body et --arabic. */
+
+.publicSite :is(.guideLibrary, .guideArticle).wrap {
+  max-width: none;
+  max-inline-size: none;
+}
+:is(.guideLibrary, .guideArticle) {
+  --g-cols: repeat(12, minmax(0, 1fr));
+  --g-gap: clamp(1.25rem, 2.6vw, 3rem);
+  --g-ease: cubic-bezier(.16, 1, .3, 1);
+}
+:is(.guideLibrary, .guideArticle) :is(p, h1, h2, h3, dd, dt, li, figcaption) {
+  max-width: none;
+  max-inline-size: none;
+}
+
+/* Cadres photo : zoom léger au survol, jamais de déplacement du texte. */
+.guideFrame {
+  position: relative;
+  display: block;
+  overflow: clip;
+  background: #e7dfd3;
+}
+.guideFrame img {
+  object-fit: cover;
+  object-position: var(--guide-focus, 50% 50%);
+  transition: transform .9s var(--g-ease);
+}
+:is(.guideLead, .guideShelfItem):hover .guideFrame img { transform: scale(1.03); }
+
+/* ——— Bibliothèque des guides ——— */
+.guideLibrary {
+  padding-block: clamp(1.25rem, 2.6vw, 2.25rem) var(--space);
+}
+.guideLibrary > .crumb { margin: 0; }
+.guideLibraryHead {
+  display: grid;
+  grid-template-columns: var(--g-cols);
+  align-items: end;
+  gap: 1.25rem var(--g-gap);
+  padding-block: clamp(2rem, 5vw, 4.5rem) clamp(1.75rem, 3.6vw, 3.25rem);
+  border-block-end: 1px solid var(--ink);
+}
+.publicSite .guideLibraryHead h1 {
+  grid-column: 1 / span 7;
+  margin: 0;
+  font-size: clamp(2.75rem, 6.4vw, 6rem);
+  line-height: 1.02;
+  letter-spacing: -.03em;
+}
+.guideLibraryHead .sectionLead {
+  grid-column: 9 / -1;
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.125rem, 1.45vw, 1.375rem);
+  line-height: 1.5;
+}
+
+.guideLead {
+  display: grid;
+  grid-template-columns: var(--g-cols);
+  align-items: end;
+  gap: 1.5rem var(--g-gap);
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+  border-block-end: 1px solid var(--line);
+}
+.guideLeadImage {
+  grid-column: 1 / span 8;
+  aspect-ratio: 16 / 10;
+}
+.guideLeadCopy {
+  grid-column: 9 / -1;
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding-block-end: .25rem;
+}
+.publicSite .guideLead .guideCardTitle {
+  margin: 0;
+  font-size: clamp(1.75rem, 2.7vw, 2.75rem);
+  line-height: 1.12;
+}
+.guideLeadCopy p { margin: 0; color: var(--muted); font-size: clamp(1.0625rem, 1.2vw, 1.1875rem); }
+
+.guideShelfGrid {
+  display: grid;
+  grid-template-columns: repeat(var(--shelf, 4), minmax(0, 1fr));
+  gap: clamp(2.25rem, 4vw, 3.5rem) var(--g-gap);
+  margin: 0;
+  padding: clamp(2rem, 4vw, 3.5rem) 0 0;
+  list-style: none;
+}
+.guideShelfGrid[data-count="1"] { --shelf: 2; }
+.guideShelfGrid[data-count="2"] { --shelf: 2; }
+.guideShelfGrid[data-count="3"] { --shelf: 3; }
+.guideShelfItem {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 4;
+  row-gap: .75rem;
+  align-content: start;
+}
+.guideShelfImage { aspect-ratio: 4 / 5; margin-block-end: .5rem; }
+.publicSite .guideShelfItem .guideCardTitle {
+  margin: 0;
+  font-size: clamp(1.3rem, 1.55vw, 1.6rem);
+  line-height: 1.2;
+}
+.guideShelfItem > p { margin: 0; color: var(--muted); }
+.guideShelfItem > .editorialLink { align-self: end; justify-self: start; }
+
+/* ——— Article ——— */
+.publicSite .guideArticle :is(p, dd, li) { color: var(--ink); }
+.publicSite .guideArticle .editorialComparisonColumn figcaption { color: var(--muted); font-size: 1rem; }
+.publicSite .editorialGuide.guideArticle {
+  padding-block: clamp(1.25rem, 2.6vw, 2.25rem) 0;
+}
+.guideArticle [id] { scroll-margin-block-start: 1.5rem; }
+
+.publicSite .guideArticle .editorialOpening {
+  display: grid;
+  grid-template-columns: var(--g-cols);
+  gap: 0 var(--g-gap);
+  margin: 0;
+  align-items: end;
+}
+.guideArticle .editorialOpeningCopy {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: var(--g-cols);
+  align-items: end;
+  gap: 1.25rem var(--g-gap);
+  padding-block-end: clamp(1.75rem, 3.6vw, 3.25rem);
+}
+.publicSite .guideArticle .editorialOpeningCopy .crumb {
+  grid-column: 1 / -1;
+  margin-block: 0 clamp(1rem, 3vw, 2.5rem);
+}
+.publicSite .guideArticle .editorialOpening h1 {
+  grid-column: 1 / span 8;
+  margin: 0;
+  font-size: clamp(2.6rem, 5.4vw, 5.5rem);
+  line-height: 1.06;
+  letter-spacing: -.025em;
+}
+.publicSite .guideArticle .editorialOpening .sectionLead {
+  grid-column: 9 / -1;
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.125rem, 1.35vw, 1.3125rem);
+  line-height: 1.55;
+}
+.guideArticle .editorialOpening > .guideOpeningFigure {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: var(--g-cols);
+  gap: 0 var(--g-gap);
+}
+.guideArticle .editorialOpening > .guideOpeningFigure > .editorialPhoto {
+  grid-column: 1 / -1;
+  aspect-ratio: 21 / 9;
+  max-block-size: 78vh;
+  inline-size: 100%;
+}
+.guideArticle .editorialOpening > .guideOpeningFigure > .guideModelFigure {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem 2rem;
+  padding-block: 1rem 0;
+  border-block-end: 1px solid var(--line);
+  padding-block-end: 1rem;
+}
+.guideArticle .guideModelFigure .editorialModelAction { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; align-items: baseline; margin: 0; }
+.guideArticle .guideModelFigure .editorialModelAction p { margin: 0; }
+
+/* Ouverture sans image : le titre et l’introduction gardent la grille. */
+.guideArticle .editorialOpeningText { border-block-end: 1px solid var(--ink); }
+
+/* Sommaire du guide */
+.guideContents {
+  display: grid;
+  grid-template-columns: var(--g-cols);
+  gap: 1rem var(--g-gap);
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
+  border-block-end: 1px solid var(--line);
+}
+.guideContentsLabel {
+  grid-column: 1 / span 3;
+  margin: 0;
+  font-weight: 700;
+}
+.guideContents ol {
+  grid-column: 4 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: .25rem var(--g-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guideContents a {
+  display: block;
+  padding-block: .6rem;
+  border-block-start: 1px solid var(--line);
+  line-height: 1.35;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: .3em;
+  transition: text-decoration-color .25s var(--g-ease), color .25s var(--g-ease);
+}
+.guideContents a:hover { color: #645023; text-decoration-color: currentColor; }
+
+/* Comparaison sur toute la largeur */
+.publicSite .guideArticle .editorialComparison {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  border: 0;
+  border-block-end: 1px solid var(--line);
+}
+.guideArticle .editorialComparisonHeader {
+  grid-template-columns: var(--g-cols);
+  gap: 1rem var(--g-gap);
+  align-items: start;
+}
+.guideArticle .editorialComparisonHeader .sectionTitle { grid-column: 1 / span 5; }
+.guideArticle .editorialComparisonHeader .editorialMeasure { grid-column: 7 / -1; }
+.guideArticle .editorialComparisonHeader .comparisonDimensions { grid-column: 7 / -1; justify-self: start; }
+.publicSite .guideArticle .editorialComparisonGrid { margin-block-start: clamp(1.75rem, 3.5vw, 3rem); }
+.guideArticle .editorialComparisonColumn .editorialPhoto { aspect-ratio: 4 / 3; }
+
+/* Chapitres : titre collant à gauche, texte sur le reste de la grille */
+.publicSite .guideArticle .editorialChapters { display: block; }
+.publicSite .guideArticle .editorialChapter {
+  display: grid;
+  grid-template-columns: var(--g-cols);
+  gap: 1rem var(--g-gap);
+  max-inline-size: none;
+  margin: 0;
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  border-block-start: 0;
+  border-block-end: 1px solid var(--line);
+}
+.guideArticle .editorialChapter > .sectionTitle {
+  grid-column: 1 / span 5;
+  align-self: start;
+  position: sticky;
+  inset-block-start: 1.5rem;
+}
+.publicSite .guideArticle .editorialChapter > .editorialChapterCopy {
+  grid-column: 7 / -1;
+  margin: 0;
+  font-size: clamp(1.125rem, 1.2vw, 1.25rem);
+}
+.guideArticle .editorialFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0 var(--g-gap);
+}
+.guideArticle .editorialFacts > div { padding-block: 1.1rem; border-block-start: 1px solid var(--ink); }
+
+/* Chapitre illustré : texte et photo face à face */
+.publicSite .guideArticle .editorialChapterMedia > .editorialChapterCopy { grid-column: 1 / span 5; }
+.guideArticle .editorialChapterMedia > .guideOpeningFigure { grid-column: 7 / -1; margin: 0; }
+.guideArticle .editorialChapterMedia .editorialPhoto { aspect-ratio: 4 / 3; }
+
+/* Suite : bande pleine largeur sur fond lavé */
+.publicSite .guideArticle .guideNext {
+  display: grid;
+  grid-template-columns: var(--g-cols);
+  gap: 1rem var(--g-gap);
+  margin-inline: calc(var(--gutter) * -1);
+  margin-block: 0;
+  padding: clamp(3rem, 7vw, 6rem) var(--gutter);
+  border: 0;
+  background: var(--wash);
+}
+.guideArticle .guideNext > .sectionTitle { grid-column: 1 / span 6; }
+.publicSite .guideArticle .guideNext > div:not(.editorialClosingAdvice) { grid-column: 7 / -1; margin: 0; align-self: end; }
+.guideArticle .guideNext > .editorialClosingAdvice {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: var(--g-cols);
+  gap: 1rem var(--g-gap);
+  padding-block-end: clamp(2rem, 4vw, 3.5rem);
+  margin-block-end: clamp(1rem, 2vw, 1.5rem);
+  border-block-end: 1px solid #d8d6cc;
+}
+.guideArticle .editorialClosingAdvice > .sectionTitle { grid-column: 1 / span 5; }
+.guideArticle .editorialClosingAdvice > p { grid-column: 7 / -1; }
+.guideArticle .guideNext .editorialDecisionTitle { grid-column: 1 / span 6; margin: 0; }
+
+/* Entrée unique au chargement : titre puis photo qui se découvre. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.guideLibraryHead, .guideArticle .editorialOpeningCopy) > :is(h1, .sectionLead) {
+    animation: guideRise .9s var(--g-ease) both;
+  }
+  :is(.guideLibraryHead, .guideArticle .editorialOpeningCopy) > .sectionLead { animation-delay: .12s; }
+  :is(.guideLeadImage, .guideArticle .editorialOpening > .guideOpeningFigure > .editorialPhoto) {
+    animation: guideReveal 1.3s var(--g-ease) .15s both;
+  }
+}
+@keyframes guideRise {
+  from { opacity: 0; transform: translateY(.6rem); }
+}
+@keyframes guideReveal {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* Arabe : métriques plus ouvertes, sans interlettrage négatif. */
+.publicSite :is(.guideLibrary, .guideArticle):dir(rtl) :is(h1, h2, h3) { letter-spacing: normal; }
+.publicSite .guideLibraryHead:dir(rtl) h1 { font-size: clamp(2.3rem, 5vw, 4.6rem); line-height: 1.35; }
+.publicSite .guideArticle:dir(rtl) .editorialOpening h1 { font-size: clamp(2.1rem, 4.2vw, 4.2rem); line-height: 1.4; }
+.publicSite .guideArticle:dir(rtl) .editorialChapter > .editorialChapterCopy { font-size: clamp(1.0625rem, 1.1vw, 1.1875rem); line-height: 1.85; }
+
+@media (max-width: 1100px) {
+  .guideShelfGrid { --shelf: 2; }
+  .guideShelfGrid[data-count="3"] { --shelf: 3; }
+  .publicSite .guideLibraryHead h1,
+  .publicSite .guideArticle .editorialOpening h1 { grid-column: 1 / span 12; }
+  .guideLibraryHead .sectionLead,
+  .publicSite .guideArticle .editorialOpening .sectionLead { grid-column: 1 / span 9; }
+  .guideLeadImage { grid-column: 1 / span 7; }
+  .guideLeadCopy { grid-column: 8 / -1; }
+  .guideArticle .editorialOpening > .guideOpeningFigure > .editorialPhoto { aspect-ratio: 16 / 9; }
+  .guideContentsLabel, .guideContents ol { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+  /* Une colonne : tout élément d’une grille de guide reprend la pleine largeur. */
+  .publicSite :is(.guideLibrary, .guideArticle) * { grid-column: 1 / -1 !important; }
+  .guideShelfGrid, .guideShelfGrid[data-count] { --shelf: 1; }
+  .guideShelfItem { grid-template-rows: none; grid-row: auto; }
+  .guideLeadImage, .guideLeadCopy,
+  .guideLibraryHead .sectionLead,
+  .publicSite .guideArticle .editorialOpening .sectionLead,
+  .guideArticle .editorialComparisonHeader > *,
+  .guideArticle .editorialChapter > .sectionTitle,
+  .publicSite .guideArticle .editorialChapter > .editorialChapterCopy,
+  .publicSite .guideArticle .editorialChapterMedia > .editorialChapterCopy,
+  .guideArticle .editorialChapterMedia > .guideOpeningFigure,
+  .guideArticle .guideNext > *,
+  .publicSite .guideArticle .guideNext > div:not(.editorialClosingAdvice),
+  .guideArticle .editorialClosingAdvice > * { grid-column: 1 / -1; }
+  .guideLeadImage, .guideShelfImage { aspect-ratio: 4 / 3; }
+  .guideArticle .editorialChapter > .sectionTitle { position: static; }
+  .guideArticle .editorialOpening > .guideOpeningFigure > .editorialPhoto { aspect-ratio: 4 / 3; }
+  .guideArticle .editorialComparisonColumn .editorialPhoto { aspect-ratio: 4 / 3; }
+  .guideContents ol { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* La bande de suite touche le pied de page. */
+.publicSite main:has(> .guideArticle) + .reviewFooter { margin-block-start: 0; }

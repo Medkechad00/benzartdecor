@@ -1,5 +1,3 @@
-import "@fontsource/fahkwang/latin-400.css";
-import "@fontsource/fahkwang/latin-700.css";
 import "@/app/globals.css";
 import "@/app/public-ui.css";
 import "@/app/home-review.css";
@@ -7,6 +5,7 @@ import "@/app/guide-ui.css";
 import "@/app/final-public-editorial.css";
 import "@/app/public-request.css";
 import "@/app/home-composition.css";
+import "@/app/guides.css";
 import { words } from "@/lib/words";
 import type { Language } from "@/lib/languages";
 import type { Metadata } from "next";

@@ -7,9 +7,9 @@
     minmax(0, 7fr) minmax(0, 5fr);
   align-items: start;
   gap: .8rem clamp(1.75rem, 4.2vw, 4rem);
-  font: 400 1rem/1.6 system-ui, "Segoe UI", sans-serif;
+  font: 400 1rem/1.6 var(--body);
 }
-.productGrid:dir(rtl) { font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif; }
+.productGrid:dir(rtl) { font-family: var(--arabic); }
 .productIdentity { grid-area: identity; min-inline-size: 0; }
 .publicSite .productGrid .productIdentity h1,
 .productPreview .productIdentity h1 {
@@ -88,14 +88,14 @@
 .productGrid .customize label {
   min-inline-size: 0;
   row-gap: .27rem;
-  font: 600 .875rem/1.35 system-ui, "Segoe UI", sans-serif;
+  font: 600 .875rem/1.35 var(--body);
 }
 .productGrid:dir(rtl) .customize label { font-family: inherit; }
 .productGrid .customize :is(input:not([type="checkbox"]), select) {
   padding: .45rem .65rem;
-  font: 400 1rem/1.4 system-ui, "Segoe UI", sans-serif;
+  font: 400 1rem/1.4 var(--body);
 }
-.productGrid:dir(rtl) .customize select { font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif; }
+.productGrid:dir(rtl) .customize select { font-family: var(--arabic); }
 .productGrid .measureGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.45rem, 1.3vw, 1rem); }
 .productGrid .measureGrid[data-fields="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .productGrid input[aria-invalid="true"] { border-color: #a64026; }

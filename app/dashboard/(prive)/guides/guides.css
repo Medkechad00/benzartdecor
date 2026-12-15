@@ -38,7 +38,7 @@
 .guidePublish .guideButtons { align-items: start; flex-direction: column; }
 .guidePublish [role="alert"], .guidePhotoFields [role="alert"] { color: #852c20; }
 .guidePublish [role="status"]:empty { display: none; }
-.guideEditor :is(input, textarea)[dir="rtl"] { font-family: "IBM Plex Sans Arabic", sans-serif; }
+.guideEditor :is(input, textarea)[dir="rtl"] { font-family: var(--arabic); }
 @media (max-width: 980px) {
   .guideDesk, .guideEditor { grid-template-columns: minmax(0, 1fr); }
   .guidePublish { position: static; }

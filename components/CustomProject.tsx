@@ -20,7 +20,7 @@ export async function CustomProject({ lang = "fr" }: { lang?: Language }) {
     <article className="wrap projectPage">
       <Crumbs lang={lang} items={[[nav[lang].project]]} />
       <header className="projectOpening">
-        <h1><span className="sectionHighlight">{copy.title}</span></h1>
+        <h1 id="project-page-title"><span className="sectionHighlight">{copy.title}</span></h1>
         <p className="sectionLead">{copy.intro}</p>
       </header>
       <div className="projectWorkspace">
@@ -32,7 +32,7 @@ export async function CustomProject({ lang = "fr" }: { lang?: Language }) {
             ))}
           </dl>
         </section>
-        <StickyPanel className="customProjectForm">
+        <StickyPanel className="customProjectForm" labelledBy="project-page-title">
           <RecipeProjectRequest enabled={autonomous} phone={whatsapp} lang={lang} pageUrl={origin + p.project}>
           <SectionTitle>{copy.formTitle}</SectionTitle>
           <p>{copy.formIntro}</p>

@@ -46,6 +46,6 @@ export async function saveQuote(input: unknown) {
   // On Workers this private page reads uncached data. The editor already updates
   // its saved revision, and finalization navigates to a new immutable version.
   // Avoid sending the entire page again with the Server Action result.
-  if (process.env.BENZART_RUNTIME !== "cloudflare") revalidatePath(`/dashboard/demandes/${reference}/devis/`);
+  revalidatePath(`/dashboard/demandes/${reference}/devis/`);
   return { revision: data.revision, number: data.finalized_number } as const;
 }

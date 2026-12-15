@@ -3,7 +3,6 @@ import { phase } from "./flow-trace";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { unstable_cache } from "next/cache";
-import { buildSnapshotRows } from "./build-snapshot";
 import { translationReady } from "./languages";
 import type { CatalogueModel } from "./catalogue-display";
 import type { Database } from "./database";
@@ -13,7 +12,7 @@ export const componentReview = localComponentReview(process.env);
 const previewFixtures = previewFixturesEnabled(process.env);
 export const live = process.env.SITE_LIVE === "true";
 const previewHost = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL;
-export const origin = process.env.SITE_URL || (previewHost ? `https://${previewHost}` : "http://127.0.0.1:3000");
+export const origin = previewHost ? `https://${previewHost}` : process.env.SITE_URL || "http://127.0.0.1:3000";
 export const indexable = live && process.env.VERCEL_ENV !== "preview";
 const uncachedFetch: typeof fetch = (input, init) => fetch(input, { ...init, cache: "no-store" });
 export function db(token?: string, uncached = false) {
@@ -72,8 +71,7 @@ export async function admin() {
   return { client, user, token };
 }
 export async function published(): Promise<CatalogueModel[]> {
-  const captured = buildSnapshotRows<CatalogueModel>("models");
-  const { data, error } = captured ? { data: captured, error: null } : await db()
+  const { data, error } = await db()
     .from("models")
     .select("id,category,slug,name,config,version,status,created_at,published_at")
     .eq("status", "publie")
@@ -112,8 +110,6 @@ export type Settings = {
 };
 export const settings = unstable_cache(
   async (): Promise<Settings> => {
-    const captured = buildSnapshotRows<Settings>("site_settings");
-    if (captured) { if (captured.length !== 1) throw Error("Missing snapshot settings"); return captured[0]; }
     const { data, error } = await db().from("site_settings")
       .select("whatsapp,email,instagram,pinterest,version").eq("id", 1).single();
     if (error) throw error;

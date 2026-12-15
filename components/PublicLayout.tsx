@@ -62,7 +62,7 @@ export async function PublicLayout({
             />
           </div>
         </PublicHeader>
-        {process.env.BENZART_DEPLOY_ENV === "recette" && process.env.SITE_LIVE === "false" &&
+        {process.env.VERCEL_ENV === "preview" && process.env.SITE_LIVE === "false" &&
           <aside className="publicEnvironmentNotice" data-environment="recette" role="note">
             {{ fr: "Recette · données de démonstration", en: "Test environment · demonstration data", ar: "بيئة اختبار · بيانات تجريبية" }[lang]}
           </aside>}

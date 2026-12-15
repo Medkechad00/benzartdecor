@@ -5,14 +5,14 @@ import {
   timingSafeEqual,
   randomBytes,
 } from "node:crypto";
-import { netlifyRuntime, trustedRequestAddress } from "./request-network.mjs";
+import { trustedRequestAddress } from "./request-network.mjs";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { internal, Problem, origin, review } from "./db";
+import { internal, Problem, review } from "./db";
 export { noStore, json, fail, RateLimited } from "./http-response";
 import { RateLimited } from "./http-response";
 export function sameOrigin(req: Request) {
-  if (req.headers.get("origin") !== new URL(origin).origin)
+  if (req.headers.get("origin") !== new URL(req.url).origin)
     throw new Problem(403, "Origine non autorisée.");
 }
 export async function body(req: Request, limit = 64000) {
@@ -76,7 +76,7 @@ export async function quota(req: Request, kind: keyof typeof limits) {
   // An untrusted or unavailable address shares a bounded fallback window.
   const network = forwarded
     ? forwarded
-    : review && process.env.VERCEL !== "1" && !netlifyRuntime() ? "local" : "unknown";
+    : review && process.env.VERCEL !== "1" ? "local" : "unknown";
   const { hits, seconds } = limits[kind];
   const { data, error } = await internal("intake").rpc("take_request_quota", {
     p_bucket: sign(kind + ":" + network),

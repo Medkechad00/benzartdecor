@@ -1,34 +1,13 @@
 import { statSync } from "node:fs";
-import { resolve } from "node:path";
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
-import { localComponentReview, localReview } from "./lib/publication";
+import { localComponentReview } from "./lib/publication";
 const live =
   process.env.SITE_LIVE === "true" && process.env.VERCEL_ENV !== "preview";
 const project = process.env.SUPABASE_URL
   ? new URL(process.env.SUPABASE_URL).origin
   : "";
 const config: NextConfig = {
-  // The isolated audit can avoid persistent caches when the workstation disk is constrained.
-  webpack(webpackConfig, { webpack }) {
-    if (process.env.BENZART_AUDIT_NO_CACHE === "true" && localReview({ ...process.env, SITE_LIVE: "false" })) webpackConfig.cache = false;
-    if (process.env.BENZART_BUILD_TARGET === "cloudflare") {
-      webpackConfig.plugins.push(new webpack.NormalModuleReplacementPlugin(
-        /(?:^@\/app\/|[\\/]app[\\/])cloudflare-fonts\.css$/,
-        resolve(".local/cloudflare/public-fonts.css"),
-      ));
-      webpackConfig.plugins.push(new webpack.NormalModuleReplacementPlugin(
-        /[\\/]lib[\\/]public-image-sources\.json$|^\.\/public-image-sources\.json$/,
-        resolve(".local/cloudflare/public-image-sources.json"),
-      ));
-      webpackConfig.plugins.push(new webpack.NormalModuleReplacementPlugin(
-        /(?:^@\/lib\/|[\\/]lib[\\/])image-reencode(?:\.ts)?$/,
-        resolve("lib/image-reencode.cloudflare.ts"),
-      ));
-      console.log("Benzart image processor: Cloudflare Images");
-    }
-    return webpackConfig;
-  },
   ...(localComponentReview(process.env) && {
     distDir: ".local/next-component-review",
     typescript: { tsconfigPath: "tsconfig.component-review.json" },
@@ -37,8 +16,7 @@ const config: NextConfig = {
   trailingSlash: true,
   poweredByHeader: false,
   devIndicators: false,
-  images: { qualities: [75, 85], formats: ["image/avif", "image/webp"],
-    ...(process.env.BENZART_BUILD_TARGET === "cloudflare" ? { loader: "custom" as const, loaderFile: "./lib/cloudflare-public-image-loader.ts" } : {}) },
+  images: { qualities: [75, 85], formats: ["image/avif", "image/webp"] },
   async redirects() {
     return [
       ["/en/dining-table-dimensions/", "/en/guides/dining-table-dimensions/"],
@@ -80,13 +58,13 @@ const config: NextConfig = {
             : []),
         ],
       },
-      {
-        source: "/dashboard/:path*",
+      ...["/dashboard/:path*", "/api/:path*", "/media/:path*", "/photos-clients/:path*"].map((source) => ({
+        source,
         headers: [
           { key: "Cache-Control", value: "private, no-store" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
-      },
+      })),
     ];
   },
 };

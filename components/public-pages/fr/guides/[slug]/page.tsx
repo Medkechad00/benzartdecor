@@ -1,15 +1,10 @@
 import { notFound } from "next/navigation";
 import { EditorialGuide } from "@/components/EditorialGuide";
-import { resolveGuide, publishedGuides } from "@/lib/guide-data";
+import { resolveGuide } from "@/lib/guide-data";
 import { guideUrl } from "@/lib/guide-content";
 import { meta } from "@/lib/meta";
 
 type Props = { params: Promise<{ slug: string }> };
-
-export async function generateStaticParams() {
-  return process.env.BENZART_BUILD_TARGET === "cloudflare"
-    ? (await publishedGuides()).filter(g => g.language === "fr").map(g => ({ slug: g.slug })) : [];
-}
 
 export async function generateMetadata({ params }: Props) {
   const result = await resolveGuide("fr", (await params).slug);

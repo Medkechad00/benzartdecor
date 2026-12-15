@@ -95,7 +95,7 @@ export function Product({
   const [open, setOpen] = useState(false);
   const [interactive, setInteractive] = useState(false);
   const [result, put] = useState<EstimateResult>({ snapshot: initial, token: "", revision: 0 });
-  const valid = !Object.values(invalidFields).some(Boolean) && dimsSchema.safeParse(sel.dims).success;
+  const valid = !Object.values(invalidFields).some(Boolean) && fields[c.shape].every(key => sel.dims[key] != null) && dimsSchema.safeParse(sel.dims).success;
   const current = valid && result.revision === revision ? result : undefined;
   const error = !preview && current && "failed" in current;
   const confirmed = current && "snapshot" in current ? current : undefined;
@@ -262,6 +262,7 @@ export function Product({
                 <input
                   dir="ltr"
                   type="number"
+                  required
                   min="0.1"
                   max="1500"
                   step="0.1"

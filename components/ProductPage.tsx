@@ -10,6 +10,7 @@ import { PurchaseFaqs } from "./PurchaseFaqs";
 import { orderConditions } from "@/lib/order-content-data";
 import { conditionText } from "@/lib/order-content";
 import { ModelStory } from "./ModelStory";
+import { recipeWhatsAppPilot } from "@/lib/recipe-whatsapp";
 
 export async function ProductPage({ model, models, lang = "fr" }: {
   model: Model;
@@ -41,7 +42,7 @@ export async function ProductPage({ model, models, lang = "fr" }: {
         duo={models.find((item) => isDuoPartner(model, item)) ?? null}
         initial={estimate(model, { id: model.id, dims: reference, finish, duo: false }, live)}
         siteOrigin={origin}
-        whatsappPilot={process.env.BENZART_DEPLOY_ENV === "recette" && process.env.SITE_LIVE === "false"}
+        whatsappPilot={recipeWhatsAppPilot()}
       />
       <ModelStory model={model} lang={lang} />
       {suggestions.length > 0 && (

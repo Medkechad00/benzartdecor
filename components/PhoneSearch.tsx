@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { post } from "@/lib/web";
 import { statuses } from "@/lib/domain";
 import { Manual } from "./AdminActions";
@@ -11,6 +11,8 @@ type Match = {
   note: string;
 };
 export function PhoneSearch({ whatsappPilot = false }: { whatsappPilot?: boolean }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { setReady(true); }, []);
   const [result, set] = useState<{
       phone: string;
       rows: Match[];
@@ -33,7 +35,7 @@ export function PhoneSearch({ whatsappPilot = false }: { whatsappPilot?: boolean
     }
   }
   return (
-    <section className="noteBlock">
+    <section className="noteBlock" data-whatsapp-pilot={whatsappPilot} data-phone-search-ready={ready}>
       <h2>Contact WhatsApp reçu</h2>
       <p>
         Vérifiez les projets associés au numéro avant d’en ouvrir un nouveau.
@@ -49,7 +51,7 @@ export function PhoneSearch({ whatsappPilot = false }: { whatsappPilot?: boolean
           Numéro WhatsApp
           <input required name="phone" type="tel" onChange={() => set(null)} />
         </label>
-        <button className="btn light">Rechercher le numéro</button>
+        <button className="btn light" disabled={!ready}>Rechercher le numéro</button>
       </form>
       {error && <p role="alert">{error}</p>}
       {result && (

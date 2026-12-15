@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { post } from "@/lib/web";
 import type { Settings } from "@/lib/db";
@@ -95,9 +95,12 @@ export function Login() {
   );
 }
 export function Logout() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { setReady(true); }, []);
   return (
     <button
       className="quiet"
+      disabled={!ready}
       onClick={async () => {
         await post("deconnexion", {});
         location.replace("/dashboard/connexion/");

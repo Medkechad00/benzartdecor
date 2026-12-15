@@ -38,3 +38,5 @@ La recette sert aux essais fictifs. La capacité du Worker Free à faire fonctio
 | Traitement des demandes | Responsable et délai de réponse, recherche des doublons, saisie des langues/dimensions, qualification, montants convenus, finalisation et relecture PDF, transmission réelle, suivi/relances et confirmation réelle de l’acompte. |
 
 Le verdict opérationnel et les preuves sur le SHA final sont conservés dans .local/cloudflare/whatsapp-v1/BILAN.md. Un GO commercial exige la validation conjointe des points ci-dessus ; aucune validation humaine n’est présumée.
+
+Le mode de recette lit les bindings Cloudflare pendant les requêtes dynamiques et l’environnement du build pendant la génération statique. La recherche de numéro et la déconnexion restent désactivées avant hydratation pour éviter une soumission native ou un clic sans effet.

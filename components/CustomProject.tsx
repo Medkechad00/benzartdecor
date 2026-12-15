@@ -1,5 +1,8 @@
 import { StickyPanel } from "./PublicScroll";
-import { settings } from "@/lib/db";
+import { settings, origin } from "@/lib/db";
+import { recipeWhatsAppPilot } from "@/lib/recipe-whatsapp";
+import { autonomousCopy, whatsappRequestCopy } from "@/lib/whatsapp-quote.mjs";
+import { RecipeProjectRequest } from "./RecipeJourney";
 import { paths, type Language } from "@/lib/languages";
 import nav from "@/lib/nav-copy.json";
 import { projectCopy } from "@/lib/public-request-copy";
@@ -12,6 +15,7 @@ import { PurchaseFaqs } from "./PurchaseFaqs";
 export async function CustomProject({ lang = "fr" }: { lang?: Language }) {
   const { whatsapp, email } = await settings();
   const copy = projectCopy[lang], p = paths[lang];
+  const autonomous = recipeWhatsAppPilot();
   return (
     <article className="wrap projectPage">
       <Crumbs lang={lang} items={[[nav[lang].project]]} />
@@ -28,27 +32,29 @@ export async function CustomProject({ lang = "fr" }: { lang?: Language }) {
             ))}
           </dl>
         </section>
-        <StickyPanel className="customProjectForm" labelledBy="project-form">
-          <SectionTitle id="project-form">{copy.formTitle}</SectionTitle>
+        <StickyPanel className="customProjectForm">
+          <RecipeProjectRequest enabled={autonomous} phone={whatsapp} lang={lang} pageUrl={origin + p.project}>
+          <SectionTitle>{copy.formTitle}</SectionTitle>
           <p>{copy.formIntro}</p>
           <InquiryForm lang={lang} channel="inspiration" phone={whatsapp} email={email} />
+          </RecipeProjectRequest>
         </StickyPanel>
       </div>
       <PurchaseFaqs lang={lang} journey="order" />
       <div className="projectNext">
         <section>
           <SectionTitle>{copy.processTitle}</SectionTitle>
-          <p>{copy.processText}</p>
+          <p>{autonomous ? whatsappRequestCopy[lang].after : copy.processText}</p>
           <EditorialLink href={p.workshop} lang={lang}>{copy.workshopAction}</EditorialLink>
           {whatsapp && (
             <WhatsApp lang={lang} phone={whatsapp} message={copy.chatMessage} editorial>
-              {copy.chatAction}
+              {autonomous ? autonomousCopy[lang].action : copy.chatAction}
             </WhatsApp>
           )}
         </section>
         <section>
           <SectionTitle>{copy.modelTitle}</SectionTitle>
-          <p>{copy.modelText}</p>
+          <p>{autonomous ? autonomousCopy[lang].noPrice : copy.modelText}</p>
           <div className="projectLinks">
             <EditorialLink href={p.collection} lang={lang}>{nav[lang].collection}</EditorialLink>
             <EditorialLink href={p.coffee} lang={lang}>{nav[lang].coffee}</EditorialLink>

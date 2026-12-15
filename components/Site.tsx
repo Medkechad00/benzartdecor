@@ -11,6 +11,7 @@ import {
 } from "./component-review/ReviewSections";
 import reviewCopy from "@/lib/component-review-copy.json";
 import { referenceOfferText } from "@/lib/starting-offer";
+import { recipeWhatsAppPilot } from "@/lib/recipe-whatsapp";
 
 export function SectionTitle({
   children,
@@ -197,7 +198,9 @@ export function ModelReviewCard({
       title={m.name}
       action={t.modelAction}
       lang={lang}
-      detail={showPrice ? referenceOfferText(lang, m.config.startingOffer) : null}
+      // Recipe prices have no commercial approval record. Preserve the stored
+      // offers for the full journey, but publish no numeric offer in this mode.
+      detail={showPrice && !recipeWhatsAppPilot() ? referenceOfferText(lang, m.config.startingOffer) : null}
       photo={
         photo && {
           ...photo,

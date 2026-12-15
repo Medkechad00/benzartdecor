@@ -1,5 +1,32 @@
 # V1 WhatsApp — préparation en recette
 
+## Mode autonome (passe depuis 59ff8d6)
+
+Sur la recette noindex, les fiches, le projet sur mesure et le contact ouvrent
+WhatsApp sans appeler automatiquement l’estimation, créer une demande ou charger
+le dashboard. Le configurateur conserve ses dimensions, finitions et règles de
+validation. Ville/pays et texte du projet sont facultatifs, gardés en mémoire.
+Les liens incluent la page localisée ; le clic n’est ni un envoi ni une réception.
+L’atelier confirme le prix et la livraison. Aucun prix numérique de recette n’est
+affiché dans ce mode : aucune approbation commerciale des données fictives ne peut
+être déduite de leur publication. Les offres et règles de calcul sont conservées.
+
+Le lien « Recette : tester le parcours complet » (`?parcours=complet`) réactive
+explicitement l’estimation et le formulaire existants sur une fiche, ou le
+formulaire inspiration sur le projet sur mesure. Ce paramètre est inopérant hors
+recette noindex, ne change pas la canonique et n’accorde aucun droit atelier. Le
+retour au mode autonome retire le paramètre. Le dashboard et ses contrôles ne
+changent pas. Les protections des médias et la publication manuelle des snapshots
+restent identiques. Le contenu ci-dessous décrit le pilote précédent et les
+opérations atelier ; son estimation automatique concerne désormais le mode complet.
+
+La réception réelle reste à tester par Mohamed et Mehdi, sans présumer d’un
+résultat. Numéro officiel, catalogue/photos, éventuels prix de départ, livraison,
+responsable et délai de traitement doivent être validés séparément. Le devis peut
+être préparé dans un outil atelier approuvé par l’équipe ; le dashboard Workers
+Free de recette reste un outil d’essai avec des pics CPU déjà documentés, pas un
+prérequis technique de la préparation publique WhatsApp.
+
 Périmètre : Worker de recette uniquement, Workers Free, Supabase de recette distinct. Le prototype de fiche active WhatsApp uniquement lorsque BENZART_DEPLOY_ENV=recette et SITE_LIVE=false. Il ne décide pas du lancement public. Aucun changement du calcul ou des API d’estimation/devis.
 
 ## Parcours proposé

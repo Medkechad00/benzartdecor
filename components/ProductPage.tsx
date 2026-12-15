@@ -36,7 +36,7 @@ export async function ProductPage({ model, models, lang = "fr" }: {
         estimateDeliveryLabel={terms.estimateLabel[lang]}
         moroccoTiming={conditionText("{{moroccoTiming}}", lang, terms)}
         questions={<div className="productQuestions">
-          <PurchaseFaqs lang={lang} journey="product" startingOffer={model.config.startingOffer && (model.config.startingOffer.deliveryScope ?? "standard")} />
+          <PurchaseFaqs lang={lang} journey="product" startingOffer={!recipeWhatsAppPilot() && model.config.startingOffer ? (model.config.startingOffer.deliveryScope ?? "standard") : undefined} />
           <EditorialLink href={p[category]} lang={lang} className="productBack">{copy.backAction} · {nav[lang][category]}</EditorialLink>
         </div>}
         duo={models.find((item) => isDuoPartner(model, item)) ?? null}

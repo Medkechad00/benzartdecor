@@ -1,3 +1,4 @@
+import { PublicLink } from "../PublicLink";
 import copy from "@/lib/component-review-copy.json";
 import type { Settings } from "@/lib/db";
 import type { Language } from "@/lib/languages";
@@ -27,30 +28,30 @@ export function ContactReview({
       <ul>
         {phone && (
           <li className="reviewContactActions">
-            <a href={"https://wa.me/" + phone.slice(1)}>{t.whatsappLabel}</a>
-            <a href={"tel:" + phone}>{t.callLabel}</a>
+            <PublicLink href={"https://wa.me/" + phone.slice(1)}>{t.whatsappLabel}</PublicLink>
+            <PublicLink href={"tel:" + phone}>{t.callLabel}</PublicLink>
           </li>
         )}
         <li>
-          <a
+          <PublicLink
             href={"mailto:" + settings.email}
             aria-label={t.emailLabel + " · " + settings.email}
           >
             <bdi dir="ltr">{settings.email}</bdi>
-          </a>
+          </PublicLink>
         </li>
         {settings.instagram && (
           <li>
-            <a href={settings.instagram} lang="en" dir="ltr">
+            <PublicLink href={settings.instagram} lang="en" dir="ltr">
               Instagram
-            </a>
+            </PublicLink>
           </li>
         )}
         {settings.pinterest && (
           <li>
-            <a href={settings.pinterest} lang="en" dir="ltr">
+            <PublicLink href={settings.pinterest} lang="en" dir="ltr">
               Pinterest
-            </a>
+            </PublicLink>
           </li>
         )}
       </ul>

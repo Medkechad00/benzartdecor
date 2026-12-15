@@ -37,13 +37,13 @@ test("Fenêtres atomiques séparées et purge réservée au worker", async () =>
   }
 });
 
-// This optional HTTP test runs on a separate local stack with VERCEL=1 at server startup.
+// Run only on the isolated local server, with its matching platform flag at startup.
 test("Estimation partagée, adresse indisponible et délais de refus des photos", {
-  skip: process.env.BENZART_TEST_PROXY !== "true",
+  skip: !["true", "netlify"].includes(process.env.BENZART_TEST_PROXY),
 }, async () => {
   const addr = "192.0.2.75";
   const other = "192.0.2.76";
-  const from = (ip) => ({ "x-vercel-forwarded-for": ip });
+  const from = (ip) => ({ [process.env.BENZART_TEST_PROXY === "netlify" ? "x-nf-client-connection-ip" : "x-vercel-forwarded-for"]: ip });
   const keys = [];
   function setWindow(kind, address, hits, seconds) {
     const key = createHmac("sha256", process.env.SELECTION_SECRET).update(kind + ":" + address).digest("base64url");

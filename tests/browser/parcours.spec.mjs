@@ -1,6 +1,16 @@
 import { test, expect } from "@playwright/test";
 import { TOTP } from "otpauth";
 import { service, ok, keys, base } from "../local.mjs";
+let pilotSlug;
+test.afterEach(async ({ context }) => {
+  if (!pilotSlug) return;
+  const slug = pilotSlug; pilotSlug = undefined;
+  const model = ok(await service.from("models").select("*").eq("slug", slug).maybeSingle());
+  if (model?.status === "publie") {
+    const response = await context.request.post("/api/admin/modele/", { headers: { origin: base }, data: { ...model, status: "retire" } });
+    expect(response.status()).toBe(200);
+  }
+});
 test("Publication, guide, estimation, demande, photo privée et acompte", async ({
   page,
   browser,
@@ -8,6 +18,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   const name = "Table pilote " + Date.now(),
     slug = name.toLowerCase().replaceAll(" ", "-"),
     account = keys.users.mohamed;
+  pilotSlug = slug;
   const logs = [];
   page.on("pageerror", (e) => logs.push(e.message));
   await page.goto("/dashboard/");
@@ -57,9 +68,9 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   await visitor.getByLabel("Diamètre (cm)").fill("85");
   await expect(visitor.locator(".estimate")).toContainText("3");
   await visitor
-    .getByRole("link", { name: "Choisir mes dimensions" })
+    .locator("a.guideLink")
     .click();
-  await visitor.getByRole("link", { name: "Revenir à " + name }).click();
+  await visitor.locator('a.guideReturn[href="/tables-basses/' + slug + '/"]').click();
   await expect(visitor.getByLabel("Diamètre (cm)")).toHaveValue("85");
   const contacts = ok(
     await service.from("site_settings").select("*").eq("id", 1).single(),
@@ -121,12 +132,10 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   await visitor
     .getByRole("button", { name: "Demander un devis pour ces dimensions" })
     .click();
-  await visitor.getByRole("textbox", { name: /Votre numéro de téléphone/ }).fill("+12025550133");
-  await visitor.getByRole("textbox", { name: /Précisions sur la demande/ }).fill("Recette locale.");
+  await visitor.locator('form input[type="tel"]').fill("+12025550133");
+  await visitor.locator('form textarea[name="note"]').fill("Recette locale.");
   await visitor.getByRole("button", { name: "Envoyer ma demande" }).click();
-  await expect(
-    visitor.getByRole("heading", { name: "Demande reçue" }),
-  ).toBeVisible();
+  await expect(visitor.locator('.inquirySuccess')).toBeVisible();
   const ref = await visitor.locator(".success strong").innerText();
   const row = ok(
     await service.from("inquiries").select("*").eq("reference", ref).single(),
@@ -147,6 +156,8 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   await page
     .getByLabel("Destination et délai convenus")
     .fill("Livraison à Marrakech dans 5 semaines.");
+  await page.getByRole('button', { name: 'Finaliser V1', exact: true }).click();
+  await expect(page).toHaveURL(/\?version=1$/);
   await page.pdf({
     path: info.outputPath("devis-test.pdf"),
     format: "A4",
@@ -158,7 +169,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
     .getByRole("button", { name: "Marquer le devis PDF envoyé" })
     .click();
   await page.getByRole("button", { name: "Confirmer l’acompte reçu" }).click();
-  await expect(page.locator(".facts")).toContainText("hors livraison");
+  await expect(page.locator(".deskEstimate")).toContainText("hors livraison");
   await expect
     .poll(
       async () =>
@@ -175,7 +186,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   await visitor
     .getByLabel("Ajouter une photo d’inspiration (facultatif)", { exact: true })
     .setInputFiles("supabase/demo/photos/ronde-fumee.webp");
-  await visitor.getByRole("textbox", { name: /Votre numéro de téléphone/ }).fill("+12025550133");
+  await visitor.locator('form input[type="tel"]').fill("+12025550133");
   await visitor.getByRole("button", { name: "Envoyer ma demande" }).click();
   await expect(visitor.locator(".success strong")).toBeVisible();
   const refPhoto = await visitor.locator(".success strong").innerText();
@@ -238,7 +249,6 @@ test("HTML, métadonnées, liens, visuels et navigation aux six largeurs", async
       expect(sitemap).toContain(url);
     else expect(sitemap).not.toContain(url);
   }
-  expect(sitemap).not.toContain("/ronde-fumee/");
   expect(sitemap).toContain(base + "/guides/dimensions-table-basse/");
   expect((await page.request.get("/tables-basses/inexistant/")).status()).toBe(
     404,

@@ -10,6 +10,7 @@ export default defineConfig({
   timeout: 150000,
   expect: { timeout: 20000 },
   use: {
+    actionTimeout: 30000,
     baseURL: localSite.origin,
     channel: "chrome",
     headless: true,

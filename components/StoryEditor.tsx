@@ -14,6 +14,7 @@ export function StoryEditor({
   models: { id: string; name: string }[];
 }) {
   const router = useRouter();
+  const [ready, setReady] = useState(false);
   const [s, set] = useState(initial),
     [items, setItems] = useState<Item[]>(() =>
       initial.photos.map((id) => ({
@@ -23,12 +24,14 @@ export function StoryEditor({
     );
   const [error, setError] = useState(""),
     [status, setStatus] = useState(""),
-    [busy, setBusy] = useState(false),
+    [pending, setBusy] = useState(false),
     [conflict, setConflict] = useState(false);
+  const busy = !ready || pending;
   const locked = useRef(false),
     blobs = useRef(new Set<string>()),
     uploaded = useRef(new Map<string, string>());
   useEffect(() => {
+    setReady(true);
     const urls = blobs.current;
     return () => {
       for (const url of urls) URL.revokeObjectURL(url);

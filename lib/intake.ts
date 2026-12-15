@@ -15,14 +15,15 @@ import { hash, seal, unseal, quota } from "./http";
 import { orderConditions } from "./order-content-data";
 import { words } from "./words";
 import { startingOfferDelivery } from "./starting-offer";
+import { phase } from "./flow-trace";
 export async function quote(input: unknown, language?: "fr" | "en" | "ar") {
-  const s = selectionSchema.parse(input);
-  const { data: m, error } = await db()
+  const s = phase("estimate.validate", () => selectionSchema.parse(input));
+  const { data: m, error } = await phase("estimate.model", () => db()
     .from("models")
     .select("*")
     .eq("id", s.id)
     .eq("status", "publie")
-    .maybeSingle();
+    .maybeSingle());
   if (error) throw error;
   if (!m || !publicModel(m, review))
     throw new Problem(409, "Ce modèle n’est plus disponible.");
@@ -37,7 +38,7 @@ export async function quote(input: unknown, language?: "fr" | "en" | "ar") {
     if (r.error) throw r.error;
     duo = r.data && publicModel(r.data, review) ? r.data : null;
   }
-  const snapshot = estimate(m, s, live, duo);
+  const snapshot = phase("estimate.calculate", () => estimate(m, s, live, duo));
   const deliveryLabels = snapshot.baseMaterial
     ? snapshot.startingPriceCents == null ? undefined : {
       fr: startingOfferDelivery("fr", snapshot.deliveryDestination),
@@ -56,12 +57,12 @@ export async function quote(input: unknown, language?: "fr" | "en" | "ar") {
           },
         }
       : {}),
-    token: seal({
+    token: phase("estimate.seal", () => seal({
       s,
       revision: m.version,
       snapshot: hash(JSON.stringify(snapshot)),
       deliveryLabels,
-    }),
+    })),
   };
 }
 const schema = z.object({

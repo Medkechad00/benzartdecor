@@ -1,3 +1,4 @@
+import { PublicLink } from "./PublicLink";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import type { Language } from "@/lib/languages";
 import { UiIcon } from "./BrandIcons";
@@ -16,9 +17,9 @@ export function EditorialLink({
   direction?: "out" | "end";
 }) {
   return (
-    <a {...anchor} className={className ? `editorialLink ${className}` : "editorialLink"} href={href}>
+    <PublicLink {...anchor} className={className ? `editorialLink ${className}` : "editorialLink"} href={href}>
       <span>{children}</span>
       <UiIcon kind={direction} lang={lang} />
-    </a>
+    </PublicLink>
   );
 }

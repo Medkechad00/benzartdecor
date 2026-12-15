@@ -1,3 +1,4 @@
+import { PublicLink } from "../PublicLink";
 import type { ReactNode } from "react";
 import { paths, type Language } from "@/lib/languages";
 import navCopy from "@/lib/nav-copy.json";
@@ -43,17 +44,17 @@ export function FooterReview({
               <h3>{t.chooseTitle}</h3>
               <ul>
                 <li>
-                  <a href={p.collection}>{nav.collection}</a>
+                  <PublicLink href={p.collection}>{nav.collection}</PublicLink>
                 </li>
                 <li>
-                  <a href={p.coffee}>{nav.coffee}</a>
+                  <PublicLink href={p.coffee}>{nav.coffee}</PublicLink>
                 </li>
                 <li>
-                  <a href={p.project}>{nav.project}</a>
+                  <PublicLink href={p.project}>{nav.project}</PublicLink>
                 </li>
                 {showProjects && (
                   <li>
-                    <a href={p.projects}>{nav.projects}</a>
+                    <PublicLink href={p.projects}>{nav.projects}</PublicLink>
                   </li>
                 )}
               </ul>
@@ -62,19 +63,19 @@ export function FooterReview({
               <h3>{t.prepareTitle}</h3>
               <ul>
                 <li>
-                  <a href={p.guides}>{nav.guides}</a>
+                  <PublicLink href={p.guides}>{nav.guides}</PublicLink>
                 </li>
                 <li>
-                  <a href={p.delivery}>{words[lang].delivery}</a>
+                  <PublicLink href={p.delivery}>{words[lang].delivery}</PublicLink>
                 </li>
                 <li>
-                  <a href={p.contact}>{nav.contact}</a>
+                  <PublicLink href={p.contact}>{nav.contact}</PublicLink>
                 </li>
                 <li>
-                  <a href={p.privacy}>{nav.privacy}</a>
+                  <PublicLink href={p.privacy}>{nav.privacy}</PublicLink>
                 </li>
                 <li>
-                  <a href={p.legal}>{nav.legal}</a>
+                  <PublicLink href={p.legal}>{nav.legal}</PublicLink>
                 </li>
               </ul>
             </nav>
@@ -89,9 +90,9 @@ export function FooterReview({
           </p>
           <p>
             {beforeStudio}
-            <a className="reviewStudio" href="https://bidayalab.com/">
+            <PublicLink className="reviewStudio" href="https://bidayalab.com/">
               <bdi dir="ltr">Bidaya</bdi>
-            </a>
+            </PublicLink>
             {afterStudio}
           </p>
         </div>

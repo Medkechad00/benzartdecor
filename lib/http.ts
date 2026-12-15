@@ -5,61 +5,14 @@ import {
   timingSafeEqual,
   randomBytes,
 } from "node:crypto";
-import { isIP } from "node:net";
+import { trustedRequestAddress } from "./request-network.mjs";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { internal, Problem, origin, review } from "./db";
-export const noStore = {
-  "Cache-Control": "private, no-store",
-  "X-Robots-Tag": "noindex, nofollow",
-};
-export const json = (data: unknown, status = 200) =>
-  NextResponse.json(data, { status, headers: noStore });
-export class RateLimited extends Problem {
-  constructor(public retryAfter: number, message = "Trop de tentatives. Réessayez dans un instant.") {
-    super(429, message);
-  }
-}
-export function fail(e: unknown) {
-  if (e instanceof z.ZodError)
-    return json({ error: e.issues[0]?.message || "Vérifiez les champs." }, 400);
-  if (e instanceof Problem) {
-    const response = json({ error: e.message }, e.status);
-    if (e instanceof RateLimited) response.headers.set("Retry-After", String(e.retryAfter));
-    return response;
-  }
-  const m =
-    typeof e === "object" && e && "message" in e ? String(e.message) : "";
-  if (
-    /selection_changed|key_conflict|status_conflict|stable_url|duplicate key/.test(
-      m,
-    )
-  )
-    return json(
-      {
-        error:
-          "Les données ont changé. Relisez la sélection avant de confirmer.",
-      },
-      409,
-    );
-  if (m.includes("invalid_photo"))
-    return json(
-      { error: "Cette photo a expiré. Sélectionnez-la de nouveau." },
-      400,
-    );
-  console.error("benzart_request_failed", {
-    type: e instanceof Error ? e.name : "database",
-  });
-  return json(
-    {
-      error:
-        "Service momentanément indisponible. Réessayez avec la même demande.",
-    },
-    503,
-  );
-}
+import { internal, Problem, review } from "./db";
+export { noStore, json, fail, RateLimited } from "./http-response";
+import { RateLimited } from "./http-response";
 export function sameOrigin(req: Request) {
-  if (req.headers.get("origin") !== new URL(origin).origin)
+  if (req.headers.get("origin") !== new URL(req.url).origin)
     throw new Problem(403, "Origine non autorisée.");
 }
 export async function body(req: Request, limit = 64000) {
@@ -119,11 +72,9 @@ const limits = {
   decodages: { hits: 24, seconds: 600 },
 };
 export async function quota(req: Request, kind: keyof typeof limits) {
-  const forwarded = process.env.VERCEL === "1"
-    ? req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()
-    : undefined;
+  const forwarded = trustedRequestAddress(req);
   // An untrusted or unavailable address shares a bounded fallback window.
-  const network = forwarded && isIP(forwarded)
+  const network = forwarded
     ? forwarded
     : review && process.env.VERCEL !== "1" ? "local" : "unknown";
   const { hits, seconds } = limits[kind];

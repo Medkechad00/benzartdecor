@@ -1,3 +1,4 @@
+import { PublicLink } from "./PublicLink";
 import { WorkshopPage } from "./WorkshopPage";
 import { Crumbs, CollectionLinks } from "./Site";
 import { WhatsApp } from "./PublicClient";
@@ -49,7 +50,7 @@ export const pages = {
 };
 async function LegacyEditorial({ id }: { id: keyof typeof pages }) {
   const [short, , , title] = pages[id], s = await settings();
-  const mail = <a href={"mailto:" + s.email}>{s.email}</a>;
+  const mail = <PublicLink href={"mailto:" + s.email}>{s.email}</PublicLink>;
   const content = (
     <>
       {id === "projet-sur-mesure" ? (
@@ -76,7 +77,7 @@ async function LegacyEditorial({ id }: { id: keyof typeof pages }) {
               Votre devis PDF indique le prix de la table et les frais de
               livraison.
             </p>
-            <a href="/atelier-et-commande/">Voir les étapes de commande</a>
+            <PublicLink href="/atelier-et-commande/">Voir les étapes de commande</PublicLink>
             <h3>Vous préférez en parler sans photo ?</h3>
             <WhatsApp
               phone={s.whatsapp}
@@ -95,7 +96,7 @@ async function LegacyEditorial({ id }: { id: keyof typeof pages }) {
             sur WhatsApp. Si vous avez déjà choisi un modèle, vous pouvez nous
             transmettre ses dimensions depuis sa fiche. Si vous partez d’une
             photo ou d’un croquis,{" "}
-            <a href="/projet-sur-mesure/">présentez votre projet</a>.
+            <PublicLink href="/projet-sur-mesure/">présentez votre projet</PublicLink>.
           </p>
           <h2>Un devis ou une commande en cours</h2>
           <p>
@@ -169,7 +170,7 @@ async function LegacyEditorial({ id }: { id: keyof typeof pages }) {
           <h2>Photographies et contenus</h2>
           <p>
             Pour toute réutilisation, contactez {mail}. Consultez notre{" "}
-            <a href="/confidentialite/">politique de confidentialité</a>.
+            <PublicLink href="/confidentialite/">politique de confidentialité</PublicLink>.
           </p>
         </article>
       )}

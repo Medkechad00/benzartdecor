@@ -58,13 +58,13 @@ const config: NextConfig = {
             : []),
         ],
       },
-      {
-        source: "/dashboard/:path*",
+      ...["/dashboard/:path*", "/api/:path*", "/media/:path*", "/photos-clients/:path*"].map((source) => ({
+        source,
         headers: [
           { key: "Cache-Control", value: "private, no-store" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
-      },
+      })),
     ];
   },
 };

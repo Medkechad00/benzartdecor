@@ -1,6 +1,7 @@
 import { deskInquiries, sources, staff } from "@/lib/dashboard";
 import { statuses } from "@/lib/domain";
 import { PhoneSearch } from "@/components/PhoneSearch";
+import { recipeWhatsAppPilot } from "@/lib/recipe-whatsapp";
 import { DeskTitle, EmptyDesk, RequestList } from "@/components/dashboard/Workshop";
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -29,6 +30,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       {rows.length ? <RequestList rows={rows} query={params.toString()} /> : <EmptyDesk><strong>Aucune demande pour cette recherche</strong><p>Modifiez le statut ou la source.</p></EmptyDesk>}
       {hasNext && <div className="deskPagination"><a className="textlink" href={`?${next}`}>Demandes suivantes →</a></div>}
     </section>
-    <div className="deskFindContact"><PhoneSearch /></div>
+    <div className="deskFindContact"><PhoneSearch whatsappPilot={recipeWhatsAppPilot()} /></div>
   </>;
 }

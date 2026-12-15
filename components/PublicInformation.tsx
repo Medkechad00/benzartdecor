@@ -1,6 +1,8 @@
 import { StickyPanel } from "./PublicScroll";
 import nav from "@/lib/nav-copy.json";
-import { settings } from "@/lib/db";
+import { settings, origin } from "@/lib/db";
+import { recipeWhatsAppPilot } from "@/lib/recipe-whatsapp";
+import { RecipeProjectRequest } from "./RecipeJourney";
 import { paths, type Language } from "@/lib/languages";
 import { publicPageCopy } from "@/lib/public-page-copy";
 import { legalCopy } from "@/lib/legal-copy";
@@ -39,6 +41,7 @@ export async function ContactPage({ lang = "fr" }: { lang?: Language }) {
               <li>
                 <h2>{chat.title}</h2>
                 <p>{chat.text}</p>
+                <RecipeProjectRequest enabled={recipeWhatsAppPilot()} phone={whatsapp} lang={lang} pageUrl={origin + routes.contact}>
                 <WhatsApp
                   primary
                   phone={whatsapp}
@@ -47,6 +50,7 @@ export async function ContactPage({ lang = "fr" }: { lang?: Language }) {
                 >
                   {chat.action}
                 </WhatsApp>
+                </RecipeProjectRequest>
               </li>
               <li>
                 <h2>{call.title}</h2>

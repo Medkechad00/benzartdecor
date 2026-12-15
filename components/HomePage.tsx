@@ -1,4 +1,6 @@
+import { PublicLink } from "./PublicLink";
 import Image, { getImageProps } from "next/image";
+import { DeferredPublicImage } from "./DeferredPublicImage";
 import type { Language } from "@/lib/languages";
 import { paths, translationReady } from "@/lib/languages";
 import { catalog } from "@/lib/db";
@@ -144,6 +146,7 @@ export async function HomePage({ lang }: { lang: Language }) {
               quality={85}
               loading="eager"
               fetchPriority="high"
+              data-public-critical-image
             />
           </div>
           <div className="homeHeroContext">
@@ -171,7 +174,7 @@ export async function HomePage({ lang }: { lang: Language }) {
           <div className="homeCollectionStage">
             {collections.map(({ photo, href, icon }) => (
               <div className="homeCollectionStagePhoto" data-collection={icon} key={href}>
-                <Image
+                <DeferredPublicImage
                   src={photo.src}
                   alt={photo.alt}
                   fill
@@ -186,9 +189,9 @@ export async function HomePage({ lang }: { lang: Language }) {
             {collections.map(({ href, body, icon }) => {
               const [name] = splitCopy(body);
               return (
-                <a className="homeCollectionChoice" data-collection={icon} href={href} key={href}>
+                <PublicLink className="homeCollectionChoice" data-collection={icon} href={href} key={href}>
                   <h3><span>{name}</span><UiIcon kind="out" lang={lang} /></h3>
-                </a>
+                </PublicLink>
               );
             })}
           </div>
@@ -209,6 +212,7 @@ export async function HomePage({ lang }: { lang: Language }) {
                 m={m}
                 lang={lang}
                 showPrice={false}
+                deferUntilCritical
                 photo={m.slug === "rive-transparente" ? view(m, "rive-face.webp") : undefined}
                 focus={m.slug === "riviere-fumee" ? "50% 85%" : m.slug === "rive-transparente" ? "50% 35%" : m.slug === "bords-naturels" ? "50% 50%" : "50% 55%"}
                 sizes="(max-width:760px) 90vw, 58vw"

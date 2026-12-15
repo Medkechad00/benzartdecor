@@ -7,6 +7,7 @@ import { translationReady } from "@/lib/languages";
 
 export const modelStatus = { brouillon: "Brouillon", publie: "Publié", retire: "Retiré" };
 const sizeLabels = { longueur: "Longueur", largeur: "Largeur", hauteur: "Hauteur", diametre: "Diamètre", cote: "Côté" };
+const measureFormatter = new Intl.NumberFormat("fr-MA");
 
 export function requestMeasurements(snapshot: InquirySnapshot) {
   if (!snapshot.model) return snapshot.dimensions;
@@ -15,7 +16,7 @@ export function requestMeasurements(snapshot: InquirySnapshot) {
     return value == null ? [] : [{ label, value }];
   });
   if (!values.length) return null;
-  const display = (value: number) => new Intl.NumberFormat("fr-MA").format(value);
+  const display = (value: number) => measureFormatter.format(value);
   return <span className="deskMeasures">
     <span aria-hidden="true">{values.map(({ value }) => display(value)).join(" × ")} cm</span>
     <span className="deskScreenReader">{values.map(({ label, value }) => `${label} ${display(value)} cm`).join(", ")}</span>

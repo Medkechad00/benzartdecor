@@ -10,7 +10,7 @@ export function meta(
 ): Metadata {
   const id = pageId(path, lang);
   return {
-    title,
+    title: /\|\s*(?:Benzart Decor|بنزارت ديكور)\s*$/i.test(title) ? { absolute: title } : title,
     description,
     alternates: {
       canonical: path,

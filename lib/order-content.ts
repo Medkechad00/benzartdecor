@@ -65,6 +65,15 @@ export const conditionTokenNames: Record<(typeof conditionTokens)[number], strin
 export function percent(value: number, lang: Language) {
   return lang === "ar" ? value + "٪" : value + (lang === "fr" ? " %" : "%");
 }
+const timingNumbers = new Map<Language, Intl.NumberFormat>();
+function timingNumber(lang: Language) {
+  let formatter = timingNumbers.get(lang);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(lang, { numberingSystem: lang === "ar" ? "arab" : "latn" });
+    timingNumbers.set(lang, formatter);
+  }
+  return formatter;
+}
 export function conditionText(text: string, lang: Language, terms: OrderConditions) {
   return text.replace(/\{\{(moroccoTiming|depositRate|balanceRate|estimateLabel|quoteFees)\}\}/g, (_, token: (typeof conditionTokens)[number]) => {
     if (token === "depositRate") return percent(terms.depositPercent, lang);
@@ -78,7 +87,7 @@ export function conditionText(text: string, lang: Language, terms: OrderConditio
       return `${terms.estimateLabel[lang]} ${exception}`;
     }
     if (token === "quoteFees") return terms.quoteFees[lang];
-    const number = new Intl.NumberFormat(lang, { numberingSystem: lang === "ar" ? "arab" : "latn" });
+    const number = timingNumber(lang);
     const min = number.format(terms.weeksMin), max = number.format(terms.weeksMax);
     const start = terms.timingStart[lang];
     const same = terms.weeksMin === terms.weeksMax;

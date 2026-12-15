@@ -1,10 +1,15 @@
-// Contrôle du build SITE_LIVE=true servi localement, avec la base de démonstration.
+// Contrôle du build SITE_LIVE=true servi localement, avec la base isolée de recette.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { models } from "../supabase/demo/catalogue.mjs";
+import { client, ok } from "./local.mjs";
+const published = ok(await client().from("models").select("id,category,slug,config").eq("status", "publie"));
+const currentExamples = [...readFileSync("lib/home-testimonials-copy.ts", "utf8")
+  .matchAll(/^\s+(?:fr|en|ar):\s*("(?:[^"\\]|\\.)*")\s*,?$/gm)].map(match => JSON.parse(match[1]));
+assert.ok(currentExamples.length >= 3, "Les exemples éditoriaux actuels doivent être contrôlés");
 const origin = "http://127.0.0.1:3105";
 // Lancer uniquement le build local à tester et fermer ce processus en fin de vérification.
 assert.equal(
@@ -44,15 +49,17 @@ try {
   const chunks = ".next/static/chunks";
   for (const file of readdirSync(chunks, { recursive: true })) {
     if (file.endsWith(".js"))
-      assert.doesNotMatch(
-        readFileSync(join(chunks, file), "utf8"),
-        sampleText,
-        file,
-      );
+      {
+        const body = readFileSync(join(chunks, file), "utf8");
+        assert.doesNotMatch(body, sampleText, file);
+        assert.ok(currentExamples.every(text => !body.includes(text)), "Exemple fictif dans " + file);
+      }
   }
   for (const path of ["/", "/en/", "/ar/"]) {
     const home = await get(path);
     assert.equal(home.status, 200);
+    const publicHTML = await home.clone().text();
+    assert.ok(currentExamples.every(text => !publicHTML.includes(text)), "Exemple fictif dans " + path);
     const markup = await home.text();
     assert.doesNotMatch(markup, sampleText);
     const rsc = await fetch(origin + path, { headers: { RSC: "1" } });
@@ -86,8 +93,12 @@ try {
   const sitemap = await (await get("/sitemap.xml")).text();
   for (const m of models) {
     const path = "/" + m.category + "/" + m.slug + "/";
-    assert.ok(!sitemap.includes(path) && !html.includes(path));
-    assert.equal((await get(path)).status, 404);
+    const commercial = published.find(row => row.slug === m.slug && row.category === m.category && row.id !== m.id &&
+      !row.id.startsWith("bd000000-") && !row.config.prices.some(price => price.demo));
+    assert.ok(!html.includes(m.id), "Un identifiant de démonstration ne doit pas être rendu");
+    if (commercial) assert.ok(sitemap.includes(origin + path));
+    else assert.ok(!sitemap.includes(path) && !html.includes(path));
+    assert.equal((await get(path)).status, commercial ? 200 : 404);
     const quote = await fetch(origin + "/api/estimation/", {
       method: "POST",
       headers: { "Content-Type": "application/json", origin },
@@ -109,7 +120,7 @@ try {
   const budget = await (await get("/guides/prix-table-noyer/")).text();
   assert.ok(!budget.includes("?format=") && !budget.includes("200 × 95"));
   console.log(
-    "Production simulée · 7 fiches et 7 estimations démo refusées, 2 traductions retirées, collections, guide budget et sitemap contrôlés.",
+    "Production simulée · identités et estimations démo refusées, publications commerciales conservées, collections, guide budget et sitemap contrôlés.",
   );
 } finally {
   server.kill();

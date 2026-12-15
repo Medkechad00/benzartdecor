@@ -2,6 +2,9 @@ import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { api, base, loginAs, ok, service } from "../local.mjs";
 import { models } from "../../supabase/demo/catalogue.mjs";
+import { demoCatalogue } from "../catalogue-fixtures.mjs";
+let fixtures;
+test.afterEach(async () => { await fixtures?.cleanup(); fixtures = undefined; });
 const names = { en: "English", ar: "العربية", fr: "Français" };
 function headerLanguageMenu(page) {
   return page.locator(".reviewHeaderActions > .langMenu:visible");
@@ -19,14 +22,17 @@ test("Ronde fumée · diamètre 85, guide, confirmation et devis anglais", async
   context,
 }) => {
   const note = "Réception locale " + randomUUID();
+  const { token: fixtureToken } = await loginAs("mohamed");
+  fixtures = await demoCatalogue(["ronde-fumee"], fixtureToken);
+  const slug = fixtures.models[0].slug;
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/tables-basses/ronde-fumee/");
+  await page.goto("/tables-basses/" + slug + "/");
   await page.locator(".measureGrid input").first().fill("85");
   const amount = page.locator(".estimate strong");
   await expect(amount).toContainText(/2\D?900.*3\D?500.*MAD/);
   for (const [lang, url] of [
-    ["ar", "/ar/tawilat-qahwa/ronde-fumee/"],
-    ["en", "/en/coffee-tables/ronde-fumee/"],
+    ["ar", "/ar/tawilat-qahwa/" + slug + "/"],
+    ["en", "/en/coffee-tables/" + slug + "/"],
   ]) {
     await switchTo(page, lang, url);
     await expect(page.locator("h1")).toHaveText("Ronde fumée");
@@ -44,8 +50,8 @@ test("Ronde fumée · diamètre 85, guide, confirmation et devis anglais", async
   await expect(page).toHaveURL(base + "/en/guides/coffee-table-dimensions/");
   await switchTo(page, "ar", "/ar/adilla/maqasat-tawilat-qahwa/");
   await page.locator("a.guideReturn").click();
-  await expect(page).toHaveURL(base + "/ar/tawilat-qahwa/ronde-fumee/");
-  await switchTo(page, "en", "/en/coffee-tables/ronde-fumee/");
+  await expect(page).toHaveURL(base + "/ar/tawilat-qahwa/" + slug + "/");
+  await switchTo(page, "en", "/en/coffee-tables/" + slug + "/");
   await page.reload();
   await expect(page.locator(".measureGrid input").first()).toHaveValue("85");
   await expect(amount).toContainText(/2\D?900.*3\D?500.*MAD/);
@@ -59,7 +65,7 @@ test("Ronde fumée · diamètre 85, guide, confirmation et devis anglais", async
     "We’ve received your request",
   );
   const reference = await page.locator(".success strong").innerText();
-  await switchTo(page, "ar", "/ar/tawilat-qahwa/ronde-fumee/");
+  await switchTo(page, "ar", "/ar/tawilat-qahwa/" + slug + "/");
   await expect(page.locator(".success strong")).toHaveText(reference);
   const rows = ok(
     await service
@@ -85,6 +91,24 @@ test("Ronde fumée · diamètre 85, guide, confirmation et devis anglais", async
   await expect(page.locator(".quotePaper")).toHaveAttribute("lang", "en");
   await expect(page.locator(".quotePaper")).toContainText("Smoky resin");
 });
+test("Guide EN → AR : retour au modèle avant hydratation, bundles React bloqués", async ({ page }) => {
+  const { token } = await loginAs("mohamed");
+  fixtures = await demoCatalogue(["ronde-fumee"], token);
+  const slug = fixtures.models[0].slug;
+  let blocked = 0;
+  await page.route(/\/_next\/static\/.*\.js(?:\?|$)/, (route) => { blocked++; return route.abort(); });
+  await page.goto("/en/coffee-tables/" + slug + "/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#bd-guide-navigation")).toHaveCount(1);
+  await page.locator(".guideLink").click();
+  await expect(page).toHaveURL(base + "/en/guides/coffee-table-dimensions/");
+  await switchTo(page, "ar", "/ar/adilla/maqasat-tawilat-qahwa/");
+  // No wait for a React effect or for the fallback href to change.
+  await page.locator("a.guideReturn").click();
+  await expect(page).toHaveURL(base + "/ar/tawilat-qahwa/" + slug + "/");
+  await expect(page.locator("h1")).toHaveText("Ronde fumée");
+  expect(blocked).toBeGreaterThan(0);
+});
+
 test("L’article et la livraison gardent leurs équivalents et le clavier", async ({
   page,
 }) => {
@@ -168,7 +192,7 @@ test("Dashboard · traduction complète, manquante et rétablie", async ({
     await expect(page).toHaveURL(base + "/dashboard/catalogue/");
     await page.goto(enPath);
     await switchTo(page, "ar", arPath);
-    await expect(page.locator(".productIdentity")).toContainText(a.description);
+    await expect(page.locator(".productIntro")).toContainText(a.description);
     await expect
       .poll(async () => await (await page.request.get("/sitemap.xml")).text())
       .toContain(base + arPath);

@@ -114,12 +114,13 @@ test("Guides A · révision privée, publication et retrait de la seule version 
   }
 });
 
-test("Guides B · créer un sixième guide FR, le mettre en avant et le déplacer", async ({ page, context, browser }) => {
+test("Guides B · créer un guide FR supplémentaire, le mettre en avant et le déplacer", async ({ page, context, browser }) => {
   test.setTimeout(210000);
   await authenticate(context);
   const visitor = await browser.newContext({ baseURL: site });
   const publicPage = await visitor.newPage();
   const placement = ok(await service.from("guide_placements").select("*").eq("id", 1).single());
+  const beforeCount = ok(await client().from("published_guides").select("id").eq("language", "fr")).length;
   const coffee = ok(await client().from("models").select("id,name").eq("category", "tables-basses")
     .eq("slug", "ronde-fumee").eq("status", "publie").single());
   const slug = "guide-recette-" + randomUUID().slice(0, 8);
@@ -194,7 +195,7 @@ test("Guides B · créer un sixième guide FR, le mettre en avant et le déplace
     await expect(page.getByLabel("Accueil · premier guide")).toHaveValue(id);
     await publicPage.goto("/guides/");
     await expect(publicPage.locator(".guideCard").first().getByRole("heading")).toHaveText(title);
-    await expect(publicPage.locator(".guideCard")).toHaveCount(6);
+    await expect(publicPage.locator(".guideCard")).toHaveCount(beforeCount + 1);
     if (process.env.GUIDE_CAPTURES === "1") {
       await page.evaluate(() => {
         document.activeElement?.blur();

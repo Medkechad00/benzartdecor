@@ -1,5 +1,5 @@
 import "server-only";
-import sharp from "sharp";
+import { reencodeUpload } from "@/lib/image-reencode";
 import { cookies } from "next/headers";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -93,29 +93,10 @@ export async function finishUpload(
     try {
       if (data.size > limit) throw new Problem(413, "La photo dépasse 8 Mio.");
       const bytes = Buffer.from(await data.arrayBuffer());
-      const img = sharp(bytes, {
-        limitInputPixels: 25000000,
-        failOn: "warning",
-      });
-      const meta = await img.metadata();
-      if (
-        !["jpeg", "png", "webp"].includes(meta.format) ||
-        Number(meta.pages || 1) > 1
-      )
-        throw new Error("format");
-      const { data: clean, info } = await img
-        .rotate()
-        .resize({
-          width: 1800,
-          height: 1800,
-          fit: "inside",
-          withoutEnlargement: true,
-        })
-        .webp({ quality: 84 })
-        .toBuffer({ resolveWithObject: true });
+      const { data: clean, info } = await reencodeUpload(bytes);
       const saved = await final.upload(path, clean, {
         contentType: "image/webp",
-        // A direct Storage response must recheck publication after withdrawal.
+        // Application proxies authorize every read; do not encourage CDN reuse.
         ...(catalogue && !storyPhoto ? { cacheControl: "0" } : {}),
         upsert: false,
       });

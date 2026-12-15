@@ -43,7 +43,9 @@ for (const width of [390, 1440]) {
           await img.decode();
           const canvas = document.createElement("canvas");
           canvas.width = canvas.height = 12;
-          canvas.getContext("2d").drawImage(img, 0, 0, 12, 12);
+          // A full-page screenshot can change Chrome's GPU readback path.
+          // CPU readback keeps the exact-pixel comparison deterministic.
+          canvas.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0, 12, 12);
           return canvas.toDataURL();
         });
         if (i === 0 && signatures.size) expect(signatures.has(signature)).toBe(true);

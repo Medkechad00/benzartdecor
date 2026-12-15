@@ -4,7 +4,9 @@ import { TOTP } from "otpauth";
 import { loadEnvFile } from "node:process";
 import { localStack, loopback } from "../scripts/local-stack.mjs";
 loadEnvFile(".env.local");
-const stack = localStack();
+// A private recipe profile avoids editing the tracked atelier configuration.
+// The loopback URL/port and SITE_LIVE guards below still apply.
+const stack = localStack(process.env.BENZART_TEST_SUPABASE_CONFIG || "supabase/config.toml");
 export const base = stack.site;
 export const localContainer = stack.container;
 if (

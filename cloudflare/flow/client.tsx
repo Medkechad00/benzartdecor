@@ -1,0 +1,11 @@
+import { createRoot } from "react-dom/client";
+import { QuoteEditor } from "../../app/dashboard/(prive)/demandes/[reference]/devis/editor";
+import { PrintableQuote } from "../../components/PrintableQuote";
+import { quotePaper, quoteSelection } from "../../lib/quote-paper";
+import { quoteDate } from "../../lib/quote";
+const state = JSON.parse(document.getElementById("flow-state")!.textContent!);
+const paper = state.archived ? state.paper : quotePaper(state.reference, state.snapshot, state.language, state.email, state.depositPercent);
+const props = { ...state, paper, date: quoteDate(state.dateValue, paper.lang), fields: state.fields ?? { detail: quoteSelection(state.snapshot, paper.lang), schedule: "", tableCents: null, deliveryCents: null } };
+createRoot(document.getElementById("flow-editor")!).render(state.archived ? <PrintableQuote {...props} /> : <QuoteEditor {...props} />);
+for (const element of document.querySelectorAll<HTMLElement>("[data-quote-date]")) element.textContent = quoteDate(element.dataset.quoteDate!);
+document.getElementById("flow-print")?.addEventListener("click", () => window.print());

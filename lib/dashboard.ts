@@ -10,12 +10,13 @@ export const staff = cache(async () => {
     throw e;
   }
 });
-export function date(s: string) {
-  return new Intl.DateTimeFormat("fr-MA", {
+const deskDate = new Intl.DateTimeFormat("fr-MA", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Africa/Casablanca",
-  }).format(new Date(s));
+  });
+export function date(s: string) {
+  return deskDate.format(new Date(s));
 }
 
 export const sources = ["google", "instagram", "direct", "autre", "inconnue"];

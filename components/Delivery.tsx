@@ -1,6 +1,7 @@
 import nav from "@/lib/nav-copy.json";
 import { paths, type Language } from "@/lib/languages";
-import { publicPageCopy } from "@/lib/public-page-copy";
+import { publicPageCopy, deliveryAccessCopy } from "@/lib/public-page-copy";
+import { QuoteGuideLink } from "./QuoteGuideLink";
 import { deliveryPhoto } from "@/lib/editorial-photos";
 import { EditorialPhoto } from "./EditorialGuide";
 import { EditorialLink } from "./EditorialLink";
@@ -12,6 +13,7 @@ import { conditionText } from "@/lib/order-content";
 
 export async function Delivery({ lang = "fr" }: { lang?: Language }) {
   const copy = publicPageCopy[lang].delivery;
+  const access = deliveryAccessCopy[lang];
   const routes = paths[lang];
   const [national, remote, international] = copy.destinations;
   const terms = await orderConditions();
@@ -69,13 +71,22 @@ export async function Delivery({ lang = "fr" }: { lang?: Language }) {
         <SectionTitle>{copy.prepareTitle}</SectionTitle>
         <p>{copy.prepareIntro}</p>
         <dl className="deliveryChecklist">
-          {copy.prepare.map((item, index) => (
-            <div key={item.title} id={index === 2 ? "access" : undefined}>
+          {copy.prepare.map((item) => (
+            <div key={item.title}>
               <dt>{item.title}</dt>
               <dd>{item.text}</dd>
             </div>
           ))}
         </dl>
+        <section id="access" className="deliveryAccess">
+          <SectionTitle>{access.title}</SectionTitle>
+          <p>{access.intro}</p>
+          <dl className="deliveryChecklist">
+            {access.items.map((item) => <div key={item.title}><dt>{item.title}</dt><dd>{item.text}</dd></div>)}
+          </dl>
+          <p>{access.after}</p>
+          <QuoteGuideLink lang={lang}>{access.action}</QuoteGuideLink>
+        </section>
       </section>
       <section className="publicEditorialSection publicEditorialText">
         <SectionTitle>{copy.priceTitle}</SectionTitle>

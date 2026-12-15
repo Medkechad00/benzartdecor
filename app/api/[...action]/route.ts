@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import { NextRequest, after } from "next/server";
 import { cookies } from "next/headers";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
@@ -8,6 +8,7 @@ import { storySchema, remainingPhotos } from "@/lib/client-stories";
 import { modelSchema, phoneSchema } from "@/lib/domain";
 import { json, fail, body, sameOrigin, noStore, quota } from "@/lib/http";
 import { quote, submit } from "@/lib/intake";
+import { sendAlerts } from "@/lib/maintenance";
 import { reserveUpload, finishUpload } from "@/lib/uploads";
 import { login, verify } from "@/lib/auth";
 type Ctx = { params: Promise<{ action: string[] }> };
@@ -57,7 +58,12 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         await quota(req, "estimation");
         return json(await quote(p));
       case "demande":
-        return json(await submit(req, p));
+        {
+          const result = await submit(req, p);
+          // Alerte immédiate ; le passage planifié reprend toute alerte non envoyée.
+          after(() => sendAlerts().catch((e) => console.error("benzart_alert_now", e)));
+          return json(result);
+        }
       case "admin/temoignage/photo/reserver":
         return json(
           await reserveUpload(
@@ -234,7 +240,7 @@ export async function GET(req: NextRequest, ctx: Ctx) {
         .eq("state", "rattachee")
         .maybeSingle();
       if (!row.data) throw new Problem(404, "Photo introuvable.");
-      const signed = await client.storage
+      const signed = await service(true).storage
         .from("inspirations")
         .createSignedUrl(row.data.private_path, 45);
       if (signed.error) throw signed.error;
@@ -253,7 +259,7 @@ export async function GET(req: NextRequest, ctx: Ctx) {
         .string()
         .regex(/^[\w-]+\.webp$/)
         .parse(req.nextUrl.searchParams.get("path"));
-      const r = await client.storage.from("catalogue").download(path);
+      const r = await service(true).storage.from("catalogue").download(path);
       if (r.error) throw new Problem(404, "Photo introuvable.");
       return new Response(r.data, {
         headers: { ...noStore, "Content-Type": "image/webp" },

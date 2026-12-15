@@ -3,13 +3,11 @@ import { staff } from "@/lib/dashboard";
 import { settings } from "@/lib/db";
 import { orderConditions } from "@/lib/order-content-data";
 import { quotePaper, quoteSelection } from "@/lib/quote-paper";
-import { quotePaperSchema, type QuoteFields } from "@/lib/quote";
-import type { Language } from "@/lib/languages";
+import { quotePaperSchema, quoteDate as dateLabel, type QuoteFields } from "@/lib/quote";
 import { PrintableQuote } from "@/components/PrintableQuote";
 import { PrintQuoteButton, QuoteEditor } from "./editor";
+import { phase } from "@/lib/flow-trace";
 
-const dateLabel = (value: string | Date, lang: Language = "fr") =>
-  new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "Africa/Casablanca" }).format(new Date(value));
 const quoteFields = (row: { detail: string; schedule: string; table_cents: number | null; delivery_cents: number | null }): QuoteFields =>
   ({ detail: row.detail, schedule: row.schedule, tableCents: row.table_cents, deliveryCents: row.delivery_cents });
 
@@ -18,19 +16,19 @@ export default async function Page({ params, searchParams }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const [{ client }, { reference }, filters] = await Promise.all([staff(), params, searchParams]);
-  const request = await client.from("inquiries").select("id,snapshot,language").eq("reference", reference).maybeSingle();
+  const request = await phase("quote.inquiry", () => client.from("inquiries").select("id,snapshot,language").eq("reference", reference).maybeSingle());
   if (request.error) throw request.error;
   if (!request.data) notFound();
   const inquiry = request.data;
   const selected = filters.version ? Number(filters.version) : null;
   if (selected !== null && (!/^[1-9][0-9]*$/.test(filters.version!) || selected > 2147483647)) notFound();
-  const [history, archived, draft, contacts, terms] = await Promise.all([
+  const [history, archived, draft, contacts, terms] = await phase("quote.reads", () => Promise.all([
     client.from("inquiry_quote_versions").select("number,finalized_at").eq("inquiry_id", inquiry.id).order("number", { ascending: false }),
     selected === null ? null : client.from("inquiry_quote_versions").select("*").eq("inquiry_id", inquiry.id).eq("number", selected).maybeSingle(),
     selected !== null ? null : client.from("inquiry_quote_drafts").select("*").eq("inquiry_id", inquiry.id).maybeSingle(),
     selected !== null ? null : settings(),
     selected !== null ? null : orderConditions(),
-  ]);
+  ]));
   if (history.error || archived?.error || draft?.error) throw history.error || archived?.error || draft?.error;
   if (selected !== null && !archived?.data) notFound();
 

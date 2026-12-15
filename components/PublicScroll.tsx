@@ -45,6 +45,48 @@ export function PublicHeader({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    // A native fragment can be aligned before web fonts change the page height.
+    // Correct that initial arrival once, without taking over a reader's scroll.
+    const hash = location.hash;
+    if (!hash) return;
+    let cancelled = false, frame = 0;
+    const cancel = () => { cancelled = true; };
+    const inputs = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    for (const event of inputs) window.addEventListener(event, cancel, { passive: true });
+    let loaded: (() => void) | undefined;
+    const pageLoaded = document.readyState === "complete" ? Promise.resolve() :
+      new Promise<void>((resolve) => { loaded = () => resolve(); window.addEventListener("load", loaded, { once: true }); });
+    void Promise.all([pageLoaded, document.fonts.ready]).then(() => {
+      if (cancelled) return;
+      // Loading can finish while the browser's initial smooth fragment scroll is
+      // still moving. Inspect its final position, not an intermediate good frame.
+      let previous = window.scrollY, stable = 0, frames = 0;
+      const align = () => {
+        if (cancelled || location.hash !== hash) return;
+        const current = window.scrollY;
+        stable = Math.abs(current - previous) < 0.5 ? stable + 1 : 0;
+        previous = current;
+        if (stable < 3 && ++frames < 120) {
+          frame = requestAnimationFrame(align);
+          return;
+        }
+        let target: HTMLElement | null;
+        try { target = document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return; }
+        const height = header.current?.getBoundingClientRect().height ?? 0;
+        if (target && target.getBoundingClientRect().top < height + 16)
+          target.scrollIntoView({ block: "start", behavior: "instant" });
+      };
+      frame = requestAnimationFrame(align);
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      if (loaded) window.removeEventListener("load", loaded);
+      for (const event of inputs) window.removeEventListener(event, cancel);
+    };
+  }, []);
+
   return <header ref={header} className="mast" data-hidden={hidden}>{children}</header>;
 }
 

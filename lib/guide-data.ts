@@ -1,5 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { db } from "./db";
 import { isLegacyGuide, type GuideKind, type GuideContent, guideContentSchema, guideUrl } from "./guide-content";
 import { languages, paths, pageId, type Equivalent, type Language, type Links } from "./languages";
@@ -18,21 +19,38 @@ export type PublishedGuide = {
   coffee: boolean;
 };
 
-export const publishedGuides = unstable_cache(async (): Promise<PublishedGuide[]> => {
+const readPublishedGuides = unstable_cache(async () => {
   const [{ data, error }, terms] = await Promise.all([
     db().from("published_guides").select("*").order("position").order("id"), orderConditions(),
   ]);
   if (error) throw error;
-  return data.flatMap((row) => {
+  const guides: PublishedGuide[] = data.flatMap((row) => {
     const language = languages.find((lang) => lang === row.language);
     if (!row.id || !row.slug || !language || row.position === null) return [];
     return [{
       id: row.id, kind: isLegacyGuide(row.kind) ? row.kind : null, position: row.position,
-      language, slug: row.slug, content: guideConditions(guideContentSchema.parse(row.content), language, terms),
+      language, slug: row.slug, content: guideContentSchema.parse(row.content),
       home: row.home_slot, dining: row.dining === true, coffee: row.coffee === true,
     }];
   });
-}, ["published-guides-v2"], { tags: ["guides", "order-conditions"], revalidate: 60 });
+  return { guides, terms };
+}, ["published-guides-v3"], { tags: ["guides", "order-conditions"], revalidate: 60 });
+
+// Navigation and metadata need the published index, not the bodies of every
+// translation. Expand a body's condition tokens only if a caller reads it.
+// React's cache shares this work within a render, never between requests.
+export const publishedGuides = cache(async (): Promise<PublishedGuide[]> => {
+  const { guides, terms } = await readPublishedGuides();
+  return guides.map((guide) => {
+    let content: GuideContent | undefined;
+    return {
+      ...guide,
+      get content() {
+        return content ??= guideConditions(guide.content, guide.language, terms);
+      },
+    };
+  });
+});
 
 export function guideConditions(page: GuideContent, language: Language, terms: OrderConditions): GuideContent {
   const render = (text: string) => conditionText(text, language, terms);

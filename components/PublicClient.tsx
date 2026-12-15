@@ -1,4 +1,6 @@
 "use client";
+import { PublicLink } from "./PublicLink";
+
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { SplitLabel } from "./component-review/Preview";
@@ -37,7 +39,7 @@ export function WhatsApp({
     : paths[lang].project;
   if (primary && phone)
     return (
-      <a
+      <PublicLink
         className="reviewAction"
         href={href}
         onClick={() => track("whatsapp_click", category, model, lang)}
@@ -45,7 +47,7 @@ export function WhatsApp({
         target="_blank"
       >
         <SplitLabel lang={lang}>{children}</SplitLabel>
-      </a>
+      </PublicLink>
     );
   if (editorial && phone)
     return (
@@ -61,7 +63,7 @@ export function WhatsApp({
     );
   if (!phone)
     return (
-      <a className="textlink" href={paths[lang].project}>
+      <PublicLink className="textlink" href={paths[lang].project}>
         {
           {
             fr: "Présenter mon projet",
@@ -70,10 +72,10 @@ export function WhatsApp({
           }[lang]
         }{" "}
         <ArrowUpRight size={16} />
-      </a>
+      </PublicLink>
     );
   return (
-    <a
+    <PublicLink
       className="textlink"
       href={href}
       onClick={() => track("whatsapp_click", category, model, lang)}
@@ -81,7 +83,7 @@ export function WhatsApp({
       target="_blank"
     >
       {children} <ArrowUpRight size={16} />
-    </a>
+    </PublicLink>
   );
 }
 export function ReturnGuide({
@@ -114,11 +116,14 @@ export function ReturnGuide({
     } catch {}
   }, [routes, lang, category]);
   const href = item?.path || fallback.href;
+  const targets = routes.filter((route) => route.version !== undefined &&
+    (!category || route.links[lang]?.startsWith(paths[lang][collectionId(category)])))
+    .map((route) => ({ id: route.id, href: route.links[lang], paths: Object.values(route.links) }));
   const label = item
     ? item.saved ? productDetailCopy[lang].resumeConfiguration : <>{words[lang].returnTo} <bdi>{item.name}</bdi></>
     : fallback.label;
   return (
-    <EditorialLink className="guideReturn" direction="end" href={href} lang={lang}>{label}</EditorialLink>
+    <EditorialLink className="guideReturn" data-guide-targets={JSON.stringify(targets)} direction="end" href={href} lang={lang}>{label}</EditorialLink>
   );
 }
 export function PublicMeasure({ lang = "fr" }: { lang?: Language }) {

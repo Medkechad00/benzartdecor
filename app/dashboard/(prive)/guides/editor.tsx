@@ -165,7 +165,13 @@ export function GuideEditor({ id, language, initial, draft, models }: {
                 <label>Texte du repère<textarea {...text} rows={2} value={item.text} onChange={(event) => edit({ items: section.items?.map((v, i) => i === itemIndex ? { ...v, text: event.target.value } : v) })} /></label>
                 <button type="button" className="quiet" onClick={() => edit({ items: section.items?.filter((_, i) => i !== itemIndex) })}>Retirer le repère</button>
               </div>)}
+              {(section.links ?? []).map((link, linkIndex) => <div className="formstack guideFact" key={linkIndex}>
+                <label>Libellé du lien<input {...text} value={link.label} onChange={(event) => edit({ links: section.links?.map((value, i) => i === linkIndex ? { ...value, label: event.target.value } : value) })} /></label>
+                <label>Destination interne<input dir="ltr" value={link.href} onChange={(event) => edit({ links: section.links?.map((value, i) => i === linkIndex ? { ...value, href: event.target.value } : value) })} /></label>
+                <button type="button" className="quiet" onClick={() => edit({ links: section.links?.filter((_, i) => i !== linkIndex) })}>Retirer le lien</button>
+              </div>)}
               <div className="guideButtons">
+                <button type="button" className="btn light" disabled={(section.links?.length ?? 0) >= 8} onClick={() => edit({ links: [...(section.links ?? []), { label: "", href: "/" }] })}>Ajouter un lien interne</button>
                 <button type="button" className="btn light" onClick={() => edit({ items: [...(section.items ?? []), { title: "", text: "" }] })}>Ajouter un repère</button>
                 <button type="button" className="quiet" onClick={() => update({
                   sections: content.sections.filter((_, i) => i !== index),

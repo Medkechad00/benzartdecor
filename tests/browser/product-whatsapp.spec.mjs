@@ -65,7 +65,7 @@ for (const lang of ["fr", "en", "ar"]) test("WhatsApp unique, ville, destination
   await destination.selectOption("abroad");
   await expect.poll(() => text(page)).not.toContain(new Intl.NumberFormat(lang).format(7000));
   expect(await text(page)).toContain(autonomousCopy[lang].noPrice);
-  await expect(page.locator(".estimate strong")).not.toContain(new Intl.NumberFormat(lang).format(7000));
+  await expect(page.locator(".estimate strong")).not.toContainText(new Intl.NumberFormat(lang).format(7000));
   await page.locator(".measureGrid input").first().fill("");
   await expect(action).toBeDisabled();
   await expect(page.locator(".productInfo a[href^='https://wa.me/']")).toHaveCount(0);
@@ -114,6 +114,7 @@ test("Atelier : mot de passe + TOTP, saisie manuelle AR, PDF et archive protég�
     await page.getByLabel("Code d’authentification").fill(new TOTP({ secret: keys.users.mohamed.secret }).generate());
     await page.getByRole("button", { name: "Vérifier le code" }).click();
     await expect(page).toHaveURL(base + "/dashboard/");
+    await page.goto("/dashboard/demandes/");
     await page.getByLabel("Numéro WhatsApp", { exact: true }).fill(phone);
     await page.getByRole("button", { name: "Rechercher le numéro" }).click();
     await page.getByLabel("Projet reçu sur WhatsApp").fill(note);

@@ -276,6 +276,12 @@ test("Accès, prix, écriture atomique, photos, révocation et reprise de la mes
   );
   const headers = { authorization: "Bearer " + process.env.CRON_SECRET },
     mail = localContainer.replace("supabase_db_", "supabase_inbucket_");
+  // Immediate delivery may already have sent this alert. Retry only this
+  // fixture's outbox row to exercise provider failure and recovery deterministically.
+  ok(await service.from("notification_outbox").update({
+    state: "attente", next_attempt_at: new Date().toISOString(),
+    lease_until: null, lease_token: null,
+  }).eq("inquiry_id", row.id));
   execFileSync("docker", ["pause", mail], { stdio: "ignore" });
   try {
     const r = await fetch(base + "/api/maintenance/", { headers });

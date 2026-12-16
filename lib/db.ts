@@ -1,4 +1,5 @@
 import "server-only";
+import { phase } from "./flow-trace";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { unstable_cache } from "next/cache";
@@ -11,17 +12,19 @@ export const componentReview = localComponentReview(process.env);
 const previewFixtures = previewFixturesEnabled(process.env);
 export const live = process.env.SITE_LIVE === "true";
 const previewHost = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL;
-export const origin = process.env.SITE_URL || (previewHost ? `https://${previewHost}` : "http://127.0.0.1:3000");
+export const origin = previewHost ? `https://${previewHost}` : process.env.SITE_URL || "http://127.0.0.1:3000";
 export const indexable = live && process.env.VERCEL_ENV !== "preview";
-export function db(token?: string) {
+const uncachedFetch: typeof fetch = (input, init) => fetch(input, { ...init, cache: "no-store" });
+export function db(token?: string, uncached = false) {
   return createClient<Database>(
     process.env.SUPABASE_URL!,
     process.env.SUPABASE_ANON_KEY!,
     {
       auth: { persistSession: false, autoRefreshToken: false },
-      global: token
-        ? { headers: { Authorization: "Bearer " + token } }
-        : undefined,
+      global: token || uncached ? {
+        ...(token ? { headers: { Authorization: "Bearer " + token } } : {}),
+        ...(uncached ? { fetch: uncachedFetch } : {}),
+      } : undefined,
     },
   );
 }
@@ -31,11 +34,14 @@ export function internal(role: "intake" | "worker") {
   if (!key) throw Error("Missing internal identity");
   return db(key);
 }
-export function service() {
+export function service(uncached = false) {
   return createClient<Database>(
     process.env.SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } },
+    {
+      auth: { persistSession: false, autoRefreshToken: false },
+      ...(uncached ? { global: { fetch: uncachedFetch } } : {}),
+    },
   );
 }
 export class Problem extends Error {
@@ -49,14 +55,14 @@ export class Problem extends Error {
 export async function admin() {
   const token = (await cookies()).get("bd-access")?.value;
   if (!token) throw new Problem(401, "Connectez-vous à l’espace atelier.");
-  const client = db(token);
+  const client = phase("auth.client", () => db(token, true));
   const {
     data: { user },
     error,
-  } = await client.auth.getUser(token);
+  } = await phase("auth.user", () => client.auth.getUser(token));
   if (error || !user)
     throw new Problem(401, "Session expirée. Reconnectez-vous.");
-  const role = await client.rpc("is_admin");
+  const role = await phase("auth.role-session", () => client.rpc("is_admin"));
   if (role.error || role.data !== true)
     throw new Problem(
       403,

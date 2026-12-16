@@ -261,8 +261,9 @@ export function dimText(d: Dims) {
       .join(" × ") + " cm"
   );
 }
+const madFormatter = new Intl.NumberFormat("fr-MA", { maximumFractionDigits: 2 });
 export function money(n: number) {
-  return new Intl.NumberFormat("fr-MA", { maximumFractionDigits: 2 }).format(
+  return madFormatter.format(
     n / 100,
   );
 }

@@ -6,12 +6,6 @@
 }
 @font-face {
   font-family: "IBM Plex Sans Arabic";
-  src: url("/type/ibm-plex-sans-arabic-semibold.woff2") format("woff2");
-  font-weight: 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: "IBM Plex Sans Arabic";
   src: url("/type/ibm-plex-sans-arabic-bold.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
@@ -25,6 +19,13 @@
   --gutter: clamp(1.25rem, 4.8vw, 4.5rem);
   --space: clamp(3.25rem, 7vw, 6rem);
   font: 400 1rem/1.6 var(--body);
+}
+.publicEnvironmentNotice {
+  padding: .25rem var(--gutter);
+  border-block-end: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--wash);
+  font: 400 .75rem/1.5 system-ui, "IBM Plex Sans Arabic", sans-serif;
 }
 html[dir="rtl"] .publicSite {
   font-family: var(--arabic);
@@ -601,3 +602,45 @@ details[open] > .faqSummary .faqIndicator::before { content: "−"; }
     grid-area: 1 / 1;
   }
 }
+
+/* Preserve the header's space while its visual state follows scroll direction. */
+html:has(.publicSite) {
+  scroll-padding-block-start: calc(var(--public-header-height, 84px) + 1rem);
+}
+.publicSite .mast {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  transition: transform 180ms ease-out;
+}
+.publicSite .mast[data-hidden="true"] { transform: translateY(-100%); }
+.publicSite .mast:focus-within,
+.publicSite .mast:has(details[open], dialog[open]) { transform: none; }
+.publicSite .faqSummary { inline-size: 100%; }
+.publicSite .faqSummary > span:first-child { flex: 1; }
+.publicSite .viewportSticky { align-self: start; }
+@media (min-width: 761px) {
+  .publicSite .policyNav {
+    max-block-size: calc(100dvh - var(--public-header-height, 84px) - 2rem);
+    overflow-y: auto;
+  }
+  .publicSite .viewportSticky[data-sticky="true"] {
+    position: sticky;
+    inset-block-start: calc(var(--public-header-height, 84px) + 1rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .publicSite .mast { transition: none; }
+}
+
+/* Approved editorial additions use the public type, spacing and link system. */
+.deliveryAccess { margin-block-start: var(--space); }
+.deliveryAccess > p { max-inline-size: 75ch; }
+.modelEditorialStory { margin-block: var(--space); scroll-margin-block-start: calc(var(--public-header-height, 6rem) + 1.5rem); }
+.modelStoryContent { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: clamp(1.5rem, 4vw, 4rem); }
+.modelStoryContent .editorialPhoto { aspect-ratio: 4 / 3; }
+.modelStoryCopy { max-inline-size: 70ch; }
+.modelStoryCopy p { margin-block: 0 1.25rem; }
+#galerie, #access, #configuration, .editorialChapter { scroll-margin-block-start: calc(var(--public-header-height, 6rem) + 1.5rem); }
+.guideSectionLinks { flex-wrap: wrap; gap: 1rem 2rem; margin-block-start: 1.25rem; }
+@media (max-width: 760px) { .modelStoryContent { grid-template-columns: 1fr; } }

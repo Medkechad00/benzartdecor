@@ -7,6 +7,7 @@ import { translationReady } from "@/lib/languages";
 
 export const modelStatus = { brouillon: "Brouillon", publie: "Publié", retire: "Retiré" };
 const sizeLabels = { diametre: "Diamètre", longueur: "Longueur", largeur: "Largeur", cote: "Côté", hauteur: "Hauteur" };
+const measureFormatter = new Intl.NumberFormat("fr-MA");
 
 export function requestMeasurements(snapshot: InquirySnapshot) {
   if (!snapshot.model) return snapshot.dimensions;
@@ -15,7 +16,7 @@ export function requestMeasurements(snapshot: InquirySnapshot) {
     return value == null ? [] : [{ key, label, value }];
   });
   if (!values.length) return null;
-  const display = (value: number) => new Intl.NumberFormat("fr-MA").format(value);
+  const display = (value: number) => measureFormatter.format(value);
   const prefixes: Partial<Record<string, string>> = snapshot.dims.diametre != null ? { diametre: "Ø ", hauteur: "H " } : {};
   const dimensions = values.map(({ key, value }) => (prefixes[key] ?? "") + display(value));
   return <span className="deskMeasures">

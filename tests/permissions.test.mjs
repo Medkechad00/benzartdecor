@@ -41,7 +41,7 @@ test("Matrice des sessions et rôles sur les données fictives et les quatre buc
     }));
     const staff = client(undefined, verified.access_token);
     const { db: ordinary, token: ordinaryToken } = await loginAs("visiteur");
-    const published = ok(await service.from("models").select("id,config").eq("slug", "riviere-verte").single());
+    const published = ok(await service.from("models").select("id,config").eq("status", "publie").order("id").limit(1).single());
     const publicPath = published.config.images[0].path;
     for (const [bucket, paths] of Object.entries(rows)) {
       for (const path of paths) ok(await upload(service, bucket, path));
@@ -49,6 +49,7 @@ test("Matrice des sessions et rôles sur les données fictives et les quatre buc
     ok(await service.from("inquiries").insert({
       id, channel: "whatsapp", phone: "+12025550164", source: "inconnue", landing_path: "/", snapshot: {}, note,
     }));
+    ok(await service.from("notification_outbox").insert({ inquiry_id: id }));
     ok(await service.from("inspiration_images").insert([
       { id: imageId, owner_hash: id, private_path: privatePath, state: "rattachee", inquiry_id: id, expires_at: new Date(Date.now() + 900000).toISOString() },
       { id: expiredId, owner_hash: id, private_path: oldPath, expires_at: new Date(Date.now() - 4 * 3600000).toISOString() },
@@ -73,6 +74,7 @@ test("Matrice des sessions et rôles sur les données fictives et les quatre buc
       const observed = { admin: allowed };
       const reads = [
         ["demandes", db.from("inquiries").select("id").eq("id", id)],
+        ["file_alertes", db.from("notification_outbox").select("id").eq("inquiry_id", id)],
         ["devis_brouillon", db.from("inquiry_quote_drafts").select("inquiry_id").eq("inquiry_id", id)],
         ["devis_final", db.from("inquiry_quote_versions").select("inquiry_id").eq("inquiry_id", id)],
         ["guide_interne", db.from("guides").select("id").eq("id", id)],
@@ -94,10 +96,11 @@ test("Matrice des sessions et rôles sur les données fictives et les quatre buc
       expectAccess(await db.from("guide_translations").update({ draft: privateGuide }).eq("guide_id", id).select("language"), allowed, label + " écrire le brouillon du guide");
       expectAccess(await db.from("order_content").update({ version: faq.version }).eq("slot", "faq").eq("version", faq.version).select("slot"), allowed, label + " écrire la FAQ");
       expectAccess(await db.rpc("save_contacts", contact), allowed, label + " écrire les réglages");
+      expectAccess(await db.rpc("claim_alerts", { p_batch: 0 }), false, label + " traitement réservé au worker");
       const files = [
-        ["catalogue", publicPath, true],
-        ["catalogue", rows.catalogue[0], allowed],
-        ["inspirations", privatePath, allowed],
+        ["catalogue", publicPath, false],
+        ["catalogue", rows.catalogue[0], false],
+        ["inspirations", privatePath, false],
         ["temporaires", imageId, false],
         ["temoignages", rows.temoignages[0], false],
       ];
@@ -120,7 +123,10 @@ test("Matrice des sessions et rôles sur les données fictives et les quatre buc
         assert.equal(mutation.status, allowed ? 200 : token ? 403 : 401, label + " API atelier");
         const image = await fetch(base + "/api/admin/image/?id=" + imageId, { headers });
         assert.equal(image.status, allowed ? 200 : token ? 403 : 401, label + " proxy inspiration");
-        await Promise.all([dashboard.body?.cancel(), mutation.body?.cancel(), image.body?.cancel()]);
+        const media = await fetch(base + "/api/admin/media/?path=" + rows.catalogue[0], { headers });
+        assert.equal(media.status, allowed ? 200 : token ? 403 : 401, label + " proxy catalogue privé");
+        assert.match(media.headers.get("cache-control") || "", /no-store/);
+        await Promise.all([dashboard.body?.cancel(), mutation.body?.cancel(), image.body?.cancel(), media.body?.cancel()]);
       }
       report[label] = observed;
     }

@@ -20,8 +20,8 @@ export function localComponentReview(env: NodeJS.ProcessEnv) {
   return env.BENZART_COMPONENT_REVIEW === "true" && localReview(env);
 }
 export function previewFixturesEnabled(env: NodeJS.ProcessEnv) {
-  return env.VERCEL_ENV === "preview" && env.SITE_LIVE === "false" &&
-    env.BENZART_PREPROD_FIXTURES === "true";
+  return env.BENZART_PREPROD_FIXTURES === "true" &&
+    env.VERCEL_ENV === "preview" && env.SITE_LIVE === "false";
 }
 export function publicModel(
   m: Model,

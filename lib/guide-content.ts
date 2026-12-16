@@ -40,6 +40,7 @@ export const guideContentSchema = z.object({
     title: short,
     paragraphs: z.array(long).max(20),
     items: z.array(z.object({ title: short, text: long })).max(20).optional(),
+    links: z.array(z.object({ label: short.min(1), href: safeGuideHref })).max(8).optional(),
   })).max(30).refine(
     (sections) => new Set(sections.map((section) => section.id)).size === sections.length,
     "Chaque section doit avoir une ancre différente.",

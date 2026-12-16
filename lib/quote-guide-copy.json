@@ -1,0 +1,176 @@
+{
+  "fr": {
+    "slug": "devis-table-sur-mesure",
+    "content": {
+      "label": "Préparer un devis",
+      "title": "Comment préparer un devis pour une table sur mesure ?",
+      "seoTitle": "Devis pour une table sur mesure au Maroc | Benzart Decor",
+      "meta": "Préparez votre demande de devis avec les mesures de votre pièce, le style souhaité et la ville de livraison. Exemple de message à copier.",
+      "summary": "Préparez votre demande de devis avec les mesures de votre pièce, le style souhaité et la ville de livraison. Exemple de message à copier.",
+      "intro": "Pour demander un devis, indiquez à quoi servira la table, les dimensions qui vous semblent possibles, le style qui vous plaît et la ville de livraison. Si vous hésitez entre deux tailles, donnez les deux. Une photo de la pièce ou un croquis aide l’atelier à comprendre ce que vous avez en tête.",
+      "photo": null,
+      "cardPhoto": null,
+      "sections": [
+        {
+          "id": "piece-et-chaises",
+          "title": "Commencez par la pièce et les chaises",
+          "paragraphs": [
+            "Pour une table à manger, indiquez combien de personnes vous souhaitez installer au quotidien et si vous gardez vos chaises. Si elles ont des accoudoirs, notez leur hauteur. Si le passage derrière est étroit, tirez une chaise comme pour vous asseoir et mesurez l’espace restant.",
+            "Pour une table basse, notez la place devant le canapé et la hauteur de l’assise. Indiquez une longueur et une largeur approximatives, ou un diamètre pour une table ronde. Consultez le guide des dimensions de table à manger ou celui des dimensions de table basse si vous hésitez."
+          ],
+          "links": [
+            { "label": "Dimensions de table à manger", "href": "/guides/dimensions-table-a-manger/" },
+            { "label": "Dimensions de table basse", "href": "/guides/dimensions-table-basse/" }
+          ]
+        },
+        {
+          "id": "detail-du-modele",
+          "title": "Montrez le détail qui vous plaît",
+          "paragraphs": ["Envoyez le lien d’un modèle ou une photo de référence. Sur Rive transparente, ce peut être le bord irrégulier du bois, la résine claire ou le piètement en métal. Précisez le détail que vous souhaitez retrouver. Le veinage et le contour varient avec le bois retenu."],
+          "links": [{ "label": "Rive transparente", "href": "/tables-a-manger/rive-transparente/#plateau-en-photos" }]
+        },
+        {
+          "id": "ville-et-acces",
+          "title": "Indiquez la ville et les accès particuliers",
+          "paragraphs": ["Ajoutez la ville et le pays de livraison. Signalez un étage, un escalier avec un virage ou un petit ascenseur. Une photo du passage le plus étroit peut aider. Consultez la checklist de la page Livraison."],
+          "links": [{ "label": "Checklist Livraison", "href": "/livraison/#access" }]
+        },
+        {
+          "id": "exemple-de-message",
+          "title": "Exemple de message à copier",
+          "paragraphs": [
+            "Exemple fictif — à adapter à votre projet.",
+            "« Bonjour, je cherche une table à manger pour six personnes à Casablanca. Je garde mes chaises et j’hésite entre 180 et 200 cm de longueur. J’aime la résine claire de Rive transparente et je préfère un piètement en métal. La table doit monter au deuxième étage par un escalier avec un virage. Je peux envoyer des photos de la pièce et de l’escalier. Pouvez-vous me proposer une configuration et un devis ? »"
+          ]
+        },
+        {
+          "id": "verifier-le-devis",
+          "title": "Que vérifier dans le devis reçu ?",
+          "paragraphs": [
+            "Relisez les dimensions, le plateau, la finition, le piètement, le total et ce qui est compris dans la livraison. Vérifiez aussi le délai annoncé.",
+            "{{moroccoTiming}} Pour l’international, le délai est précisé au devis.",
+            "L’acompte représente {{depositRate}} du total convenu, livraison comprise."
+          ]
+        }
+      ],
+      "next": { "title": "Votre projet", "text": "", "action": "Décrire mon projet" },
+      "ctaHref": "/projet-sur-mesure/"
+    }
+  },
+  "en": {
+    "slug": "custom-table-quote",
+    "content": {
+      "label": "Requesting a quote",
+      "title": "How to request a quote for a custom table",
+      "seoTitle": "Custom Table Quote in Morocco | Benzart Decor",
+      "meta": "Find out what to send for a custom table quote, from room and chair measurements to finishes and delivery access. Includes a message you can copy.",
+      "summary": "Find out what to send for a custom table quote, from room and chair measurements to finishes and delivery access. Includes a message you can copy.",
+      "intro": "Tell us how you’ll use the table, what size might work, which details you like and where it needs to be delivered. If you’re between two sizes, send both. A room photo or a quick sketch helps the workshop understand what you have in mind.",
+      "photo": null,
+      "cardPhoto": null,
+      "sections": [
+        {
+          "id": "piece-et-chaises",
+          "title": "Start with the room and the chairs",
+          "paragraphs": [
+            "For a dining table, tell us how many people usually sit at it and whether you’ll keep your chairs. If they have arms, measure the armrest height. If the room is tight, pull out a chair as you would to sit down and check the space behind it.",
+            "For a coffee table, note the space in front of the sofa and the seat height. Send an approximate length and width for a rectangular top, or a diameter for a round one. Use the Dining Table Dimensions or Coffee Table Dimensions guide to narrow it down."
+          ],
+          "links": [
+            { "label": "Dining Table Dimensions", "href": "/en/guides/dining-table-dimensions/" },
+            { "label": "Coffee Table Dimensions", "href": "/en/guides/coffee-table-dimensions/" }
+          ]
+        },
+        {
+          "id": "detail-du-modele",
+          "title": "Show us the detail you like",
+          "paragraphs": ["Share a model link or a reference photo. On Rive transparente, it might be the irregular wood edge, the clear resin or the metal base. Point out the feature you’d like to carry into your project. The grain and outline will vary with the wood selected."],
+          "links": [{ "label": "Rive transparente", "href": "/en/dining-tables/rive-transparente/#plateau-en-photos" }]
+        },
+        {
+          "id": "ville-et-acces",
+          "title": "Include the delivery city and any tricky access",
+          "paragraphs": ["Tell us the delivery city and country. Flag any upper floors, tight stair turns or small lifts. A photo of the narrowest part of the route can help. See the checklist on our Delivery page."],
+          "links": [{ "label": "Delivery checklist", "href": "/en/delivery/#access" }]
+        },
+        {
+          "id": "exemple-de-message",
+          "title": "A message you can copy",
+          "paragraphs": [
+            "Fictional example — adapt it to your project.",
+            "“Hi, I’m looking for a dining table for six in Casablanca. I’m keeping my chairs and deciding between 180 and 200 cm in length. I like the clear resin on Rive transparente and would prefer a metal base. The table needs to go up to the second floor via a staircase with a turn. I can send photos of the room and staircase. Could you suggest a configuration and send me a quote?”"
+          ]
+        },
+        {
+          "id": "verifier-le-devis",
+          "title": "What should you check in the quote?",
+          "paragraphs": [
+            "Check the dimensions, tabletop, finish, base, total and what the delivery includes. Check the lead time too.",
+            "{{moroccoTiming}} For international orders, the timing is stated in the quote.",
+            "The deposit is {{depositRate}} of the agreed total, including delivery."
+          ]
+        }
+      ],
+      "next": { "title": "Your project", "text": "", "action": "Tell us about your project" },
+      "ctaHref": "/en/custom-project/"
+    }
+  },
+  "ar": {
+    "slug": "talab-ard-sier-tawila",
+    "content": {
+      "label": "طلب عرض سعر",
+      "title": "كيف تطلب عرض سعر لطاولة حسب المقاس؟",
+      "seoTitle": "طلب عرض سعر لطاولة حسب المقاس في المغرب | بنزارت ديكور",
+      "meta": "تعرّف على المعلومات التي تساعد الورشة في إعداد عرض السعر، من قياسات المكان والكراسي إلى التصميم ومدينة التوصيل، مع رسالة جاهزة للنسخ.",
+      "summary": "تعرّف على المعلومات التي تساعد الورشة في إعداد عرض السعر، من قياسات المكان والكراسي إلى التصميم ومدينة التوصيل، مع رسالة جاهزة للنسخ.",
+      "intro": "أخبرنا كيف ستستخدم الطاولة، وما المقاسات التي قد تناسب المكان، وما التفاصيل التي أعجبتك، وإلى أي مدينة تريد توصيلها. إذا كنت متردداً بين مقاسين، أرسل الاثنين. ويمكن لصورة المكان أو رسم بسيط أن يساعد الورشة على فهم فكرتك.",
+      "photo": null,
+      "cardPhoto": null,
+      "sections": [
+        {
+          "id": "piece-et-chaises",
+          "title": "ابدأ بقياس المكان والكراسي",
+          "paragraphs": [
+            "إذا كنت تريد طاولة طعام، حدّد عدد الأشخاص الذين سيستخدمونها عادةً، وأخبرنا إن كنت ستحتفظ بكراسيك الحالية. إذا كانت لها مساند للذراعين، قِس ارتفاعها. وإذا كان الممر ضيقاً، اسحب كرسياً كما تفعل عند الجلوس ثم قِس المساحة المتبقية خلفه.",
+            "أما الطاولة المنخفضة، فحدّد المساحة أمام الأريكة وارتفاع مقعدها. أرسل الطول والعرض التقريبيين للطاولة المستطيلة، أو القطر التقريبي للطاولة المستديرة. يمكنك الاستعانة بدليل مقاسات طاولة الطعام أو دليل مقاسات الطاولة المنخفضة."
+          ],
+          "links": [
+            { "label": "مقاسات طاولة الطعام", "href": "/ar/adilla/maqasat/" },
+            { "label": "مقاسات الطاولة المنخفضة", "href": "/ar/adilla/maqasat-tawilat-qahwa/" }
+          ]
+        },
+        {
+          "id": "detail-du-modele",
+          "title": "حدّد ما أعجبك في الصورة",
+          "paragraphs": ["أرسل رابط نموذج أو صورة مرجعية، واذكر التفصيل الذي تريد الاحتفاظ به في مشروعك. في نموذج Rive transparente، قد يكون ذلك حافة الخشب الطبيعية أو الراتنج الشفاف أو القاعدة المعدنية. وتختلف عروق الخشب وشكل حوافه باختلاف القطعة المختارة."],
+          "links": [{ "label": "Rive transparente", "href": "/ar/tawilat-taam/rive-transparente/#plateau-en-photos" }]
+        },
+        {
+          "id": "ville-et-acces",
+          "title": "اذكر مدينة التوصيل وطريقة الوصول",
+          "paragraphs": ["اذكر المدينة والبلد. إذا كان التوصيل إلى طابق علوي، أو كان الدرج ينعطف بزاوية ضيقة، أو كان المصعد صغيراً، أخبر الورشة من البداية. وقد تساعد صورة لأضيق نقطة في مسار الدخول. راجع قائمة القياسات في صفحة التوصيل."],
+          "links": [{ "label": "قائمة قياسات التوصيل", "href": "/ar/tawsil/#access" }]
+        },
+        {
+          "id": "exemple-de-message",
+          "title": "رسالة يمكنك نسخها",
+          "paragraphs": [
+            "مثال افتراضي — عدّل المقاسات والوجهة بحسب مشروعك.",
+            "«مرحباً، أبحث عن طاولة طعام لستة أشخاص في الدار البيضاء. سأحتفظ بكراسيّ الحالية، وأتردّد بين طول 180 و200 سم. أعجبني الراتنج الشفاف في نموذج Rive transparente، وأفضّل قاعدة معدنية. يجب أن تصل الطاولة إلى الطابق الثاني عبر درج فيه منعطف. يمكنني إرسال صور للمكان والدرج. هل تقترحون عليّ تصميماً مناسباً وترسلون لي عرض سعر؟»"
+          ]
+        },
+        {
+          "id": "verifier-le-devis",
+          "title": "ما الذي تراجعه في عرض السعر؟",
+          "paragraphs": [
+            "راجع المقاسات والسطح والتشطيب والقاعدة والمبلغ الإجمالي وما يشمله التوصيل. وتحقّق من المدة المذكورة أيضاً.",
+            "{{moroccoTiming}} أما الطلبات الدولية فتُحدَّد مدتها في عرض السعر.",
+            "وتبلغ الدفعة المقدّمة {{depositRate}} من الإجمالي المتفق عليه، بما في ذلك التوصيل."
+          ]
+        }
+      ],
+      "next": { "title": "مشروعك", "text": "", "action": "أخبرنا عن مشروعك" },
+      "ctaHref": "/ar/mashrou-khas/"
+    }
+  }
+}

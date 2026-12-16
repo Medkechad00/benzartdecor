@@ -1,8 +1,9 @@
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { base } from "../tests/local.mjs";
 
-const url = "http://127.0.0.1:3000/tables-basses/ronde-fumee/";
+const url = base + "/tables-basses/ronde-fumee/";
 const mobile = {
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: 2,

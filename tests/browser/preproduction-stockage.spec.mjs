@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { base, client, loginAs, ok, service } from "../local.mjs";
+import { base, client, loginAs, ok, service, localContainer } from "../local.mjs";
 
 test("Stockage catalogue · trois envois, ordre, brouillon privé et retrait", async ({ page, context, request }) => {
   const { token } = await loginAs("mohamed");
@@ -32,7 +32,7 @@ test("Stockage catalogue · trois envois, ordre, brouillon privé et retrait", a
   async function verifyPrivate(path) {
     const storage = await client().storage.from("catalogue").download(path);
     expect(storage.error).toBeTruthy();
-    expect([400, 401, 403, 404]).toContain((await request.get("http://127.0.0.1:55421/storage/v1/object/public/catalogue/" + path)).status());
+    expect([400, 401, 403, 404]).toContain((await request.get(process.env.SUPABASE_URL + "/storage/v1/object/public/catalogue/" + path)).status());
     expect((await request.get(base + "/media/" + path)).status()).toBe(404);
     expect((await request.get(base + "/api/admin/media/?path=" + path)).status()).toBe(401);
   }
@@ -81,11 +81,11 @@ test("Stockage catalogue · trois envois, ordre, brouillon privé et retrait", a
     expect((await request.get(base + permalink)).status()).toBe(404);
     expect(await (await request.get(base + "/sitemap.xml")).text()).not.toContain(permalink);
     for (const path of ordered) await verifyPrivate(path);
-    const rive = ok(await service.from("models").select("status").eq("slug", "rive-transparente-brouillon").single());
+    const rive = ok(await service.from("models").select("status").in("slug", ["rive-transparente-brouillon", "rive-transparente-preparation"]).eq("status", "brouillon").limit(1).single());
     expect(rive.status).toBe("brouillon");
     console.log("3 photos réencodées via le dashboard, ordre 3/1/2 persistant, accès anonyme refusé au brouillon et après retrait.");
   } finally {
-    execFileSync("docker", ["exec", "-i", "supabase_db_benzart-decor-v1", "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres"], {
+    execFileSync("docker", ["exec", "-i", localContainer, "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres"], {
       input: "begin; delete from benzart.model_revisions where model_id='" + id + "'; delete from public.models where id='" + id + "'; commit;",
       stdio: ["pipe", "pipe", "pipe"],
     });

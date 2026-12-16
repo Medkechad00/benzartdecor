@@ -186,21 +186,22 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(1.8rem, 6vw, 5rem);
   padding-block: clamp(2.25rem, 5vw, 4.5rem);
-  border-block-start: 1px solid var(--line);
+  border-block-start: 0;
 }
 .projectNext p { margin-block: 1rem 0; max-inline-size: 57ch; }
 .productRelated { margin-block-start: clamp(1.75rem, 4vw, 3rem); }
 .productRelated .modelGrid { margin-block-start: 1.6rem; }
 .modelPage, .projectPage { padding-block-end: var(--space); }
 .publicSite main:has(> .modelPage) + .reviewFooter { margin-block-start: 0; }
-.collectionClosing { margin-block: clamp(2rem, 5vw, 4rem); padding-block-start: 2rem; border-block-start: 1px solid var(--line); }
+.collectionClosing { margin-block: 0 var(--space); padding-block-start: 2rem; border-block-start: 1px solid var(--line); }
+.collectionGuideInvite + .collectionClosing { border-block-start: 0; }
 .collectionClosing p { margin-block: .9rem 1.15rem; }
 .modelPage .sectionTitle, .projectPage .sectionTitle { margin-block: 0; padding-block: .2em; line-height: 1.25; }
 .modelPage h2, .projectPage h2 { font-size: clamp(1.65rem, 2.7vw, 2.7rem); }
 .modelPage:dir(rtl) h2, .projectPage:dir(rtl) h2 { font-size: clamp(1.4rem, 2.3vw, 2.15rem); }
 .projectOpening { padding-block: clamp(1rem, 4vw, 3rem) clamp(2.1rem, 5vw, 4.3rem); }
-.projectOpening h1 { max-inline-size: 23ch; }
-.projectOpening p { margin-block: 1.4rem 0; max-inline-size: 58ch; }
+.projectOpening h1 { max-inline-size: none; }
+.publicSite .projectOpening p { margin-block: 1.4rem 0; max-inline-size: none; }
 .projectWorkspace {
   display: grid;
   grid-template-columns: minmax(0, .76fr) minmax(0, 1.24fr);

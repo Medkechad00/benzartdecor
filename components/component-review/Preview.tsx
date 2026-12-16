@@ -1,4 +1,6 @@
+import { PublicLink } from "../PublicLink";
 import Image from "next/image";
+import { DeferredPublicImage } from "../DeferredPublicImage";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import type { Photo } from "@/lib/domain";
 import type { Language } from "@/lib/languages";
@@ -47,14 +49,14 @@ export function SplitAction({
   className?: string;
 }) {
   return (
-    <a
+    <PublicLink
       href={href}
       className={className ? `reviewAction ${className}` : "reviewAction"}
     >
       <SplitLabel lang={lang} tone={tone} variant={variant}>
         {children}
       </SplitLabel>
-    </a>
+    </PublicLink>
   );
 }
 
@@ -69,6 +71,7 @@ export function ReviewCard({
   focus,
   className,
   detail,
+  deferUntilCritical = false,
 }: {
   href: string;
   title: string;
@@ -80,16 +83,18 @@ export function ReviewCard({
   focus?: string;
   className?: string;
   detail?: string | null;
+  deferUntilCritical?: boolean;
 }) {
   const id = useId();
+  const CardImage = deferUntilCritical ? DeferredPublicImage : Image;
   return (
     <article
       className={className ? `reviewCard ${className}` : "reviewCard"}
       style={focus ? ({ "--review-focus": focus } as CSSProperties) : undefined}
     >
-      <a className="reviewCardVisual" href={href} aria-labelledby={`${id}-title`}>
+      <PublicLink className="reviewCardVisual" href={href} aria-labelledby={`${id}-title`}>
         {photo && (
-          <Image
+          <CardImage
             className="reviewCardPhoto"
             src={"/media/" + photo.path}
             alt={photo.alt}
@@ -97,9 +102,10 @@ export function ReviewCard({
             sizes={sizes}
             quality={75}
             preload={priority}
+            data-public-critical-image={priority || undefined}
           />
         )}
-      </a>
+      </PublicLink>
       <div className="reviewCardCopy">
         <h3 id={`${id}-title`}>
           <bdi>{title}</bdi>

@@ -2,11 +2,17 @@ import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { api, base, loginAs, ok, service } from "../local.mjs";
 import { models } from "../../supabase/demo/catalogue.mjs";
+import { demoCatalogue } from "../catalogue-fixtures.mjs";
+let fixtures;
+test.afterEach(async()=>{ await fixtures?.cleanup(); fixtures=undefined; });
 
 test("Estimation personnalisée · rectangle, rond, langue, guide et demande", async ({
   page,
   context,
 }) => {
+  const adminFixture = await loginAs("mohamed");
+  fixtures = await demoCatalogue(["ronde-en-noyer", "rive-transparente"], adminFixture.token);
+  const [round, river] = fixtures.models;
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page
@@ -14,7 +20,7 @@ test("Estimation personnalisée · rectangle, rond, langue, guide et demande", a
     .getByRole("link", { name: "Voir les tables à manger", exact: true })
     .click();
   await expect(page).toHaveURL(base + "/tables-a-manger/");
-  await page.locator(".modelGrid a.reviewCardVisual[href$='/ronde-en-noyer/']").click();
+  await page.locator(".modelGrid a.reviewCardVisual[href$='/"+round.slug+"/']").click();
   const price = page.locator(".estimate strong");
   const measure = page.locator(".customize .measureGrid input").first();
   await expect(page.locator(".productRequestAction")).toBeEnabled();
@@ -25,7 +31,7 @@ test("Estimation personnalisée · rectangle, rond, langue, guide et demande", a
   await measure.fill("151");
   await expect(price).toContainText("sur devis");
   await page.goto("/tables-a-manger/");
-  await page.locator(".modelGrid a.reviewCardVisual[href$='/rive-transparente/']").click();
+  await page.locator(".modelGrid a.reviewCardVisual[href$='/"+river.slug+"/']").click();
   await expect(page.locator(".productRequestAction")).toBeEnabled();
   await expect(measure).toHaveValue("220");
   await expect(price).toHaveText(/17\D?000 à 21\D?000 MAD/);
@@ -39,9 +45,9 @@ test("Estimation personnalisée · rectangle, rond, langue, guide et demande", a
   await page.locator(".guideLink").click();
   await expect(page).toHaveURL(base + "/en/guides/dining-table-dimensions/");
   await page
-    .locator("a.guideReturn[href='/en/dining-tables/rive-transparente/']")
+    .locator("a.guideReturn[href='/en/dining-tables/"+river.slug+"/']")
     .click();
-  await expect(page).toHaveURL(base + "/en/dining-tables/rive-transparente/");
+  await expect(page).toHaveURL(base + "/en/dining-tables/"+river.slug+"/");
   await expect(measure).toHaveValue("230");
   await expect(price).toHaveText("17,595 – 21,735 MAD");
   await expect(page.locator(".estimate")).toContainText("excluding delivery");
@@ -78,8 +84,8 @@ test("Estimation personnalisée · rectangle, rond, langue, guide et demande", a
     { name: "bd-access", value: admin.token, url: base },
   ]);
   await page.goto("/dashboard/demandes/" + reference + "/");
-  await expect(page.locator(".facts")).toContainText("230 × 100 × 75 cm");
-  await expect(page.locator(".facts")).toContainText(
+  await expect(page.locator(".deskCaseDimensions")).toContainText("230 × 100 × 75 cm");
+  await expect(page.locator(".deskEstimate")).toContainText(
     /17\D?595 à 21\D?735 MAD · excluding delivery/,
   );
   console.log("Demande fictive vérifiée au dashboard " + reference);

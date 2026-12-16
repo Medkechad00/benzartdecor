@@ -1,3 +1,4 @@
+import { PublicLink } from "./PublicLink";
 import "server-only";
 import { storyPath, type Story } from "@/lib/client-stories";
 import { review } from "@/lib/db";
@@ -97,12 +98,12 @@ function projectFor(
         {!revision && (
           <div className="inlineLinks">
             {link && (
-              <a className="textlink" href={link}>
+              <PublicLink className="textlink" href={link}>
                 {t.view} <UiIcon kind="out" lang={lang} />
-              </a>
+              </PublicLink>
             )}
             {!detail && (
-              <a href={storyPath(story, lang)}>{t.explore}</a>
+              <PublicLink href={storyPath(story, lang)}>{t.explore}</PublicLink>
             )}
           </div>
         )}
@@ -170,6 +171,7 @@ export async function ClientStories({ lang, stories, models }: { lang: Language;
     <section id="chez-nos-clients" className="clientStorySection homeStories homeClientPortrait" aria-labelledby="clients-heading">
       <div className="wrap">
         <SectionTitle id="clients-heading">{t.title}</SectionTitle>
+        {examples && <p className="previewLabel">{{ fr: "Témoignages de démonstration · exemples fictifs réservés à la recette locale", en: "Demo testimonials · fictional examples for local review", ar: "شهادات تجريبية · أمثلة افتراضية للمراجعة المحلية فقط" }[lang]}</p>}
         <p className="sectionLead homeTestimonialIntro">{reviewCopy[lang].homeRevision.stories.intro}</p>
         <HomeTestimonials projects={projects} lang={lang} />
         {confirmed.length > 0 && <EditorialLink href={paths[lang].projects} lang={lang}>{nav[lang].projects}</EditorialLink>}

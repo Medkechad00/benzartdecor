@@ -1,3 +1,5 @@
+import { PublicHeader } from "./PublicScroll";
+import { DeferredArabicSemibold } from "./DeferredArabicSemibold";
 import { Document } from "./Document";
 import { Brand } from "./Site";
 import { FooterReview } from "./component-review/FooterReview";
@@ -20,9 +22,11 @@ import { guideLinks, publishedGuides } from "@/lib/guide-data";
 export async function PublicLayout({
   lang,
   children,
+  deferArabicSemibold = false,
 }: {
   lang: Language;
   children: React.ReactNode;
+  deferArabicSemibold?: boolean;
 }) {
   const [models, s, publishedStories, guides] = await Promise.all([
       catalog(),
@@ -44,9 +48,10 @@ export async function PublicLayout({
     })),
   ];
   return (
-    <Document lang={lang} publicSite componentReview>
+    <Document lang={lang} publicSite componentReview deferArabicSemibold={deferArabicSemibold}>
+      {deferArabicSemibold && <DeferredArabicSemibold />}
       <RoutesProvider value={entries}>
-        <header className="mast">
+        <PublicHeader>
           <div className="wrap">
             <Brand lang={lang} />
             <LocaleNavigation
@@ -56,7 +61,11 @@ export async function PublicLayout({
               reviewContacts={<ContactReview lang={lang} settings={s} />}
             />
           </div>
-        </header>
+        </PublicHeader>
+        {process.env.VERCEL_ENV === "preview" && process.env.SITE_LIVE === "false" &&
+          <aside className="publicEnvironmentNotice" data-environment="recette" role="note">
+            {{ fr: "Recette · données de démonstration", en: "Test environment · demonstration data", ar: "بيئة اختبار · بيانات تجريبية" }[lang]}
+          </aside>}
         <main id="contenu">{children}</main>
         <FooterReview lang={lang} settings={s} showProjects={publishedStories.length > 0}>
           <PublicMeasure lang={lang} />

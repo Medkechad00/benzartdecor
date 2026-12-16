@@ -19,6 +19,9 @@ import { post, track } from "@/lib/web";
 import { paths, tablePath, guideId, translationReady, type Language } from "@/lib/languages";
 import { words, priceText, photoAlt, finishName, measurements, namedRoundMeasurements, dimensionLabel } from "@/lib/words";
 import { WhatsApp } from "./PublicClient";
+import { WhatsAppQuotePilot } from "./WhatsAppQuotePilot";
+import { RecipeJourneyLink, useRecipeFullJourney } from "./RecipeJourney";
+import { autonomousCopy, whatsappRequestCopy } from "@/lib/whatsapp-quote.mjs";
 import { EditorialLink } from "./EditorialLink";
 import { useGuideHref } from "./GuideAwareLink";
 import { SplitLabel } from "./component-review/Preview";
@@ -50,6 +53,8 @@ export function Product({
   questions,
   moroccoTiming,
   preview = false,
+  whatsappPilot = false,
+  siteOrigin = "",
   lang = "fr",
 }: {
   m: Model;
@@ -61,9 +66,13 @@ export function Product({
   questions: ReactNode;
   moroccoTiming: string;
   preview?: boolean;
+  whatsappPilot?: boolean;
+  siteOrigin?: string;
   lang?: Language;
 }) {
   const t = words[lang], copy = productCopy[lang], detail = productDetailCopy[lang];
+  const fullJourney = useRecipeFullJourney(whatsappPilot);
+  const autonomous = whatsappPilot && !preview && !fullJourney;
   const sizeGuide = useGuideHref(lang, paths[lang][guideId(m.category)]);
   const priceBox = useRef<HTMLDivElement>(null);
   const requestTitle = useRef<HTMLHeadingElement>(null);
@@ -86,7 +95,7 @@ export function Product({
   const [open, setOpen] = useState(false);
   const [interactive, setInteractive] = useState(false);
   const [result, put] = useState<EstimateResult>({ snapshot: initial, token: "", revision: 0 });
-  const valid = !Object.values(invalidFields).some(Boolean) && dimsSchema.safeParse(sel.dims).success;
+  const valid = !Object.values(invalidFields).some(Boolean) && fields[c.shape].every(key => sel.dims[key] != null) && dimsSchema.safeParse(sel.dims).success;
   const current = valid && result.revision === revision ? result : undefined;
   const error = !preview && current && "failed" in current;
   const confirmed = current && "snapshot" in current ? current : undefined;
@@ -137,7 +146,7 @@ export function Product({
   }, [m.id, m.version, m.name, productPath, c, defaults, duo, offer, preview]);
 
   useEffect(() => {
-    if (preview || !interactive || !valid) return;
+    if (preview || autonomous || !interactive || !valid) return;
     let active = true;
     const timer = setTimeout(async () => {
       try {
@@ -151,7 +160,7 @@ export function Product({
       active = false;
       clearTimeout(timer);
     };
-  }, [sel, revision, preview, interactive, valid]);
+  }, [sel, revision, preview, autonomous, interactive, valid]);
 
   useEffect(() => {
     if (preview || !token || !priceBox.current) return;
@@ -192,6 +201,14 @@ export function Product({
   const fixedFinish = c.finishes.length === 1;
   const fixedBase = offer?.fixedBase;
   const showSizeGuide = !!sizeGuide && !preview;
+  const whatsappMessage = t.discuss + " " + m.name + " (" + selectedMeasures + ", " + finishName(sel.finish, lang, m) +
+    (offer ? ", " + offerWords.base + " : " + offerWords[sel.baseMaterial ?? offer.baseMaterial] : "") +
+    (destination ? ", " + offerWords.destination + " : " + offerWords[destination] : "") + ")." +
+    (!autonomous && token && snapshot
+      ? " " + (offer ? startingOfferText(lang, snapshot.startingPriceCents, snapshot.deliveryDestination)
+        : t.estimate + " · " + priceText(snapshot.price, lang) + " · " + deliveryLabel) +
+        (snapshot.price?.demo ? " · " + t.demo : "")
+      : "");
 
   return (
     <div className={preview ? "productGrid productPreview" : "productGrid modelConfiguration"} data-shape={c.shape}>
@@ -200,7 +217,7 @@ export function Product({
       </header>
 
       {gallery && (
-        <figure className={c.images.length > 1 ? "productGallery multiple" : "productGallery"}>
+        <figure id="galerie" tabIndex={-1} className={c.images.length > 1 ? "productGallery multiple" : "productGallery"}>
           <div className="productPhoto" data-view={photo + 1}>
             <Image
               src={source(photo)}
@@ -209,6 +226,7 @@ export function Product({
               sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1500px) 53vw, 780px"
               loading="eager"
               fetchPriority={photo === 0 ? "high" : "auto"}
+              data-public-critical-image={photo === 0 || undefined}
               unoptimized={preview}
             />
           </div>
@@ -244,6 +262,7 @@ export function Product({
                 <input
                   dir="ltr"
                   type="number"
+                  required
                   min="0.1"
                   max="1500"
                   step="0.1"
@@ -306,7 +325,10 @@ export function Product({
           )}
         </section>
 
-        <div className="estimate" aria-live="polite" aria-busy={valid && !snapshot && !error} ref={priceBox}>
+        {autonomous ? <div className="estimate" aria-live="polite">
+          <p>{autonomousCopy[lang].noPrice}</p>
+          {!valid && <p id="configuration-measure-error" className="productPriceStatus">{detail.invalidDimensions}</p>}
+        </div> : <div className="estimate" aria-live="polite" aria-busy={valid && !snapshot && !error} ref={priceBox}>
           {!valid ? <p id="configuration-measure-error" className="productPriceStatus">{detail.invalidDimensions}</p>
             : error ? <div className="productPriceStatus">
               <p>{detail.unavailablePrice}</p><button type="button" onClick={retry}>{t.retry}</button>
@@ -326,9 +348,10 @@ export function Product({
               )}
               {(snapshot.price?.demo || snapshot.reference.price?.demo) && <small>{t.demo}</small>}
             </>}
-        </div>
+        </div>}
 
-        {open && !preview ? (
+        {autonomous ? <WhatsAppQuotePilot phone={phone} message={whatsappMessage} lang={lang}
+          modelUrl={siteOrigin + productPath} valid={valid} ready={interactive} model={m.slug} category={m.category} /> : open && !preview ? (
           <section className="productRequest">
             <h2 ref={requestTitle} tabIndex={-1}><span className="sectionHighlight">{copy.formTitle}</span></h2>
             <p>{copy.formIntro}</p>
@@ -348,20 +371,12 @@ export function Product({
           {preview && <p>{previewActionNote[lang]}</p>}
           {!preview && phone && valid && (
             <WhatsApp phone={phone} lang={lang} model={m.slug} category={m.category} editorial
-              message={
-                t.discuss + " " + m.name + " (" + selectedMeasures + ", " + finishName(sel.finish, lang, m) +
-                (offer ? ", " + offerWords.base + " : " + offerWords[sel.baseMaterial ?? offer.baseMaterial] : "") +
-                (destination ? ", " + offerWords.destination + " : " + offerWords[destination] : "") + ")." +
-                (token && snapshot
-                  ? " " + (offer ? startingOfferText(lang, snapshot.startingPriceCents, snapshot.deliveryDestination)
-                    : t.estimate + " · " + priceText(snapshot.price, lang) + " · " + deliveryLabel) +
-                    (snapshot.price?.demo ? " · " + t.demo : "")
-                  : "")
-              }>
+              message={whatsappMessage}>
               {t.chat}
             </WhatsApp>
           )}
         </div>}
+        {whatsappPilot && !preview && <RecipeJourneyLink full={fullJourney} lang={lang} />}
       </div>
 
       {description && <p className="productIntro">{description}</p>}
@@ -369,7 +384,7 @@ export function Product({
       <div className="productSupport">
         <section className="productAfterRequest" aria-labelledby="product-after-request">
           <h2 className="sectionTitle" id="product-after-request"><span className="sectionHighlight">{detail.nextHeading}</span></h2>
-          <p>{detail.afterRequest}</p>
+          <p>{whatsappPilot && !preview ? whatsappRequestCopy[lang].after : detail.afterRequest}</p>
           <p>
             {destination !== "abroad" && moroccoTiming}
             {!destination && " "}
@@ -378,6 +393,7 @@ export function Product({
           {!preview && <div className="productSupportLinks">
             {showSizeGuide && <EditorialLink
               className="guideLink"
+              data-guide-origin={JSON.stringify({ id: m.id, path: productPath, name: m.name })}
               direction="end"
               href={sizeGuide}
               lang={lang}

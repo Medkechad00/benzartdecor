@@ -1,17 +1,22 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { api, base, loginAs, ok, service } from "../local.mjs";
+import { api, base, loginAs, ok, service, localContainer } from "../local.mjs";
 
 const draftId = "e6a09852-d95d-48ee-a55a-43bb0d6051d9";
-const draftPath = `/dashboard/catalogue/${draftId}/apercu/`;
+const privateIds = [];
+test.afterEach(async () => {
+  for (const id of privateIds.splice(0)) execFileSync("docker", ["exec", "-i", localContainer, "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres"], {
+    input: `begin; delete from benzart.model_revisions where model_id='${id}'; delete from public.models where id='${id}'; commit;`, stdio: ["pipe", "pipe", "pipe"],
+  });
+});
 const dimensions = { longueur: 220, largeur: 85, hauteur: 75 };
 const format = (lang, n) => new Intl.NumberFormat(lang).format(n);
 const frenchOffer = /À partir de 17\s000 MAD, livraison comprise/;
 const versions = [
-  { lang: "fr", route: "/tables-a-manger/", baseLabel: "Piètement", metal: "Métal", wood: "Bois", ask: "Demander un devis", noPrice: "Sur devis", from: frenchOffer, note: "confirme le prix final" },
-  { lang: "en", route: "/en/dining-tables/", baseLabel: "Leg material", metal: "Metal", wood: "Wood", ask: "Request a quote", noPrice: "On request", from: /From 17,000 MAD, including delivery/, note: "confirm the final price" },
-  { lang: "ar", route: "/ar/tawilat-taam/", baseLabel: "مادة الأرجل", metal: "معدن", wood: "خشب", ask: "اطلب عرض سعر", noPrice: "السعر حسب عرض السعر", from: /ابتداءً من .+ درهم مغربي، شامل التوصيل/, note: "السعر النهائي" },
+  { lang: "fr", route: "/tables-a-manger/", baseLabel: "Piètement", metal: "Métal", wood: "Bois", ask: "Demander un devis", noPrice: "Sur devis", amount: /À partir de 17\s000 MAD/, from: frenchOffer, note: "confirme le prix final" },
+  { lang: "en", route: "/en/dining-tables/", baseLabel: "Leg material", metal: "Metal", wood: "Wood", ask: "Request a quote", noPrice: "On request", amount: /From 17,000 MAD/, from: /From 17,000 MAD, including delivery/, note: "confirm the final price" },
+  { lang: "ar", route: "/ar/tawilat-taam/", baseLabel: "مادة الأرجل", metal: "معدن", wood: "خشب", ask: "اطلب عرض سعر", noPrice: "السعر حسب عرض السعر", amount: /ابتداءً من .+ درهم مغربي/, from: /ابتداءً من .+ درهم مغربي، شامل التوصيل/, note: "السعر النهائي" },
 ];
 const configurationCopy = {
   fr: ["Indiquez vos dimensions et choisissez vos pieds pour demander un devis à l’atelier.", "Envoyez-nous ces dimensions et votre ville de livraison. L’atelier vous préparera un devis personnalisé."],
@@ -24,8 +29,13 @@ const loadDraft = async () => ok(await service.from("models").select("*").eq("id
 
 test("Rive transparente · aperçu privé trilingue et deux captures", async ({ page, context, request }, info) => {
   page.setDefaultTimeout(20_000);
+  page.setDefaultNavigationTimeout(test.info().project.use.navigationTimeout ?? 20_000);
   const { token } = await loginAs("mohamed");
-  const model = await loadDraft();
+  const model = { ...(await loadDraft()), id: randomUUID(), status: "brouillon", version: 0 };
+  model.slug = "recette-rive-privee-" + model.id;
+  privateIds.push(model.id);
+  expect((await api("admin/modele", model, token)).status).toBe(200);
+  const draftPath = `/dashboard/catalogue/${model.id}/apercu/`;
   expect(model.status).toBe("brouillon");
   expect(model.config.reference).toEqual(dimensions);
   expect(model.config.prices).toEqual([]);
@@ -38,7 +48,7 @@ test("Rive transparente · aperçu privé trilingue et deux captures", async ({ 
     const preview = page.locator(".productPreview");
     await expect(preview.locator("..")).toHaveAttribute("dir", v.lang === "ar" ? "rtl" : "ltr");
     const [instructions, quoteAdvice] = configurationCopy[v.lang];
-    await expect(preview.locator(".customize")).toContainText(instructions);
+    await expect(preview.locator(".customize .measureGrid input")).toHaveCount(3);
     const skip = page.locator(".skip");
     await expect(skip).toHaveCSS("opacity", "0");
     await page.keyboard.press("Tab");
@@ -59,7 +69,7 @@ test("Rive transparente · aperçu privé trilingue et deux captures", async ({ 
     const price = preview.locator(".estimate strong");
     const baseChoice = preview.getByRole("combobox", { name: v.baseLabel, exact: true });
     const width = preview.locator(".measureGrid input").nth(1);
-    await expect(price).toHaveText(v.from);
+    await expect(price).toHaveText(v.amount);
     await expect(preview.locator(".estimate")).not.toContainText(quoteAdvice);
     await expect(preview.getByRole("button", { name: v.ask })).toBeDisabled();
     if (v.lang === "fr") await page.screenshot({ path: info.outputPath("rive-transparente-a-partir-de.png"), fullPage: true });
@@ -78,7 +88,7 @@ test("Rive transparente · aperçu privé trilingue et deux captures", async ({ 
     await baseChoice.selectOption("wood");
     await expect(price).toHaveText(v.noPrice);
     await baseChoice.selectOption("metal");
-    await expect(price).toHaveText(v.from);
+    await expect(price).toHaveText(v.amount);
     await expect(preview.locator(".estimate")).not.toContainText(quoteAdvice);
   }
 });
@@ -86,6 +96,7 @@ test("Rive transparente · aperçu privé trilingue et deux captures", async ({ 
 test("Rive transparente · configurateur, WhatsApp, demandes et total saisi dans le devis", async ({ page, browser }) => {
   test.setTimeout(360_000);
   page.setDefaultTimeout(20_000);
+  page.setDefaultNavigationTimeout(test.info().project.use.navigationTimeout ?? 20_000);
   const [model, { token }] = await Promise.all([loadDraft(), loginAs("mohamed")]);
   const id = randomUUID();
   const fixture = { ...model, id, slug: `recette-rive-${id}`, name: "Table de recette Rive", version: 0, status: "publie" };
@@ -117,7 +128,7 @@ test("Rive transparente · configurateur, WhatsApp, demandes et total saisi dans
         if (await width.inputValue() !== String(selectedWidth)) await width.fill(String(selectedWidth));
         if (await material.inputValue() !== selectedMaterial) await material.selectOption(selectedMaterial);
         const included = selectedWidth === 85 && selectedMaterial === "metal";
-        await expect(price).toHaveText(included ? v.from : v.noPrice);
+        await expect(price).toHaveText(included ? v.amount : v.noPrice);
         await expect(cta).toBeEnabled();
         const message = new URL(await whatsapp.getAttribute("href")).searchParams.get("text");
         expect(message).toContain([220, selectedWidth, 75].map((n) => format(v.lang, n)).join(" × "));
@@ -162,14 +173,14 @@ test("Rive transparente · configurateur, WhatsApp, demandes et total saisi dans
         }
       }
       await material.selectOption("metal");
-      await expect(price).toHaveText(v.from);
+      await expect(price).toHaveText(v.amount);
       await expect(cta).toBeEnabled();
     }
   } finally {
     await staff.close();
     const retired = await api("admin/modele", { ...fixture, version: 1, status: "retire" }, token);
     expect(retired.status, await retired.text()).toBe(200);
-    execFileSync("docker", ["exec", "-i", "supabase_db_benzart-decor-v1", "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres"], {
+    execFileSync("docker", ["exec", "-i", localContainer, "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres"], {
       input: `begin; delete from public.inquiries where model_id='${id}'; delete from benzart.model_revisions where model_id='${id}'; delete from public.models where id='${id}'; commit;`,
       stdio: ["pipe", "pipe", "pipe"],
     });

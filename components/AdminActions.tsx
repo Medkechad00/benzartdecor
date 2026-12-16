@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LogOut } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
@@ -111,9 +111,12 @@ export function Login() {
   </>;
 }
 export function Logout() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { setReady(true); }, []);
   return (
     <button
       className="quiet"
+      disabled={!ready}
       onClick={async () => {
         await post("deconnexion", {});
         location.replace("/dashboard/connexion/");
@@ -225,7 +228,7 @@ export function Contacts({ settings: s }: { settings: Settings }) {
     </form>
   );
 }
-export function Manual({ phone }: { phone: string }) {
+export function Manual({ phone, whatsappPilot = false }: { phone: string; whatsappPilot?: boolean }) {
   const key = useRef("");
   const [msg, set] = useState(""),
     [busy, lock] = useState(false),
@@ -267,6 +270,12 @@ export function Manual({ phone }: { phone: string }) {
         Projet reçu sur WhatsApp
         <textarea required name="note" maxLength={1500} />
       </label>
+      {whatsappPilot && <>
+        <label>Langue du devis<select name="language" defaultValue="fr">
+          <option value="fr">Français</option><option value="ar">العربية</option><option value="en">English</option>
+        </select></label>
+        <label>Dimensions convenues (facultatif)<input name="measurements" maxLength={200} dir="auto" /></label>
+      </>}
       <button className="btn yellow" disabled={busy}>
         Créer un projet distinct
       </button>

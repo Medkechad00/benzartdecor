@@ -1,5 +1,7 @@
 # Benzart Decor
 
+Le [candidat Vercel Next.js natif](docs/CANDIDAT-VERCEL-NEXT.md) consigne les réglages Preview/Production et l'état de la recette locale.
+
 Site public de l’atelier de Marrakech en français, anglais et arabe, avec espace privé pour Mohamed et Mehdi. Le [tableau des routes, les captures et la recette trilingue](docs/REVUE-SITE-TRILINGUE.md) accompagnent cette version. Les pages et vérifications V3 sont réunies dans la [revue éditoriale](docs/REVUE-V3.md). Le site utilise Next.js App Router, TypeScript, Tailwind, Supabase PostgreSQL, Auth et Storage. Le catalogue de revue contient sept modèles, des photos de Benzart et des prix fictifs en MAD.
 
 ## Lancer la revue locale

@@ -1,5 +1,8 @@
+import { StickyPanel } from "./PublicScroll";
 import nav from "@/lib/nav-copy.json";
-import { settings } from "@/lib/db";
+import { settings, origin } from "@/lib/db";
+import { recipeWhatsAppPilot } from "@/lib/recipe-whatsapp";
+import { RecipeProjectRequest } from "./RecipeJourney";
 import { paths, type Language } from "@/lib/languages";
 import { publicPageCopy } from "@/lib/public-page-copy";
 import { legalCopy } from "@/lib/legal-copy";
@@ -38,6 +41,7 @@ export async function ContactPage({ lang = "fr" }: { lang?: Language }) {
               <li>
                 <h2>{chat.title}</h2>
                 <p>{chat.text}</p>
+                <RecipeProjectRequest enabled={recipeWhatsAppPilot()} phone={whatsapp} lang={lang} pageUrl={origin + routes.contact}>
                 <WhatsApp
                   primary
                   phone={whatsapp}
@@ -46,6 +50,7 @@ export async function ContactPage({ lang = "fr" }: { lang?: Language }) {
                 >
                   {chat.action}
                 </WhatsApp>
+                </RecipeProjectRequest>
               </li>
               <li>
                 <h2>{call.title}</h2>
@@ -114,10 +119,10 @@ export async function PolicyPage({ lang = "fr", id }: { lang?: Language; id: Pol
         <p className="sectionLead">{copy.intro}</p>
       </header>
       <div className="policyLayout">
-        <nav className="policyNav" aria-labelledby="policy-contents">
+        <StickyPanel as="nav" className="policyNav" labelledBy="policy-contents">
           <p id="policy-contents">{contents[lang]}</p>
           <ul>{copy.sections.map(section => <li key={section.id}><EditorialLink href={"#" + section.id} lang={lang} direction="end">{section.title}</EditorialLink></li>)}</ul>
-        </nav>
+        </StickyPanel>
         <div className="policySections">
           {copy.sections.map(section => <section id={section.id} key={section.id}>
             <SectionTitle>{section.title}</SectionTitle>

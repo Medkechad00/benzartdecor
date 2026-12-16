@@ -52,7 +52,8 @@ async function send(job: Job) {
   if (!r.ok) throw Error("Email provider");
   return (await r.json()).id;
 }
-export async function runMaintenance() {
+// Envoie les alertes échues. Appelé juste après une demande et par le passage planifié.
+export async function sendAlerts() {
   const client = internal("worker");
   const { data, error } = await client.rpc("claim_alerts", { p_batch: batchSize });
   if (error) throw error;
@@ -81,6 +82,11 @@ export async function runMaintenance() {
       .eq("lease_token", job.lease);
     if (r.error) throw r.error;
   }
+  return { sent, retry };
+}
+export async function runMaintenance() {
+  const client = internal("worker");
+  const { sent, retry } = await sendAlerts();
   // Signed Storage upload authorizations can outlive the 15-minute attachment window.
   const stale = await client
     .from("inspiration_images")

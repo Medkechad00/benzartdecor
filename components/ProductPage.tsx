@@ -1,4 +1,4 @@
-import { settings, live } from "@/lib/db";
+import { settings, live, origin } from "@/lib/db";
 import { estimate, isDuoPartner, type Model } from "@/lib/domain";
 import { collectionId, paths, translationReady, type Language } from "@/lib/languages";
 import nav from "@/lib/nav-copy.json";
@@ -9,6 +9,8 @@ import { EditorialLink } from "./EditorialLink";
 import { PurchaseFaqs } from "./PurchaseFaqs";
 import { orderConditions } from "@/lib/order-content-data";
 import { conditionText } from "@/lib/order-content";
+import { ModelStory } from "./ModelStory";
+import { recipeWhatsAppPilot } from "@/lib/recipe-whatsapp";
 
 export async function ProductPage({ model, models, lang = "fr" }: {
   model: Model;
@@ -34,17 +36,20 @@ export async function ProductPage({ model, models, lang = "fr" }: {
         estimateDeliveryLabel={terms.estimateLabel[lang]}
         moroccoTiming={conditionText("{{moroccoTiming}}", lang, terms)}
         questions={<div className="productQuestions">
-          <PurchaseFaqs lang={lang} journey="product" startingOffer={model.config.startingOffer && (model.config.startingOffer.deliveryScope ?? "standard")} />
+          <PurchaseFaqs lang={lang} journey="product" startingOffer={!recipeWhatsAppPilot() && model.config.startingOffer ? (model.config.startingOffer.deliveryScope ?? "standard") : undefined} />
           <EditorialLink href={p[category]} lang={lang} className="productBack">{copy.backAction} · {nav[lang][category]}</EditorialLink>
         </div>}
         duo={models.find((item) => isDuoPartner(model, item)) ?? null}
         initial={estimate(model, { id: model.id, dims: reference, finish, duo: false }, live)}
+        siteOrigin={origin}
+        whatsappPilot={recipeWhatsAppPilot()}
       />
+      <ModelStory model={model} lang={lang} />
       {suggestions.length > 0 && (
         <section className="productRelated">
           <SectionTitle>{copy.relatedTitle}</SectionTitle>
           <div className="modelGrid reviewCardGrid">
-            {suggestions.map((item) => <ModelReviewCard key={item.id} m={item} lang={lang} />)}
+            {suggestions.map((item) => <ModelReviewCard key={item.id} m={item} lang={lang} deferUntilCritical />)}
           </div>
         </section>
       )}

@@ -66,7 +66,7 @@ test("Recette mobile · tarif au seuil, hors plage, WhatsApp, demande et PDF", a
     });
     await context.addCookies([{ name: "bd-access", value: admin.token, url: base }]);
     await page.goto("/dashboard/demandes/" + ref + "/");
-    const facts = page.locator(".deskFacts");
+    const facts = page.locator(".facts");
     await expect(page.locator("main h1")).toHaveText(model.name);
     await expect(facts).toContainText("EN");
     await expect(facts).toContainText("240 × 100 × 75 cm");
@@ -103,7 +103,7 @@ test("Recette mobile · tarif au seuil, hors plage, WhatsApp, demande et PDF", a
     const noPrice = ok(await service.from("inquiries").select("language,snapshot").eq("reference", noPriceRef).single());
     expect(noPrice).toMatchObject({ language: "fr", snapshot: { price: null, currency: "MAD", deliveryIncluded: false } });
     await page.goto("/dashboard/demandes/" + noPriceRef + "/");
-    await expect(page.locator(".deskFacts")).toContainText("Sur devis · hors livraison");
+    await expect(page.locator(".facts")).toContainText("Sur devis · hors livraison");
     await page.getByRole("link", { name: "Préparer le devis PDF" }).click();
     await expect(paper).toContainText(/devis/i);
     await expect(paper).not.toContainText(/\b0 MAD\b/);

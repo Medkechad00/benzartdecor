@@ -62,6 +62,7 @@ test("Stockage catalogue · trois envois, ordre, brouillon privé et retrait", a
     expect(await page.locator(".editPhoto img").evaluateAll(images => images.map(image => new URL(image.src).searchParams.get("path")))).toEqual(ordered);
     await expect(page.locator(".editPhoto").first().getByLabel("Texte alternatif")).toHaveValue("Photo de recette 3");
     expect((await read()).config.images.map(photo => photo.path)).toEqual(ordered);
+    expect((await read()).status).toBe("brouillon");
     for (const path of ordered) await verifyPrivate(path);
     expect((await request.get(base + permalink)).status()).toBe(404);
     expect((await context.request.get(base + "/api/admin/media/?path=" + ordered[0])).status()).toBe(200);
@@ -81,8 +82,7 @@ test("Stockage catalogue · trois envois, ordre, brouillon privé et retrait", a
     expect((await request.get(base + permalink)).status()).toBe(404);
     expect(await (await request.get(base + "/sitemap.xml")).text()).not.toContain(permalink);
     for (const path of ordered) await verifyPrivate(path);
-    const rive = ok(await service.from("models").select("status").in("slug", ["rive-transparente-brouillon", "rive-transparente-preparation"]).eq("status", "brouillon").limit(1).single());
-    expect(rive.status).toBe("brouillon");
+    expect((await read()).status).toBe("retire");
     console.log("3 photos réencodées via le dashboard, ordre 3/1/2 persistant, accès anonyme refusé au brouillon et après retrait.");
   } finally {
     execFileSync("docker", ["exec", "-i", localContainer, "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres"], {

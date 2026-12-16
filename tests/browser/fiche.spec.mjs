@@ -137,7 +137,7 @@ test("Duo validé en gestion, estimation, mémorisation et retrait", async ({ pa
     await save(b);
     await page.reload();
     await expect(duoOption(page)).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Demander un devis pour ces dimensions" })).toBeEnabled();
+    await expect(page.locator(".productRequestAction")).toBeEnabled();
     expect((await api("demande", { ...request, key: randomUUID() })).status).toBe(409);
     const intake = client(undefined, process.env.INTAKE_JWT);
     const stale = await intake.rpc("submit_inquiry", {

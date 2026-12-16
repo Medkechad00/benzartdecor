@@ -1,3 +1,4 @@
+import { submitCatalogue } from "../catalogue-request.mjs";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
@@ -54,11 +55,7 @@ test("Recette mobile · tarif au seuil, hors plage, WhatsApp, demande et PDF", a
     expect(message).toMatch(/demo/i);
     expect(ok(await service.from("inquiries").select("id").eq("model_id", id))).toHaveLength(0);
 
-    await request.click();
-    await page.locator("input[name=phone]").fill("+12025550129");
-    await page.locator("textarea[name=note]").fill("Recette locale · au seuil");
-    await page.locator(".inquirySubmit").click();
-    const ref = await page.locator(".inquirySuccess strong").innerText();
+    const ref = await submitCatalogue({id,dims:{longueur:240,largeur:100,hauteur:75},finish,duo:false},{phone:"+12025550129",note:"Recette locale API au seuil",language:"en"});
     const record = ok(await service.from("inquiries").select("id,model_id,language,snapshot").eq("reference", ref).single());
     expect(record).toMatchObject({
       model_id: id, language: "en", snapshot: {
@@ -69,7 +66,7 @@ test("Recette mobile · tarif au seuil, hors plage, WhatsApp, demande et PDF", a
     });
     await context.addCookies([{ name: "bd-access", value: admin.token, url: base }]);
     await page.goto("/dashboard/demandes/" + ref + "/");
-    const facts = page.locator(".facts");
+    const facts = page.locator(".deskFacts");
     await expect(page.locator("main h1")).toHaveText(model.name);
     await expect(facts).toContainText("EN");
     await expect(facts).toContainText("240 × 100 × 75 cm");
@@ -102,15 +99,11 @@ test("Recette mobile · tarif au seuil, hors plage, WhatsApp, demande et PDF", a
     const withoutAmount = new URL(await whatsapp.getAttribute("href")).searchParams.get("text");
     expect(withoutAmount).toContain("sur devis");
     expect(withoutAmount).not.toContain("MAD");
-    await request.click();
-    await page.locator("input[name=phone]").fill("+12025550130");
-    await page.locator("textarea[name=note]").fill("Recette locale · sur devis");
-    await page.locator(".inquirySubmit").click();
-    const noPriceRef = await page.locator(".inquirySuccess strong").innerText();
+    const noPriceRef = await submitCatalogue({id,dims:{longueur:240,largeur:100,hauteur:75},finish,duo:false},{phone:"+12025550130",note:"Recette locale API sans tarif"});
     const noPrice = ok(await service.from("inquiries").select("language,snapshot").eq("reference", noPriceRef).single());
     expect(noPrice).toMatchObject({ language: "fr", snapshot: { price: null, currency: "MAD", deliveryIncluded: false } });
     await page.goto("/dashboard/demandes/" + noPriceRef + "/");
-    await expect(page.locator(".facts")).toContainText("Sur devis · hors livraison");
+    await expect(page.locator(".deskFacts")).toContainText("Sur devis · hors livraison");
     await page.getByRole("link", { name: "Préparer le devis PDF" }).click();
     await expect(paper).toContainText(/devis/i);
     await expect(paper).not.toContainText(/\b0 MAD\b/);

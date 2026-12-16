@@ -1,5 +1,5 @@
 import { PublicLayout } from "@/components/PublicLayout";
-export { metadata } from "@/components/Document";
+export { metadata, viewport } from "@/components/Document";
 export default async function Layout({ children, params }: {
   children: React.ReactNode; params: Promise<{ segments?: string[] }>;
 }) {

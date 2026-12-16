@@ -108,7 +108,7 @@ export function ModelEditor({
   }
   return (
     <form
-      className="editor"
+      className="editor deskModelEditor"
       onSubmit={async (e) => {
         e.preventDefault();
         if (busy) return;

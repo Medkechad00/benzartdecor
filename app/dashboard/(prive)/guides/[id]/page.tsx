@@ -26,9 +26,9 @@ export default async function Page({ params, searchParams }: Props) {
   const draft = row ? guideContentSchema.parse(row.draft) : blankGuide;
   return <>
     <a className="deskBack" href="/dashboard/guides/">← Retour aux guides</a>
-    <DeskTitle eyebrow="Guides" title={row ? draft.title || "Guide sans titre" : "Nouvelle traduction"} />
+    <DeskTitle title={row ? draft.title || "Guide sans titre" : "Nouvelle traduction"} language={row && draft.title ? language : undefined} />
     <nav aria-label="Traductions du guide" className="deskEditorNav guideTabs">
-      {languages.map((lang) => <a key={lang} href={`?lang=${lang}`} aria-current={lang === language ? "page" : undefined}>{languageNames[lang]}</a>)}
+      {languages.map((lang) => <a key={lang} lang={lang} href={`?lang=${lang}`} aria-current={lang === language ? "page" : undefined}>{languageNames[lang]}</a>)}
     </nav>
     <GuideEditor key={id + language} id={id} language={language} draft={draft} models={models.data} initial={{
       version: row?.version ?? 0, slug: row?.slug ?? "", locked: row?.slug_locked ?? false,

@@ -55,6 +55,12 @@ export const quoteFieldsSchema = z.object({
 });
 export type QuoteFields = z.infer<typeof quoteFieldsSchema>;
 
+export function quoteAmounts({ tableCents, deliveryCents }: QuoteFields, depositBasisPoints: number) {
+  const total = tableCents !== null && deliveryCents !== null ? tableCents + deliveryCents : null;
+  const deposit = total === null ? null : Math.round(total * depositBasisPoints / 10000);
+  return { total, deposit, balance: total === null || deposit === null ? null : total - deposit };
+}
+
 export const quotePaperSchema = z.object({
   lang: z.enum(languages),
   reference: z.string(),

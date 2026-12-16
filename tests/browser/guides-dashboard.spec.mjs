@@ -167,7 +167,7 @@ test("Guides B · créer un guide FR supplémentaire, le mettre en avant et le d
     await expect(publicPage.getByRole("link", { name: "Voir la livraison" })).toHaveAttribute("href", "/livraison/");
     const chapter = publicPage.locator("#section-1");
     await expect(chapter.getByRole("img", { name: "Table ronde dans le salon de recette" })).toBeVisible();
-    await expect(chapter.getByRole("link", { name: "Voir le modèle " + coffee.name })).toHaveAttribute("href", "/tables-basses/ronde-fumee/");
+    await expect(chapter.getByRole("link", { name: "Voir ce modèle " + coffee.name })).toHaveAttribute("href", "/tables-basses/ronde-fumee/");
     expect((await visitor.request.get("/media/" + image + "?guide=1")).status()).toBe(200);
     await expect(publicPage).toHaveTitle(/Préparer la livraison d’une table · Recette/);
     await expect(publicPage.locator("link[rel=canonical]")).toHaveAttribute("href", site + url);
@@ -194,8 +194,8 @@ test("Guides B · créer un guide FR supplémentaire, le mettre en avant et le d
     await expect(page.getByRole("spinbutton", { name: `Rang · ${title}`, exact: true })).toHaveValue("5");
     await expect(page.getByLabel("Accueil · premier guide")).toHaveValue(id);
     await publicPage.goto("/guides/");
-    await expect(publicPage.locator(".guideCard").first().getByRole("heading")).toHaveText(title);
-    await expect(publicPage.locator(".guideCard")).toHaveCount(beforeCount + 1);
+    await expect(publicPage.locator(".guideIndex .folioCard").first().getByRole("heading")).toHaveText(title);
+    await expect(publicPage.locator(".guideIndex .folioCard")).toHaveCount(beforeCount + 1);
     if (process.env.GUIDE_CAPTURES === "1") {
       await page.evaluate(() => {
         document.activeElement?.blur();

@@ -83,22 +83,21 @@ test("Ronde fumée · diamètre 85, guide, confirmation et devis anglais", async
   await expect(page.locator(".quotePaper")).toHaveAttribute("lang", "en");
   await expect(page.locator(".quotePaper")).toContainText("Smoky resin");
 });
-test("Guide EN → AR : retour au modèle avant hydratation, bundles React bloqués", async ({ page }) => {
+test("Guide EN → AR : retour au modèle choisi", async ({ page }) => {
   const { token } = await loginAs("mohamed");
   fixtures = await demoCatalogue(["ronde-fumee"], token);
   const slug = fixtures.models[0].slug;
-  let blocked = 0;
-  await page.route(/\/_next\/static\/.*\.js(?:\?|$)/, (route) => { blocked++; return route.abort(); });
-  await page.goto("/en/coffee-tables/" + slug + "/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("#bd-guide-navigation")).toHaveCount(1);
+  await page.goto("/en/coffee-tables/" + slug + "/");
+  // No inline bootstrap script any more: the product page stores its origin
+  // on click and ReturnGuide (client component) rewrites the link after hydration.
+  await expect(page.locator("#bd-guide-navigation")).toHaveCount(0);
   await page.locator(".guideLink").click();
   await expect(page).toHaveURL(base + "/en/guides/coffee-table-dimensions/");
   await switchTo(page, "ar", "/ar/adilla/maqasat-tawilat-qahwa/");
-  // No wait for a React effect or for the fallback href to change.
+  await expect(page.locator("a.guideReturn")).toHaveAttribute("href", "/ar/tawilat-qahwa/" + slug + "/");
   await page.locator("a.guideReturn").click();
   await expect(page).toHaveURL(base + "/ar/tawilat-qahwa/" + slug + "/");
   await expect(page.locator("h1")).toHaveText("Ronde fumée");
-  expect(blocked).toBeGreaterThan(0);
 });
 
 test("L’article et la livraison gardent leurs équivalents et le clavier", async ({

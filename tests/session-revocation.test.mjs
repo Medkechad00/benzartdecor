@@ -1,16 +1,20 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';import {TOTP} from 'otpauth';
 import {execFileSync} from 'node:child_process';
 import {client,service,ok,api,base,localContainer} from './local.mjs';
+import {models} from '../supabase/demo/catalogue.mjs';
+import {readFileSync} from 'node:fs';
 
 test('Déconnexion : un jeton AAL2 non expiré perd aussi ses droits SQL/RPC et Storage',async()=>{
- const email='session-'+randomUUID()+'@example.test',password=randomUUID();let user;
+ const email='session-'+randomUUID()+'@example.test',password=randomUUID(),id=randomUUID(),path=id+'.webp';let user,created=false,uploaded=false;
  try{
   user=ok(await service.auth.admin.createUser({email,password,email_confirm:true})).user;
   ok(await service.from('admin_members').insert({user_id:user.id}));
   const db=client();ok(await db.auth.signInWithPassword({email,password}));const factor=ok(await db.auth.mfa.enroll({factorType:'totp'}));
   const session=ok(await db.auth.mfa.challengeAndVerify({factorId:factor.id,code:new TOTP({secret:factor.totp.secret}).generate()}));const token=session.access_token;
-  const privateModel=ok(await service.from('models').select('id,config').eq('status','brouillon').limit(1).single());
-  const path=privateModel.config.images[0].path;
+  const privateModel={...structuredClone(models.find(m=>m.slug==='ronde-fumee')),id,slug:'session-'+id,status:'brouillon',version:0};
+  ok(await service.storage.from('catalogue').upload(path,readFileSync('supabase/demo/photos/ronde-fumee.webp'),{contentType:'image/webp'}));uploaded=true;
+  privateModel.config.images=[{...privateModel.config.images[0],path}];
+  assert.equal((await api('admin/modele',privateModel,token)).status,200);created=true;
   assert.equal(ok(await db.rpc('is_admin')),true);
   assert.equal(ok(await db.from('models').select('id').eq('id',privateModel.id)).length,1);
   assert.ok((await db.storage.from('catalogue').download(path)).error);
@@ -31,5 +35,9 @@ test('Déconnexion : un jeton AAL2 non expiré perd aussi ses droits SQL/RPC et 
   assert.equal((await api('admin/recherche',{phone:'+12025550164'},token)).status,401);
   assert.ok((await client().auth.refreshSession({refresh_token:session.refresh_token})).error);
   console.log('Session révoquée : API, RPC, RLS et médias privés refusés ; renouvellement impossible.');
- }finally{if(user)ok(await service.auth.admin.deleteUser(user.id))}
+ }finally{
+  if(created)execFileSync('docker',['exec',localContainer,'psql','-U','postgres','-v','ON_ERROR_STOP=1','-c',`begin; delete from benzart.model_revisions where model_id='${id}'; delete from public.models where id='${id}'; commit;`],{stdio:['ignore','pipe','pipe']});
+  if(uploaded)ok(await service.storage.from('catalogue').remove([path]));
+  if(user)ok(await service.auth.admin.deleteUser(user.id));
+ }
 });

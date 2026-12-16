@@ -14,7 +14,7 @@ export default async function Page() {
   const models = [...candidates.filter((model) => model.config.images.length), ...candidates.filter((model) => !model.config.images.length)].slice(0, 2);
   const pending = [...(incoming.data ?? []), ...(followUp.data ?? [])].slice(0, 8);
   return <>
-    <DeskTitle eyebrow="Espace privé" title="Bureau de l’atelier" />
+    <DeskTitle title="Bureau de l’atelier" />
     <div className="deskHomeGrid">
       <section className="deskPanel deskInbox" aria-labelledby="a-traiter">
         <header className="deskPanelHead">
@@ -22,6 +22,7 @@ export default async function Page() {
           <a className="textlink" href="/dashboard/demandes/">Toutes les demandes <span aria-hidden="true">↗</span></a>
         </header>
         {pending.length ? <RequestList rows={pending} /> : <EmptyDesk><strong>Aucune demande à traiter</strong><p>Les nouvelles demandes et les devis envoyés apparaîtront ici.</p></EmptyDesk>}
+        {(followUp.data?.length ?? 0) > 0 && <div className="deskPagination"><a className="textlink" href="/dashboard/demandes/?statut=devis">Suivre les devis envoyés</a></div>}
       </section>
       <aside className="deskWorkbench" aria-labelledby="sur-etabli">
         <header className="deskPanelHead">
@@ -29,7 +30,7 @@ export default async function Page() {
         </header>
         {models.length ? <div className="deskWorkbenchModels">{models.map((model) => <ModelCard key={model.id} model={model} compact />)}</div> :
           <EmptyDesk><strong>Aucun modèle enregistré</strong><p>Créez un brouillon pour ajouter une première pièce.</p></EmptyDesk>}
-        <a className="btn dark" href="/dashboard/catalogue/nouveau/">Créer un modèle</a>
+        <a className="btn yellow" href="/dashboard/catalogue/nouveau/">Créer un modèle</a>
       </aside>
     </div>
   </>;

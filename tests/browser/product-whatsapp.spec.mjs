@@ -32,6 +32,7 @@ for (const lang of ["fr", "en", "ar"]) test("WhatsApp unique, ville, destination
   await expect(page.locator(".productInfo form")).toHaveCount(0);
   await expect(page.locator(".estimate strong")).toContainText("MAD");
   await city.fill("طنجة & Paris ? # +");
+  await expect(page.locator(".productActionDock")).toBeHidden();
   const message = await text(page);
   expect(message).toContain(standard.name);
   expect(message).toContain("طنجة & Paris ? # +");
@@ -41,6 +42,7 @@ for (const lang of ["fr", "en", "ar"]) test("WhatsApp unique, ville, destination
   const requests = [];
   page.on("request", r => { if (r.method() === "POST") requests.push(new URL(r.url()).pathname); });
   await context.route("https://wa.me/**", r => r.fulfill({ status: 200, body: "Intercepted locally; no message sent" }));
+  await page.locator("h1").click();
   await action.focus();
   const popup = page.waitForEvent("popup");
   await page.keyboard.press("Enter");
@@ -49,13 +51,20 @@ for (const lang of ["fr", "en", "ar"]) test("WhatsApp unique, ville, destination
   expect(ok(await service.from("inquiries").select("id"))).toEqual(before);
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 740 });
-    await city.scrollIntoViewIfNeeded();
+    await page.locator(".estimate").scrollIntoViewIfNeeded();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    const box = await city.boundingBox(), price = await page.locator(".estimate").boundingBox(), cta = await action.boundingBox();
-    expect(box.y + box.height).toBeLessThanOrEqual(price.y);
-    expect(price.y + price.height).toBeLessThanOrEqual(cta.y);
+    const price = await page.locator(".estimate").boundingBox(), dock = await page.locator(".productActionDock").boundingBox();
+    expect(price.y + price.height).toBeLessThanOrEqual(dock.y);
+    await expect(page.locator(".productActionDock")).toHaveCSS("position", "fixed");
+    await expect(action).toBeVisible();
+    expect(await page.locator(".productRequestAction").count()).toBe(1);
   }
-  await page.screenshot({ path: info.outputPath("inline-" + lang + ".png"), fullPage: true });
+  await page.locator("footer").last().scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  const lastLink = await page.locator("footer a").last().boundingBox();
+  const bottomBar = await page.locator(".productActionDock").boundingBox();
+  expect(lastLink.y + lastLink.height).toBeLessThan(bottomBar.y);
+  await page.screenshot({ path: info.outputPath("sticky-" + lang + ".png"), fullPage: true });
   await page.goto(roots[lang] + offer.slug + "/");
   const destination = page.locator("select").filter({ has: page.locator('option[value="abroad"]') });
   await expect(page.locator(".estimate strong")).toContainText(new Intl.NumberFormat(lang).format(7000));
@@ -67,10 +76,13 @@ for (const lang of ["fr", "en", "ar"]) test("WhatsApp unique, ville, destination
   expect(await text(page)).toContain(autonomousCopy[lang].noPrice);
   await expect(page.locator(".estimate strong")).not.toContainText(new Intl.NumberFormat(lang).format(7000));
   await page.locator(".measureGrid input").first().fill("");
-  await expect(action).toBeDisabled();
+  await expect(action).toBeEnabled();
   await expect(page.locator(".productInfo a[href^='https://wa.me/']")).toHaveCount(0);
+  await page.locator("h1").click();
+  await action.click();
+  await expect(page.locator(".measureGrid input").first()).toBeFocused();
   await page.locator(".measureGrid input").first().fill("0.15");
-  await expect(action).toBeDisabled();
+  await expect(action).toBeEnabled();
   await page.locator(".measureGrid input").first().fill("75");
   await expect(action).toHaveAttribute("href", /wa.me/);
 });

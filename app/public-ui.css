@@ -12,20 +12,21 @@
 }
 .publicSite {
   --display: var(--font);
-  --body: system-ui, "Segoe UI", sans-serif;
-  --arabic: "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
+  --body: var(--display);
+  --arabic: "IBM Plex Sans Arabic", sans-serif;
   --bronze: #91734f;
   --focus: #745900;
   --gutter: clamp(1.25rem, 4.8vw, 4.5rem);
   --space: clamp(3.25rem, 7vw, 6rem);
-  font: 400 1rem/1.6 var(--body);
+  font: 400 1.125rem/1.6 var(--body);
+  font-synthesis: none;
 }
 .publicEnvironmentNotice {
   padding: .25rem var(--gutter);
   border-block-end: 1px solid var(--line);
   color: var(--muted);
   background: var(--wash);
-  font: 400 .75rem/1.5 system-ui, "IBM Plex Sans Arabic", sans-serif;
+  font: 400 .75rem/1.5 var(--body);
 }
 html[dir="rtl"] .publicSite {
   font-family: var(--arabic);
@@ -42,10 +43,10 @@ html[dir="rtl"] .publicSite {
   font-size: 1rem;
 }
 .publicSite.componentReview:lang(ar) .brand {
-  font-family: "Champagne & Limousines", Fahkwang, Arial, sans-serif;
+  font-family: var(--latin);
 }
 .publicSite.componentReview.licensed:lang(ar) .brand {
-  font-family: BenzartWeb, "Champagne & Limousines", Arial, sans-serif;
+  font-family: var(--latin);
 }
 .publicSite.componentReview
   :is(
@@ -492,7 +493,7 @@ summary.faqSummary:focus-visible {
   font: 400 clamp(1.125rem, 1.5vw, 1.35rem)/1.35 var(--display, var(--font));
 }
 :is(.reviewFaqQuestions, [data-faq-journey="product"]):dir(rtl) summary.faqSummary {
-  font-family: var(--arabic, "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif);
+  font-family: var(--arabic);
 }
 :is(.reviewFaqQuestions, [data-faq-journey="product"]) details[open] > summary.faqSummary {
   font-weight: 700;
@@ -503,7 +504,7 @@ summary.faqSummary:focus-visible {
   flex: none;
   inline-size: 1rem;
   block-size: 1rem;
-  font: 400 1.25rem/1 system-ui, sans-serif;
+  font: 400 1.25rem/1 var(--display);
 }
 .faqIndicator::before { content: "+"; }
 details[open] > .faqSummary .faqIndicator::before { content: "−"; }

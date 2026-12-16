@@ -1,4 +1,4 @@
-import type { QuoteFields, QuotePaper } from "@/lib/quote";
+import { quoteAmounts, type QuoteFields, type QuotePaper } from "@/lib/quote";
 const amountFormatters = new Map<QuotePaper["lang"], Intl.NumberFormat>();
 function amountFormatter(lang: QuotePaper["lang"]) {
   let formatter = amountFormatters.get(lang);
@@ -15,8 +15,7 @@ export function PrintableQuote({ paper, fields, date, version }: {
   const money = (cents: number | null) => cents === null ? t[9]
     : amountFormatter(lang).format(cents / 100) + " MAD";
   const { tableCents, deliveryCents } = fields;
-  const total = tableCents !== null && deliveryCents !== null ? tableCents + deliveryCents : null;
-  const deposit = total === null ? null : Math.round(total * paper.depositBasisPoints / 10000);
+  const { total, deposit, balance } = quoteAmounts(fields, paper.depositBasisPoints);
   return <article className="quotePaper" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
     <header>
       <strong>BENZART DECOR</strong>
@@ -36,7 +35,7 @@ export function PrintableQuote({ paper, fields, date, version }: {
     <dl>
       {[
         [t[4], tableCents], [t[5], deliveryCents], [t[6], total], [t[7], deposit],
-        [t[8], total === null || deposit === null ? null : total - deposit],
+        [t[8], balance],
       ].map(([label, cents], index) => <div key={index}>
         <dt>{prose(String(label))}</dt><dd>{cents === null ? t[9] : <bdi dir="ltr">{money(cents as number)}</bdi>}</dd>
       </div>)}

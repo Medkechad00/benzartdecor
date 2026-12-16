@@ -7,7 +7,7 @@
     minmax(0, 7fr) minmax(0, 5fr);
   align-items: start;
   gap: .8rem clamp(1.75rem, 4.2vw, 4rem);
-  font: 400 1rem/1.6 system-ui, "Segoe UI", sans-serif;
+  font: 400 1.125rem/1.6 var(--body);
 }
 .productGrid:dir(rtl) { font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif; }
 .productIdentity { grid-area: identity; min-inline-size: 0; }
@@ -88,12 +88,12 @@
 .productGrid .customize label {
   min-inline-size: 0;
   row-gap: .27rem;
-  font: 600 .875rem/1.35 system-ui, "Segoe UI", sans-serif;
+  font: 400 1rem/1.35 var(--body);
 }
 .productGrid:dir(rtl) .customize label { font-family: inherit; }
 .productGrid .customize :is(input:not([type="checkbox"]), select) {
   padding: .45rem .65rem;
-  font: 400 1rem/1.4 system-ui, "Segoe UI", sans-serif;
+  font: 400 1.125rem/1.4 var(--body);
 }
 .productGrid:dir(rtl) .customize select { font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif; }
 .productGrid .measureGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.45rem, 1.3vw, 1rem); }
@@ -258,3 +258,69 @@ button:is(.productRequestAction, .inquirySubmit):disabled { cursor: wait; opacit
   .projectNext, .projectWorkspace { grid-template-columns: minmax(0, 1fr); }
   .customProjectForm { margin-inline: -.25rem; }
 }
+
+/* Product workspace: real photography and one continuous configuration-to-action path. */
+.productGrid {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 1rem clamp(2rem, 4vw, 4rem);
+}
+.productGrid .productPhoto { aspect-ratio: 4 / 3; }
+.productGrid .productViews { grid-template-columns: 1fr; padding-block-start: 1rem; gap: .75rem; }
+.productGrid .productViews > .thumbs { max-inline-size: 100%; gap: .5rem; }
+.productGrid .thumbs button { border: 1px solid transparent; }
+.productGrid .thumbs button[aria-pressed="true"] { border-color: var(--ink); }
+.productGrid .thumbs img { inline-size: 64px; block-size: 64px; }
+.productGrid .productViews > .photoCaption { font: inherit; color: var(--muted); }
+.productGrid .productIdentity h1 { letter-spacing: -.025em; }
+.productGrid .productIntro { color: var(--ink); font-size: 1.125rem; }
+.productInfo { background: var(--wash); padding: clamp(1.25rem, 2.2vw, 2rem); }
+.productInfo .customize { border: 0; margin: 0; padding: 0; }
+.productGrid .customize h2 { font-size: clamp(1.5rem, 2vw, 2rem); margin-block-end: 1rem; }
+.productGrid .customize :is(input:not([type="checkbox"]), select) { min-block-size: 48px; background-color: var(--paper, #fff); }
+.productGrid .measureGrid { gap: .75rem; }
+.productGrid .productOptions { margin-block-start: 1rem; gap: 1rem; }
+.productGrid .productDeliveryCity { margin-block-start: 1rem; }
+.productGrid .productFixed { font-size: 1rem; }
+.productGrid .estimate { margin-block-start: 1.5rem; padding: .25rem 0 .25rem 1rem; padding-inline: 1rem 0; min-block-size: 5rem; }
+.productGrid .estimate strong { font-size: clamp(1.85rem, 2.6vw, 2.6rem); font-weight: 400; }
+.productGrid .estimate :is(p, small, .productPriceStatus) { font-size: 1rem; line-height: 1.45; }
+.productGrid .productActions { margin-block-start: 1.25rem; }
+.productActions > p { font-size: .95rem; line-height: 1.5; }
+.productActionDock { inline-size: 100%; }
+.productDockEstimate { display: none; }
+.publicSite .productActionDock .productRequestAction { max-inline-size: 100%; white-space: normal; font-size: clamp(1rem, 1.35vw, 1.2rem); }
+.productInfo :is(input, select, button), #product-estimate { scroll-margin-block: 8rem; }
+@media (max-width: 860px) {
+  .productGrid.modelConfiguration, .productGrid.productPreview { grid-template: "identity" "intro" "gallery" "options" "support" / minmax(0, 1fr); gap: 1rem; }
+  .productGrid .productIntro { margin: 0; }
+  .productInfo { padding: 1.25rem; }
+  .productGrid .productPhoto, .productGrid .multiple .productPhoto { aspect-ratio: 4 / 3; }
+  .productGrid .thumbs img { inline-size: 52px; block-size: 52px; }
+  body:has(.modelConfiguration) { padding-block-end: var(--product-action-space, 150px); }
+  html:has(.modelConfiguration) { scroll-padding-block-end: var(--product-action-space, 150px); }
+  .modelConfiguration .productActionDock {
+    position: fixed; z-index: 30; inset-inline: 0; inset-block-end: 0;
+    inline-size: auto; padding: .75rem max(1.25rem, env(safe-area-inset-right)) calc(.75rem + env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+    background: var(--paper, #fff); border-block-start: 1px solid var(--line);
+    display: grid; gap: .5rem;
+  }
+  .modelConfiguration .productDockEstimate { display: block; font-size: 1rem; line-height: 1.35; text-decoration: none; }
+  .publicSite .modelConfiguration .productActionDock .productRequestAction { min-block-size: 48px; display: flex; justify-content: center; align-items: center; text-align: center; inline-size: 100%; font-size: 1.125rem; }
+  .modelConfiguration .productActionDock[data-editing] { visibility: hidden; pointer-events: none; }
+  body:has(.reviewMenu[open]) .productActionDock { visibility: hidden; }
+  .modelConfiguration .productInfo :is(input, select), .modelConfiguration #product-estimate { scroll-margin-block-end: calc(var(--product-action-space, 150px) + 24px); }
+}
+@media (max-width: 360px) {
+  .productInfo { padding: 1rem; }
+  .productGrid .measureGrid { gap: .5rem; }
+  .productGrid .customize :is(input:not([type="checkbox"]), select) { padding-inline: .4rem; }
+}
+.publicSite .productActionDock .productRequestAction {
+  background: var(--yellow); color: var(--ink); padding: .8rem 1rem;
+  display: flex; justify-content: center; align-items: center; min-block-size: 52px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+}
+.publicSite .productActionDock .productRequestAction .publicActionLabel > span { text-decoration: none; }
+.publicSite .productActionDock .productRequestAction:hover { background: #edc72f; transform: none; }
+.publicSite .productActionDock .productRequestAction:focus-visible { box-shadow: inset 0 0 0 3px var(--ink); }
+body:has(dialog[open]) .modelConfiguration .productActionDock { visibility: hidden; }

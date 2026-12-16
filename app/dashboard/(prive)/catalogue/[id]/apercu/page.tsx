@@ -29,11 +29,14 @@ export default async function Page({
   const duo = m.config.duo ? (await catalog()).find((x) => isDuoPartner(m, x)) : null;
   return (
     <>
-      <p className="eyebrow">Aperçu privé · version {m.version}</p>
+      <div className="deskPreviewHead">
+        <a className="deskBack" href={"/dashboard/catalogue/" + id + "/"}>← Modifier le modèle</a>
+        <p>Aperçu privé · version {m.version}</p>
+      </div>
       <nav className="deskEditorNav modelPreviewLanguages" aria-label="Langue de l’aperçu">
         {languages.map((language) => <a key={language} lang={language} href={`?lang=${language}`} aria-current={lang === language ? "page" : undefined}>{names[language]}</a>)}
       </nav>
-      <div lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+      <div className="deskPreview" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
         <Product
           key={lang}
           preview
@@ -47,7 +50,6 @@ export default async function Page({
           initial={estimate(m, { id: m.id, finish: m.config.finish, dims: m.config.reference, duo: false }, live)}
         />
       </div>
-      <a href={"/dashboard/catalogue/" + id + "/"}>Modifier le modèle</a>
     </>
   );
 }

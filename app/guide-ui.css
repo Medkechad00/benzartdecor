@@ -4,6 +4,17 @@
 .guideIndex .pageIntro {
   padding-block-end: clamp(1.5rem, 3.25vw, 3rem);
 }
+/* Title keeps the shared public h1 size (.publicSite h1); only the 22ch cap is lifted. */
+.publicSite .guideIndex .pageIntro h1 {
+  max-inline-size: none;
+}
+.publicSite .guideIndex .pageIntro p {
+  max-inline-size: none;
+}
+.publicSite .guideIndex .pageIntro {
+  border-block-end: 1px solid var(--line);
+  margin-block-end: clamp(2rem, 4vw, 3.5rem);
+}
 .guideCardGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -163,145 +174,7 @@
 .editorialNext > div { max-inline-size: 65ch; min-inline-size: 0; }
 .editorialActions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-block-start: 1.25rem; }
 
-.editorialGuide {
-  --guide-measure: 65ch;
-  --guide-column-gap: clamp(1.5rem, 3.2vw, 3rem);
-  padding-block-start: clamp(1.15rem, 2.5vw, 2.25rem);
-  font: 400 1rem/1.7 system-ui, "Segoe UI", sans-serif;
-}
-.editorialGuide:dir(rtl) { font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif; }
-.editorialGuide .editorialOpening {
-  align-items: start;
-  gap: clamp(1.6rem, 5vw, 4.5rem);
-  margin-block-end: clamp(1.6rem, 3.5vw, 3rem);
-}
-.editorialGuide .editorialOpeningText { margin-inline: 0; }
-.editorialGuide .editorialOpeningText .editorialOpeningCopy {
-  display: grid;
-  grid-template-columns: minmax(0, 59rem) minmax(0, 1fr);
-}
-.editorialGuide[data-text-only] .editorialOpeningText .editorialOpeningCopy {
-  grid-template-columns: minmax(0, var(--guide-measure)) minmax(0, 1fr);
-}
-.editorialGuide .editorialOpeningText :is(.crumb, h1) { grid-column: 1; }
-.editorialGuide .editorialOpeningCopy .crumb {
-  margin-block: 0 clamp(1.2rem, 2.5vw, 2rem);
-  padding-block: 0;
-}
-.publicSite .editorialGuide .editorialOpening h1,
-.editorialGuide .editorialOpening h1 {
-  font-size: clamp(2.55rem, 4.45vw, 4.25rem);
-  line-height: 1.16;
-  max-inline-size: none;
-  overflow-wrap: anywhere;
-}
-.publicSite .editorialGuide:dir(rtl) .editorialOpening h1,
-.editorialGuide:dir(rtl) .editorialOpening h1 {
-  font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif;
-  font-size: clamp(2.1rem, 3.6vw, 3.55rem);
-  line-height: 1.5;
-}
-.editorialGuide .editorialOpening .sectionLead {
-  max-inline-size: var(--guide-measure);
-  margin-block: clamp(.9rem, 2.1vw, 1.5rem) 0;
-  color: var(--ink);
-  font-size: clamp(1rem, 1.35vw, 1.16rem);
-}
-.editorialGuide .editorialOpeningText .sectionLead {
-  grid-column: 1 / -1;
-  max-inline-size: none;
-}
-.editorialGuide .guideOpeningFigure, .editorialGuide .editorialComparisonColumn figure { margin: 0; min-inline-size: 0; }
-.editorialGuide .guideOpeningFigure > .editorialPhoto,
-.editorialGuide .editorialComparisonColumn .editorialPhoto { aspect-ratio: 5 / 4; }
-.editorialGuide .guideModelFigure {
-  padding-block-start: .8rem;
-  color: var(--ink);
-}
-.editorialGuide .guideModelFigure > :is(bdi, .editorialLink) { font-weight: 700; }
-.editorialGuide .editorialModelAction { margin-block-start: .45rem; }
-.editorialGuide .editorialModelAction .editorialModelSpecs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .1rem .85rem;
-  margin-block: 0 .3rem;
-  font-variant-numeric: tabular-nums;
-}
-.editorialGuide .editorialModelAction .editorialOffer { margin-block: 0 .2rem; font-weight: 700; }
-.editorialGuide .editorialComparison {
-  padding-block: clamp(1.4rem, 2.65vw, 2.75rem);
-  margin-block-end: 0;
-  border-block-start: 1px solid var(--line);
-}
-.editorialGuide .sectionTitle { max-inline-size: none; }
-.editorialGuide .editorialComparisonHeader {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  align-items: end;
-  justify-items: start;
-  gap: .75rem 2rem;
-}
-.editorialGuide .editorialComparisonHeader .sectionTitle { grid-column: 1 / -1; }
-.editorialGuide .editorialNote { max-inline-size: none; }
-.editorialGuide .editorialMeasure { margin-block: 0 !important; }
-.editorialGuide .comparisonDimensions {
-  padding: .35rem .7rem;
-  margin-block: 0 !important;
-  border: 0;
-  background: var(--wash);
-}
-.editorialGuide .comparisonDimensions bdi { white-space: nowrap; }
-.editorialGuide .editorialComparisonGrid {
-  margin-block-start: 1.1rem;
-  column-gap: var(--guide-column-gap);
-  row-gap: .55rem;
-}
-.editorialGuide .editorialComparisonColumn {
-  display: grid;
-  grid-template-rows: subgrid;
-  grid-row: span 6;
-  align-items: start;
-}
-.editorialGuide .editorialComparisonColumn figure {
-  display: grid;
-  grid-template-rows: subgrid;
-  grid-row: 1 / span 2;
-}
-.editorialGuide .editorialComparisonColumn figcaption { margin: 0; line-height: 1.5; }
-.editorialGuide .editorialComparisonColumn h3 { grid-row: 3; margin-block: .25rem 0; }
-.editorialGuide .editorialComparisonColumn > p { grid-row: 4; margin-block-end: 0; }
-.editorialGuide .editorialComparisonFacts { grid-row: 5; }
-.editorialGuide .editorialComparisonFacts .editorialModelAction,
-.editorialGuide .editorialComparisonAction { margin: 0; }
-.editorialGuide .editorialComparisonAction { grid-row: 6; }
-.editorialGuide .editorialChapter, .editorialGuide .editorialNext {
-  display: block;
-  margin-inline: 0;
-  padding-block: clamp(1.3rem, 2.4vw, 2.25rem);
-}
-.editorialGuide .editorialChapter { max-inline-size: var(--guide-measure); }
-.editorialGuide .editorialChapterCopy,
-.editorialGuide .editorialNext > div { margin-block-start: .9rem; }
-.editorialGuide .editorialChapterMedia {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: var(--guide-column-gap);
-  max-inline-size: none;
-}
-.editorialGuide .editorialChapterMedia .editorialChapterCopy { margin: 0; }
-.editorialGuide .editorialChapterMedia h2 { margin-block-end: .85rem; }
-.editorialGuide .editorialNext { margin-block-start: 0; padding-block-end: 0; }
-.editorialGuide .editorialNext > div { max-inline-size: none; }
-.editorialGuide .editorialNext > .editorialClosingAdvice { margin-block: 0 1rem; }
-.editorialGuide .editorialClosingAdvice .sectionTitle { margin-block-end: .55rem; }
-.editorialGuide .editorialDecisionTitle + div { margin-block-start: .55rem; }
-.editorialGuide .editorialActions { margin-block-start: .5rem; }
-.editorialGuide .guideReturn { margin: 0; }
-.editorialGuide .guideModelName { display: inline-block; max-inline-size: 100%; overflow-wrap: anywhere; }
-
-.adminContent .editorialGuide .sectionHighlight {
+.adminContent .guideArticle .sectionHighlight {
   background: var(--yellow);
   color: var(--ink);
   padding-inline: .11em;
@@ -334,19 +207,6 @@
   .editorialChapter { gap: 1.25rem; }
   .editorialNext { gap: 1.25rem; }
   .editorialActions { align-items: start; flex-direction: column; }
-  .editorialGuide .editorialOpening { gap: 1.25rem; }
-  .publicSite .editorialGuide .editorialOpening h1,
-  .editorialGuide .editorialOpening h1 { font-size: clamp(2.15rem, 8.55vw, 3.65rem); }
-  .publicSite .editorialGuide:dir(rtl) .editorialOpening h1,
-  .editorialGuide:dir(rtl) .editorialOpening h1 { font-size: clamp(1.95rem, 7.35vw, 3.25rem); }
-  .editorialGuide .editorialChapterMedia { grid-template-columns: minmax(0, 1fr); }
-  .editorialGuide .editorialComparisonHeader { grid-template-columns: minmax(0, 1fr); }
-  .editorialGuide .editorialComparisonGrid { row-gap: 2.5rem; }
-  .editorialGuide .editorialComparisonColumn,
-  .editorialGuide .editorialComparisonColumn figure { display: block; grid-row: auto; }
-  .editorialGuide .editorialComparisonColumn figcaption { margin-block-start: .55rem; }
-  .editorialGuide .editorialComparisonColumn h3 { margin-block: .85rem .4rem; }
-  .editorialGuide .editorialComparisonFacts { margin-block-start: .4rem; }
   .workshopOpeningPhoto { aspect-ratio: 4 / 5; }
   .workshopMaterial, .workshopFinished { gap: 1.5rem; }
   .workshopFinished > .editorialPhoto { grid-row: 2; }
@@ -369,4 +229,454 @@
   .guideOpeningPhoto {
     aspect-ratio: 16 / 11;
   }
+}
+
+/* Guides listing · "Folio" grid (listing only; see components/GuideFolio.tsx).
+   12 columns on desktop, a lead card then threes; 2 per row on tablet; 1 on phones.
+   White ground, hairlines and photography only. Motion: transform only. */
+.folioGrid {
+  --folio-gap: clamp(1.25rem, 2.6vw, 2.5rem);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--folio-gap);
+  row-gap: clamp(2.75rem, 5.5vw, 5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.folioItem {
+  grid-column: span 12;
+  min-inline-size: 0;
+}
+.folioCard {
+  display: grid;
+  align-content: start;
+  gap: clamp(1rem, 1.6vw, 1.4rem);
+  block-size: 100%;
+  color: var(--ink);
+  text-decoration: none;
+}
+.folioCard:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 6px;
+}
+.folioMedia {
+  position: relative;
+  overflow: clip;
+  aspect-ratio: 4 / 3;
+  background: var(--paper);
+}
+.folioMedia img {
+  object-fit: cover;
+  object-position: var(--guide-focus, 50% 50%);
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.folioMediaEmpty {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+}
+.folioMediaEmpty .folioMark {
+  inline-size: clamp(56px, 6vw, 84px);
+  block-size: auto;
+}
+/* Cards in one row share a height: the text block fills the card and its link
+   sits on the bottom edge, so every link in a row lines up. */
+.folioCard { grid-template-rows: auto 1fr; }
+.folioText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-inline-size: 0;
+}
+.folioText > .folioAction { margin-block-start: auto; }
+/* Visual clamp only: the full title and summary stay in the DOM, and the
+   card link is named by the full title (aria-labelledby). */
+.publicSite .folioTitle,
+.folioText > p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.publicSite .folioTitle { -webkit-line-clamp: 3; line-clamp: 3; }
+.publicSite .folioItem[data-desk="lead"] .folioTitle { -webkit-line-clamp: 4; line-clamp: 4; }
+.folioText > p { -webkit-line-clamp: 3; line-clamp: 3; }
+.publicSite .folioTitle {
+  margin: 0;
+  max-inline-size: 32ch;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.folioText > p {
+  margin: 0;
+  max-inline-size: 62ch;
+  color: var(--muted);
+}
+.folioAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  inline-size: fit-content;
+  min-block-size: 44px;
+  font-weight: 700;
+}
+.folioAction > span {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.27em;
+}
+.folioAction svg {
+  transition: transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (hover: hover) {
+  .folioCard:hover .folioMedia img {
+    transform: scale(1.03);
+  }
+  .folioCard:hover .folioAction svg {
+    transform: translate(3px, -3px);
+  }
+  .folioCard:dir(rtl):hover .folioAction svg {
+    transform: translate(-3px, -3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folioMedia img,
+  .folioAction svg {
+    transition: none;
+  }
+  .folioCard:hover .folioMedia img,
+  .folioCard:hover .folioAction svg {
+    transform: none;
+  }
+}
+
+/* Tablet: lead full width, then pairs; an odd leftover becomes a wide row card. */
+@media (min-width: 640px) {
+  .folioItem[data-tab="half"] {
+    grid-column: span 6;
+  }
+  .folioItem[data-tab="half"] .folioMedia {
+    aspect-ratio: 3 / 2;
+  }
+  .folioItem[data-tab="lead"] .folioMedia {
+    aspect-ratio: 16 / 9;
+  }
+  .folioItem[data-tab="wide"] .folioCard {
+    grid-template-rows: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--folio-gap);
+    align-items: center;
+  }
+  .folioItem[data-tab="wide"] .folioMedia {
+    aspect-ratio: 3 / 2;
+  }
+  .publicSite .folioItem[data-tab="lead"] .folioTitle {
+    font-size: clamp(1.95rem, 3.04vw, 3rem);
+    line-height: 1.15;
+  }
+}
+
+/* Desktop: lead (8 + 4), rows of three, a closing pair or wide card. */
+@media (min-width: 1024px) {
+  .folioItem[data-desk="trio"] {
+    grid-column: span 4;
+  }
+  .folioItem[data-desk="pair"] {
+    grid-column: span 6;
+  }
+  .folioItem:is([data-desk="trio"], [data-desk="pair"]) .folioCard {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .folioItem[data-desk="lead"],
+  .folioItem[data-desk="wide"] {
+    grid-column: span 12;
+  }
+  .folioItem[data-desk="trio"] .folioMedia,
+  .folioItem[data-desk="wide"] .folioMedia {
+    aspect-ratio: 4 / 3;
+  }
+  .folioItem[data-desk="pair"] .folioMedia {
+    aspect-ratio: 3 / 2;
+  }
+  .folioItem[data-desk="lead"] .folioMedia {
+    aspect-ratio: 16 / 9;
+  }
+  .folioItem:is([data-desk="lead"], [data-desk="wide"]) .folioCard {
+    grid-template-rows: auto;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--folio-gap);
+  }
+  .folioItem[data-desk="lead"] .folioMedia {
+    grid-column: 1 / span 8;
+  }
+  .folioItem[data-desk="lead"] .folioText {
+    grid-column: 9 / span 4;
+    align-self: end;
+  }
+  .folioItem[data-desk="wide"] .folioCard {
+    align-items: center;
+  }
+  .folioItem[data-desk="wide"] .folioMedia {
+    grid-column: 1 / span 4;
+  }
+  .folioItem[data-desk="wide"] .folioText {
+    grid-column: 5 / span 8;
+  }
+}
+
+/* Guide detail · "Planche" (components/EditorialGuide.tsx + GuideToc.tsx).
+   White ground, hairlines, the project fonts. The hero continues the listing's
+   lead card; "Dans ce guide" stays beside the text on desktop. Motion is
+   transform/opacity only and rests under reduced motion. */
+.guideArticle {
+  --ga-gap: clamp(1.25rem, 2.6vw, 2.5rem); /* same value as the listing's --folio-gap */
+  --ga-top: calc(72px + 2rem); /* sticky site header (.mast) + air */
+  --ga-measure: 66ch;
+  --ga-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  padding-block: clamp(1.15rem, 2.5vw, 2.25rem) var(--space);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+.guideArticle:dir(rtl) { font-family: var(--arabic); }
+.guideArticle [id] { scroll-margin-top: var(--ga-top); }
+.guideArticle p { margin-block: 0 1rem; }
+.guideArticle :is(.gaText, .gaLead, .gaEndInner, .gaCompareColumn) :is(p, dd),
+.guideArticle .gaLead,
+.guideArticle .gaTocLabel { color: var(--ink); }
+.guideArticle p:last-child { margin-block-end: 0; }
+.guideArticle .guideModelName { display: inline-block; max-inline-size: 100%; overflow-wrap: anywhere; }
+.guideArticle .editorialPhoto { background: var(--paper); }
+
+/* Hero */
+.gaHero .crumb { margin-block: 0 clamp(1.25rem, 2.5vw, 2rem); padding-block: 0; }
+.gaHeroGrid { display: grid; gap: clamp(1.25rem, 3vw, 2rem); }
+.gaHeroFigure { margin: 0; min-inline-size: 0; }
+.gaHeroFigure > .editorialPhoto { aspect-ratio: 4 / 3; }
+.gaHeroCopy { min-inline-size: 0; }
+.publicSite .guideArticle .gaHero h1 {
+  margin: 0;
+  max-inline-size: none;
+  line-height: 1.16;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.publicSite .guideArticle:dir(rtl) .gaHero h1 { line-height: 1.5; }
+.gaLead {
+  margin-block: clamp(1rem, 2vw, 1.5rem) 0 !important;
+  max-inline-size: var(--ga-measure);
+  font-size: clamp(1.125rem, 1.45vw, 1.3125rem);
+  line-height: 1.6;
+}
+.gaModel { padding-block-start: 0.8rem; font-size: 1rem; }
+.gaModel > :is(bdi, .editorialLink) { font-weight: 700; }
+.guideArticle .editorialModelAction { margin-block-start: 0.45rem; }
+.guideArticle .editorialModelSpecs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.85rem;
+  margin-block: 0 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.guideArticle .editorialOffer { margin-block: 0 0.2rem; font-weight: 700; }
+
+/* Body: "Dans ce guide" + text */
+.gaBody {
+  margin-block-start: clamp(2.5rem, 5vw, 4.5rem);
+  border-block-start: 1px solid var(--line);
+}
+.gaToc { min-inline-size: 0; margin-block: 1.5rem 0.5rem; }
+.gaTocFold { margin: 0; padding: 0; border: 0; }
+@media (max-width: 1023px) {
+  .gaBody:has(.gaToc) { border-block-start: 0; }
+  .gaToc { margin-block-start: 0; }
+}
+.gaTocSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-block-size: 48px;
+  padding-block: 0.5rem;
+  border-block: 1px solid var(--line);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.gaTocSummary::-webkit-details-marker { display: none; }
+.gaTocSummary::after {
+  content: "";
+  inline-size: 0.5em;
+  block-size: 0.5em;
+  margin-block-start: -0.25em;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 200ms var(--ga-ease);
+}
+.gaTocFold[open] .gaTocSummary::after { transform: translateY(0.25em) rotate(-135deg); }
+.gaTocSummary:focus-visible,
+.gaTocList a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.gaTocLabel { display: none; }
+.gaTocRail { position: relative; }
+.gaTocList { margin: 0; padding: 0.5rem 0 0; list-style: none; }
+.gaTocList a {
+  display: block;
+  padding-block: 0.6rem;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.gaTocList a:hover { color: var(--ink); }
+.gaTocList a:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.27em; }
+.gaTocList a[aria-current] { color: var(--ink); font-weight: 700; }
+.gaTocList a[aria-current] span {
+  background: var(--yellow);
+  padding-inline: 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.gaTocProgress { display: none; }
+
+.gaMain { min-inline-size: 0; }
+.gaSection {
+  padding-block: clamp(2rem, 4.2vw, 3.75rem);
+  border-block-start: 1px solid var(--line);
+}
+.gaMain > .gaSection:first-child { border-block-start: 0; }
+.publicSite .guideArticle .gaHeading {
+  margin: 0 0 clamp(0.9rem, 1.6vw, 1.25rem);
+  max-inline-size: none;
+  font-size: clamp(1.6rem, 2.5vw, 2.35rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.publicSite .guideArticle:dir(rtl) .gaHeading { font-size: clamp(1.45rem, 2.1vw, 2rem); line-height: 1.55; }
+/* Full width of the content column. Body size reuses the project's fluid
+   reading size (same clamp as .workshopWords): 17px up to 1214px wide, 21px from 1500px. */
+.gaText,
+.gaNote,
+.gaEndInner,
+.gaCompareColumn > p { max-inline-size: none; font-size: clamp(1.06rem, 1.4vw, 1.3125rem); }
+/* Avoid a lone word on the last line of wide paragraphs. */
+.gaText p, .gaNote, .gaEndInner p, .gaCompareColumn > p { text-wrap: pretty; }
+.guideArticle .editorialFacts dt { font-size: 1.1em; }
+.guideArticle .editorialActions { margin-block-start: 1.25rem; }
+.gaNote { margin-block-start: 1.75rem !important; color: var(--muted); }
+
+/* Breakouts: the comparison and the section photo take the full text area. */
+.gaCompareGrid {
+  display: grid;
+  gap: 2.5rem var(--ga-gap);
+  margin-block-start: clamp(1.5rem, 3vw, 2.25rem);
+}
+.gaCompareColumn { min-inline-size: 0; }
+.gaCompareColumn figure { margin: 0; }
+.gaCompareColumn .editorialPhoto { aspect-ratio: 4 / 3; }
+.gaCompareColumn figcaption { margin-block-start: 0.7rem; color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
+.gaCompareColumn h3 { margin-block: 1rem 0.5rem; }
+.gaFigure { margin: clamp(1.75rem, 3.5vw, 2.75rem) 0 0; }
+.gaFigure > .editorialPhoto { aspect-ratio: 3 / 2; }
+
+/* End of the article */
+.gaEnd {
+  margin-block-start: 0;
+  padding-block-start: clamp(2.5rem, 5vw, 4.5rem);
+  border-block-start: 1px solid var(--line);
+}
+.gaEndInner { max-inline-size: none; }
+.gaEndInner > p { margin-block-end: 0; }
+.gaEnd .guideReturn { margin: 0; }
+.gaRelated {
+  margin-block-start: var(--space);
+  padding-block-start: clamp(2.5rem, 5vw, 4.5rem);
+  border-block-start: 1px solid var(--line);
+}
+.publicSite .guideArticle .gaRelated .gaHeading { margin-block-end: clamp(1.75rem, 3.5vw, 3rem); }
+
+/* Motion */
+@keyframes gaRise { from { opacity: 0.001; transform: translateY(12px); } }
+@keyframes gaSettle { from { transform: scale(1.04); } }
+.gaHeroCopy > * { animation: gaRise 520ms var(--ga-ease) both; }
+.gaHeroCopy > :nth-child(2) { animation-delay: 60ms; }
+.gaHeroFigure .editorialPhoto img { animation: gaSettle 900ms var(--ga-ease) both; }
+.guideArticle[data-motion] [data-reveal] img { transition: transform 700ms var(--ga-ease); }
+.guideArticle[data-motion] [data-reveal]:not(.isIn) img { transform: scale(1.03); }
+@media (prefers-reduced-motion: reduce) {
+  .gaHeroCopy > *,
+  .gaHeroFigure .editorialPhoto img { animation: none; }
+  .gaTocSummary::after { transition: none; }
+}
+
+@media (min-width: 640px) {
+  .gaHeroFigure > .editorialPhoto { aspect-ratio: 3 / 2; }
+  .gaCompareGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Desktop: 12 columns. Hero 7 + 5 like the listing's lead; TOC 1–3, text 4–10,
+   breakouts 4–12; the TOC is sticky inside .gaBody, so it lets go before .gaEnd. */
+@media (min-width: 1024px) {
+  /* One 12-column grid for the article: the hero, the TOC zone (TOC 1–3,
+     content 4–12) and the closing zone (1–12). Grid columns mirror in RTL. */
+  .guideArticle {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--ga-gap);
+    align-content: start;
+  }
+  .guideArticle > * { grid-column: 1 / -1; min-inline-size: 0; }
+  /* The closing zone is the TOC zone's sibling and starts at the same
+     inline-start edge as "Dans ce guide", across the whole container. */
+  .guideArticle > .gaClosing { grid-column: 1 / -1; }
+  .gaHero { display: grid; }
+  .gaHero > * { grid-column: 1 / -1; }
+  .gaHero,
+  .gaHeroGrid,
+  .gaBody {
+    grid-template-columns: subgrid;
+  }
+  .gaHeroMedia .gaHeroGrid { align-items: end; }
+  .publicSite .guideArticle .gaHeroMedia h1 { font-size: clamp(2.15rem, 3.4vw, 3.4rem); }
+  .publicSite .guideArticle:dir(rtl) .gaHeroMedia h1 { font-size: clamp(1.9rem, 2.8vw, 2.8rem); }
+  .gaHeroFigure { grid-column: 1 / span 7; }
+  .gaHeroMedia .gaHeroCopy { grid-column: 8 / span 5; }
+  .gaHeroFigure:has(.gaModel) + .gaHeroCopy { align-self: start; }
+  .gaHeroText .gaHeroCopy { grid-column: 1 / span 10; }
+  .gaHeroText .gaLead { max-inline-size: 64ch; }
+
+  .gaBody { display: grid; }
+  .gaToc { grid-column: 1 / span 3; grid-row: 1; margin: 0; padding-block: clamp(2rem, 4.2vw, 3.75rem); }
+  .gaTocFold {
+    position: sticky;
+    inset-block-start: var(--ga-top);
+    max-block-size: calc(100dvh - var(--ga-top) - 1.5rem);
+    overflow-y: auto;
+  }
+  .gaTocFold::details-content { content-visibility: visible; display: block; }
+  .gaTocSummary { display: none; }
+  .gaTocLabel { display: block; margin: 0 0 0.75rem; font-size: 1rem; font-weight: 700; }
+  .gaTocRail { padding-inline-start: 1.1rem; border-inline-start: 1px solid var(--line); }
+  .gaTocList { padding: 0; }
+  .gaTocList a { padding-block: 0.45rem; }
+  .gaToc[data-live] .gaTocProgress {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -1px;
+    inline-size: 1px;
+    background: var(--ink);
+    transform-origin: top;
+    transform: scaleY(var(--ga-progress, 0));
+  }
+  .gaMain { grid-column: 4 / span 9; grid-row: 1; }
+  .gaBody[data-toc="off"] .gaMain { grid-column: 1 / -1; }
+
 }

@@ -121,7 +121,7 @@ test("Conditions · délai FR/EN/AR, calcul et réimpression de V1", async ({ br
     await publicPage.goto("/tables-a-manger/bords-naturels/");
     await expect(publicPage.locator(".estimate")).toContainText("frais de livraison en supplément");
     await publicPage.goto("/tables-a-manger/rive-transparente/");
-    await expect(publicPage.locator(".estimate")).toContainText("Livraison comprise");
+    await expect(publicPage.locator(".estimate")).toContainText(/livraison comprise/i);
     await page.goto(path + "?version=1");
     await expect(paper).toHaveText(v1, { useInnerText: true });
     await page.pdf({ path: info.outputPath("devis-v1-reimprime.pdf"), format: "A4", preferCSSPageSize: true });

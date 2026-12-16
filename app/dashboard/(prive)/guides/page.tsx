@@ -5,6 +5,7 @@ import { guideContentSchema } from "@/lib/guide-content";
 import { languages } from "@/lib/languages";
 import { createGuide } from "./actions";
 import { GuidePlacements, GuidePosition } from "./settings";
+import { Plus } from "lucide-react";
 import "./guides.css";
 
 export default async function Page() {
@@ -27,7 +28,7 @@ export default async function Page() {
     ["home_first", "Accueil 1"], ["home_second", "Accueil 2"], ["dining", "Tables à manger"], ["coffee", "Tables basses"],
   ] as const;
   return <>
-    <DeskTitle title="Guides" action={<form action={createGuide}><button className="btn dark">Créer un guide</button></form>} />
+    <DeskTitle title="Guides" action={<form action={createGuide}><button className="btn yellow"><Plus size={18} aria-hidden="true" /> Créer un guide</button></form>} />
     <div className="guideDesk">
       <section className="deskPanel guideList" aria-labelledby="guide-index-heading">
         <div className="deskPanelHead"><div><h2 id="guide-index-heading">Index des guides</h2><p>Le rang le plus bas apparaît en premier.</p></div></div>

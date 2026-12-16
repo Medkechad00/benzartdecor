@@ -49,6 +49,8 @@ Bundle hébergé : 15 scripts, 955 781 octets cumulés sur les pages contrôlée
 
 `npm run test:mobile` : LCP médian 1 820 ms (1 820 / 1 796 / 1 848), TTFB 84 / 85 / 83 ms, CLS de 0,026 à 0,037. Chrome 390 × 844, CPU ×4, latence 80 ms et débit 1,6 Mbit/s. Mesure locale, sans garantie sur un appareil physique.
 
+Contrôle performance design-taste sur la fiche Rive, 1440/390 px : zéro FAIL, six WARN. Les avertissements concernent 689 Ko de JavaScript parsé (224 Ko compressés), les deux images Next/Image fill dont les dimensions sont réservées par CSS, et les logos existants non différés. Aucun débordement, requête cassée ou image surdimensionnée ; pas de modification générale du footer pour ces avertissements.
+
 Traces ignorées sous `.local/reconciliation-20261216/` : build-final.log, unit-isolated.log, e2e.log, e2e-retest.log, guide-retest.log, hosted-audit.json, preview-browser.json, hosted-bundle.json, mobile-final.json, captures et rendu PDF. La suppression du cache de développement arrêté a été refusée par le contrôle automatique (« blocked by policy ») ; aucun contournement ni fichier utilisateur supprimé. Après reprise, le disque dispose d’environ 2,3 Go et les validations reprennent. Docker Desktop et le serveur ont été relancés ; les piles locales inutilisées ont été mises en pause sans suppression des volumes pendant la recette.
 
 Tests de capacité/restauration non rejoués : aucun changement de schéma, stockage ou traitement serveur dans cette réconciliation. Pas de connexion avec un compte privé Production. L’identifiant de fusion, le déploiement et le smoke test final sont consignés dans la PR et le compte rendu de livraison, après publication.

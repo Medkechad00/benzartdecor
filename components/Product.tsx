@@ -22,6 +22,7 @@ import { whatsappQuoteUrl, whatsappRequestCopy, autonomousCopy } from "@/lib/wha
 import { EditorialLink } from "./EditorialLink";
 import { useGuideHref } from "./GuideAwareLink";
 import { SplitLabel } from "./component-review/Preview";
+import { ProductAction } from "./ProductAction";
 import { productCopy } from "@/lib/public-request-copy";
 import { productDetailCopy } from "@/lib/product-detail-copy";
 import { offerCopy, startingOfferLabels, startingOfferText } from "@/lib/starting-offer";
@@ -98,6 +99,20 @@ export function Product({
     : t.dimsMissing;
   const description = lang === "fr" ? c.description : c.translations?.[lang]?.description;
   const productPath = tablePath(m, lang);
+  const actionLabel = {
+    fr: "Discuter de mon projet sur WhatsApp",
+    en: "Discuss my project on WhatsApp",
+    ar: "مناقشة مشروعي عبر واتساب",
+  }[lang];
+
+  function correctDimensions() {
+    const field = priceBox.current?.closest(".productInfo")?.querySelector<HTMLInputElement>(".measureGrid input:invalid, .measureGrid input[aria-invalid=true]");
+    if (field) {
+      field.focus({ preventScroll: true });
+      field.scrollIntoView({ block: "center", behavior: "instant" });
+      field.reportValidity();
+    }
+  }
 
   function rememberGuideOrigin() {
     try {
@@ -312,7 +327,7 @@ export function Product({
           </label>
         </section>
 
-        <div className="estimate" aria-live="polite" aria-busy={valid && !snapshot && !error} ref={priceBox}>
+        <div id="product-estimate" tabIndex={-1} className="estimate" aria-live="polite" aria-busy={valid && !snapshot && !error} ref={priceBox}>
           {!valid ? <p id="configuration-measure-error" className="productPriceStatus">{detail.invalidDimensions}</p>
             : error ? <div className="productPriceStatus">
               <p>{detail.unavailablePrice} {autonomousCopy[lang].noPrice}</p><button type="button" onClick={retry}>{t.retry}</button>
@@ -335,16 +350,19 @@ export function Product({
         </div>
 
         <div className="productActions">
+          <ProductAction summary={starting ? starting.amount + " · " + starting.delivery : snapshot?.price ? priceText(snapshot.price, lang) + " · " + deliveryLabel : !valid ? detail.invalidDimensions : autonomousCopy[lang].noPrice}>
           {whatsappHref && interactive ? <PublicLink className="reviewAction productRequestAction"
             href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-describedby="product-whatsapp-note"
             onClick={event => {
-              if (!valid) { event.preventDefault(); return; }
+              if (!valid) { event.preventDefault(); correctDimensions(); return; }
               track("whatsapp_click", m.category, m.slug, lang);
-            }}><SplitLabel lang={lang}>{whatsappRequestCopy[lang].action}</SplitLabel></PublicLink>
-            : <button className="reviewAction productRequestAction" type="button" disabled
+            }}><SplitLabel lang={lang}>{actionLabel}</SplitLabel></PublicLink>
+            : <button className="reviewAction productRequestAction" type="button" disabled={!interactive || preview || !phone}
+              onClick={correctDimensions}
               aria-describedby={!valid ? "configuration-measure-error" : undefined}>
-              <SplitLabel lang={lang}>{whatsappRequestCopy[lang].action}</SplitLabel>
+              <SplitLabel lang={lang}>{actionLabel}</SplitLabel>
             </button>}
+          </ProductAction>
           {preview && <p>{previewActionNote[lang]}</p>}
           {!preview && <p id="product-whatsapp-note">{whatsappRequestCopy[lang].note}</p>}
           {!preview && !phone && <p role="status">{whatsappRequestCopy[lang].missing}</p>}

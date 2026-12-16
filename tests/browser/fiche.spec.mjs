@@ -85,7 +85,7 @@ test("Ronde fumée, une photo et un guide pour le salon", async ({ page }) => {
   await page.getByRole("link", { name: "Reprendre ma configuration" }).click();
   await expect(page.getByLabel("Diamètre (cm)")).toHaveValue("82");
   await page.goto("/guides/dimensions-table-a-manger/");
-  await expect(page.getByRole("link", { name: "Voir les tables à manger", exact: true })).toHaveAttribute("href", "/tables-a-manger/");
+  await expect(page.locator('main a[href="/tables-a-manger/"]').first()).toBeVisible();
 });
 
 test("Duo validé en gestion, estimation, mémorisation et retrait", async ({ page }) => {
@@ -120,6 +120,7 @@ test("Duo validé en gestion, estimation, mémorisation et retrait", async ({ pa
       const languageMenu = page.locator(".reviewHeaderActions > .langMenu:visible");
       await languageMenu.locator("summary").click();
       await languageMenu.locator("a[lang=" + lang + "]").click();
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await expect(page.locator(".duoChoice input")).toBeChecked();
       await expect(page.locator("h1")).toHaveText(a.name);
     }
@@ -137,7 +138,7 @@ test("Duo validé en gestion, estimation, mémorisation et retrait", async ({ pa
     await save(b);
     await page.reload();
     await expect(duoOption(page)).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Demander un devis pour ces dimensions" })).toBeEnabled();
+    await expect(page.locator(".productRequestAction")).toBeEnabled();
     expect((await api("demande", { ...request, key: randomUUID() })).status).toBe(409);
     const intake = client(undefined, process.env.INTAKE_JWT);
     const stale = await intake.rpc("submit_inquiry", {

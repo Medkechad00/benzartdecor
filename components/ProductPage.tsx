@@ -10,14 +10,13 @@ import { PurchaseFaqs } from "./PurchaseFaqs";
 import { orderConditions } from "@/lib/order-content-data";
 import { conditionText } from "@/lib/order-content";
 import { ModelStory } from "./ModelStory";
-import { recipeWhatsAppPilot } from "@/lib/recipe-whatsapp";
 
 export async function ProductPage({ model, models, lang = "fr" }: {
   model: Model;
   models: Model[];
   lang?: Language;
 }) {
-  const [{ whatsapp, email }, terms] = await Promise.all([settings(), orderConditions()]);
+  const [{ whatsapp }, terms] = await Promise.all([settings(), orderConditions()]);
   const category = collectionId(model.category);
   const p = paths[lang], copy = productCopy[lang];
   const { finish, reference, related } = model.config;
@@ -32,17 +31,15 @@ export async function ProductPage({ model, models, lang = "fr" }: {
         m={model}
         lang={lang}
         phone={whatsapp}
-        email={email}
         estimateDeliveryLabel={terms.estimateLabel[lang]}
         moroccoTiming={conditionText("{{moroccoTiming}}", lang, terms)}
         questions={<div className="productQuestions">
-          <PurchaseFaqs lang={lang} journey="product" startingOffer={!recipeWhatsAppPilot() && model.config.startingOffer ? (model.config.startingOffer.deliveryScope ?? "standard") : undefined} />
+          <PurchaseFaqs lang={lang} journey="product" startingOffer={model.config.startingOffer ? (model.config.startingOffer.deliveryScope ?? "standard") : undefined} />
           <EditorialLink href={p[category]} lang={lang} className="productBack">{copy.backAction} · {nav[lang][category]}</EditorialLink>
         </div>}
         duo={models.find((item) => isDuoPartner(model, item)) ?? null}
         initial={estimate(model, { id: model.id, dims: reference, finish, duo: false }, live)}
         siteOrigin={origin}
-        whatsappPilot={recipeWhatsAppPilot()}
       />
       <ModelStory model={model} lang={lang} />
       {suggestions.length > 0 && (

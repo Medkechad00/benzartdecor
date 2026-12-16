@@ -40,7 +40,7 @@ for (const lang of Object.keys(routes)) for (const width of [390, 768, 1440]) {
       expect(await page.locator('body').evaluate(el => getComputedStyle(el).fontFamily)).toContain(lang === 'ar' ? 'IBM Plex Sans Arabic' : 'BenzartWeb');
       await expect(page.locator('body > .mast')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-      expect(await page.locator('main img').evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0))).toBe(true);
+      await expect.poll(() => page.locator('main img').evaluateAll(images => images.filter(image => !image.complete || image.naturalWidth === 0).map(image => image.currentSrc || image.src))).toEqual([]);
       if (index < 2) {
         await expect(page.locator('.collectionModelsHead, #dining-models-title')).toHaveCount(0);
         expect(await page.locator('.modelGrid > *').count()).toBeGreaterThan(0);

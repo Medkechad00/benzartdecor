@@ -12,7 +12,12 @@ import { internal, Problem, review } from "./db";
 export { noStore, json, fail, RateLimited } from "./http-response";
 import { RateLimited } from "./http-response";
 export function sameOrigin(req: Request) {
-  if (req.headers.get("origin") !== new URL(req.url).origin)
+  // Next's native server can normalize req.url to localhost. Host retains the
+  // browser's actual destination; never accept a client-supplied forwarded host.
+  const url = new URL(req.url);
+  const destination = req.headers.get("host");
+  const expected = destination ? url.protocol + "//" + destination : url.origin;
+  if (req.headers.get("origin") !== expected)
     throw new Problem(403, "Origine non autorisée.");
 }
 export async function body(req: Request, limit = 64000) {

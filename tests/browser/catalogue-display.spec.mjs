@@ -38,7 +38,7 @@ test('Catalogue public · ordre indépendant, FR/AR, photo, repli et accès',asy
   const desired=[source.id,visual.id,frame.id];expect(await ranked(manual())).toEqual(desired);await saved(manual(),'Enregistrer la sélection');
   await publicPage.goto('/');expect(await slugs(publicPage,'.homeSelectionGrid a.reviewCardVisual')).toEqual([source.slug,visual.slug,frame.slug]);
   await publicPage.goto('/ar/');expect(await slugs(publicPage,'.homeSelectionGrid a.reviewCardVisual')).toEqual([source.slug,frame.slug]);
-  await page.setViewportSize({width:390,height:844});const lift=order().getByRole('button',{name:'Monter '+frame.name,exact:true});
+  await page.setViewportSize({width:390,height:844});const lift=order().locator('.displayRanks li[data-model="'+frame.id+'"]').getByRole('button',{name:'Monter '+frame.name,exact:true});
   for(let i=(await ranked(order())).indexOf(frame.id);i>0;i--)await lift.click();await saved(order(),'Enregistrer l’ordre');
   await publicPage.goto('/tables-basses/');expect((await slugs(publicPage,'.modelGrid a.reviewCardVisual'))[0]).toBe(frame.slug);
   const sorted=await slugs(publicPage,'.modelGrid a.reviewCardVisual');await write(late,{status:'publie'});await publicPage.reload();expect(await slugs(publicPage,'.modelGrid a.reviewCardVisual')).toEqual([...sorted,late.slug]);

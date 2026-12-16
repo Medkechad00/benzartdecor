@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import dynamic from "next/dynamic";
 import {
   baseMaterials,
   deliveryDestinations,
@@ -14,14 +13,12 @@ import {
   type Snapshot,
   type Selection,
 } from "@/lib/domain";
-import { readFormState, forgetForm, rememberForm, readModelSelection, rememberModelSelection } from "@/lib/form-navigation";
+import { readModelSelection, rememberModelSelection } from "@/lib/form-navigation";
 import { post, track } from "@/lib/web";
 import { paths, tablePath, guideId, translationReady, type Language } from "@/lib/languages";
 import { words, priceText, photoAlt, finishName, measurements, namedRoundMeasurements, dimensionLabel } from "@/lib/words";
-import { WhatsApp } from "./PublicClient";
-import { WhatsAppQuotePilot } from "./WhatsAppQuotePilot";
-import { RecipeJourneyLink, useRecipeFullJourney } from "./RecipeJourney";
-import { autonomousCopy, whatsappRequestCopy } from "@/lib/whatsapp-quote.mjs";
+import { PublicLink } from "./PublicLink";
+import { whatsappQuoteUrl, whatsappRequestCopy, autonomousCopy } from "@/lib/whatsapp-quote.mjs";
 import { EditorialLink } from "./EditorialLink";
 import { useGuideHref } from "./GuideAwareLink";
 import { SplitLabel } from "./component-review/Preview";
@@ -29,7 +26,6 @@ import { productCopy } from "@/lib/public-request-copy";
 import { productDetailCopy } from "@/lib/product-detail-copy";
 import { offerCopy, startingOfferLabels, startingOfferText } from "@/lib/starting-offer";
 
-const InquiryForm = dynamic(() => import("./InquiryForm").then((mod) => mod.InquiryForm));
 const previewActionNote = {
   fr: "L’envoi est désactivé dans l’aperçu privé.",
   en: "Requests are disabled in the private preview.",
@@ -48,12 +44,10 @@ export function Product({
   initial,
   duo,
   phone,
-  email,
   estimateDeliveryLabel,
   questions,
   moroccoTiming,
   preview = false,
-  whatsappPilot = false,
   siteOrigin = "",
   lang = "fr",
 }: {
@@ -61,22 +55,16 @@ export function Product({
   initial: Snapshot;
   duo: Model | null;
   phone: string | null;
-  email?: string;
   estimateDeliveryLabel?: string;
   questions: ReactNode;
   moroccoTiming: string;
   preview?: boolean;
-  whatsappPilot?: boolean;
   siteOrigin?: string;
   lang?: Language;
 }) {
   const t = words[lang], copy = productCopy[lang], detail = productDetailCopy[lang];
-  const fullJourney = useRecipeFullJourney(whatsappPilot);
-  const autonomous = whatsappPilot && !preview && !fullJourney;
   const sizeGuide = useGuideHref(lang, paths[lang][guideId(m.category)]);
   const priceBox = useRef<HTMLDivElement>(null);
-  const requestTitle = useRef<HTMLHeadingElement>(null);
-  const focusRequest = useRef(false);
   const c = m.config, offer = c.startingOffer, offerWords = offerCopy[lang];
   const defaults = useMemo<Selection>(() => ({
     id: m.id,
@@ -92,7 +80,7 @@ export function Product({
     invalidFields: {} as Partial<Record<keyof Dims, boolean>>,
   });
   const [photo, setPhoto] = useState(0);
-  const [open, setOpen] = useState(false);
+  const [city, setCity] = useState("");
   const [interactive, setInteractive] = useState(false);
   const [result, put] = useState<EstimateResult>({ snapshot: initial, token: "", revision: 0 });
   const valid = !Object.values(invalidFields).some(Boolean) && fields[c.shape].every(key => sel.dims[key] != null) && dimsSchema.safeParse(sel.dims).success;
@@ -108,7 +96,6 @@ export function Product({
   const selectedMeasures = Object.keys(sel.dims).length
     ? c.shape === "ronde" && offer?.deliveryScope ? namedRoundMeasurements(sel.dims, lang) : measurements(sel.dims, lang)
     : t.dimsMissing;
-  const ask = offer ? offerWords.ask : t.ask;
   const description = lang === "fr" ? c.description : c.translations?.[lang]?.description;
   const productPath = tablePath(m, lang);
 
@@ -122,7 +109,6 @@ export function Product({
     setInteractive(true);
     if (preview) return;
     rememberGuideOrigin();
-    if (readFormState(m.id)) setOpen(true);
     const query = new URLSearchParams(location.search);
     if (query.has("format")) {
       const dims = Object.fromEntries(fields[c.shape].map((key) => [key, Number(query.get(key))]));
@@ -146,7 +132,7 @@ export function Product({
   }, [m.id, m.version, m.name, productPath, c, defaults, duo, offer, preview]);
 
   useEffect(() => {
-    if (preview || autonomous || !interactive || !valid) return;
+    if (preview || !interactive || !valid) return;
     let active = true;
     const timer = setTimeout(async () => {
       try {
@@ -160,7 +146,7 @@ export function Product({
       active = false;
       clearTimeout(timer);
     };
-  }, [sel, revision, preview, autonomous, interactive, valid]);
+  }, [sel, revision, preview, interactive, valid]);
 
   useEffect(() => {
     if (preview || !token || !priceBox.current) return;
@@ -173,22 +159,13 @@ export function Product({
     return () => observer.disconnect();
   }, [preview, token, m.category, m.slug, lang]);
 
-  useEffect(() => {
-    if (open && focusRequest.current) {
-      requestTitle.current?.focus();
-      focusRequest.current = false;
-    }
-  }, [open]);
-
   function retry() {
     setConfiguration((state) => ({ ...state, revision: state.revision + 1 }));
   }
 
   function change(selected: Selection, invalid = invalidFields) {
     setConfiguration({ sel: selected, revision: revision + 1, invalidFields: invalid });
-    setOpen(false);
     if (preview) return;
-    forgetForm();
     if (!Object.values(invalid).some(Boolean) && dimsSchema.safeParse(selected.dims).success) {
       rememberModelSelection(m.version, selected);
     }
@@ -204,11 +181,16 @@ export function Product({
   const whatsappMessage = t.discuss + " " + m.name + " (" + selectedMeasures + ", " + finishName(sel.finish, lang, m) +
     (offer ? ", " + offerWords.base + " : " + offerWords[sel.baseMaterial ?? offer.baseMaterial] : "") +
     (destination ? ", " + offerWords.destination + " : " + offerWords[destination] : "") + ")." +
-    (!autonomous && token && snapshot
+    (snapshot
       ? " " + (offer ? startingOfferText(lang, snapshot.startingPriceCents, snapshot.deliveryDestination)
         : t.estimate + " · " + priceText(snapshot.price, lang) + " · " + deliveryLabel) +
         (snapshot.price?.demo ? " · " + t.demo : "")
-      : "");
+      : " " + autonomousCopy[lang].noPrice) +
+    (snapshot && (offer ? snapshot.startingPriceCents == null : !snapshot.price)
+      ? " " + autonomousCopy[lang].noPrice : "") +
+    (sel.duo && duo ? " · " + t.duo + " : " + duo.name : "");
+  const whatsappHref = !preview && valid ? whatsappQuoteUrl({ phone, message: whatsappMessage,
+    city, lang, modelUrl: siteOrigin + productPath }) : null;
 
   return (
     <div className={preview ? "productGrid productPreview" : "productGrid modelConfiguration"} data-shape={c.shape}>
@@ -323,17 +305,19 @@ export function Product({
               </EditorialLink>}
             </div>
           )}
+          <label className="productDeliveryCity">
+            {whatsappRequestCopy[lang].city}
+            <input name="wa-city" autoComplete="address-level2" dir="auto" maxLength={80}
+              disabled={!interactive} value={city} onChange={event => setCity(event.target.value)} />
+          </label>
         </section>
 
-        {autonomous ? <div className="estimate" aria-live="polite">
-          <p>{autonomousCopy[lang].noPrice}</p>
-          {!valid && <p id="configuration-measure-error" className="productPriceStatus">{detail.invalidDimensions}</p>}
-        </div> : <div className="estimate" aria-live="polite" aria-busy={valid && !snapshot && !error} ref={priceBox}>
+        <div className="estimate" aria-live="polite" aria-busy={valid && !snapshot && !error} ref={priceBox}>
           {!valid ? <p id="configuration-measure-error" className="productPriceStatus">{detail.invalidDimensions}</p>
             : error ? <div className="productPriceStatus">
-              <p>{detail.unavailablePrice}</p><button type="button" onClick={retry}>{t.retry}</button>
+              <p>{detail.unavailablePrice} {autonomousCopy[lang].noPrice}</p><button type="button" onClick={retry}>{t.retry}</button>
             </div>
-            : !snapshot ? <p className="productPriceStatus">{t.pending}</p>
+            : !snapshot ? <p className="productPriceStatus">{t.pending} {autonomousCopy[lang].noPrice}</p>
             : <>
               {!offer && <small>{t.estimate} · {deliveryLabel}</small>}
               <strong>{starting ? starting.amount : offer ? offerWords.onQuote : priceText(snapshot.price, lang)}</strong>
@@ -341,42 +325,30 @@ export function Product({
                 <p>{starting.delivery.charAt(0).toLocaleUpperCase(lang) + starting.delivery.slice(1)}</p>
                 <p>{starting.confirm}</p>
               </>}
-              {offer && !starting && <p>{destination === "abroad" ? offerWords.abroadAdvice : offerWords.quoteAdvice}</p>}
+              {offer && !starting && <p>{autonomousCopy[lang].noPrice}</p>}
               {!offer && !snapshot.price && snapshot.reference.price && (
                 <p>{t.ref} · <bdi dir={lang === "ar" ? "ltr" : "auto"}>{measurements(c.reference, lang)}</bdi>,{" "}
                   {finishName(c.finish, lang, m)} · {priceText(snapshot.reference.price, lang)}</p>
               )}
               {(snapshot.price?.demo || snapshot.reference.price?.demo) && <small>{t.demo}</small>}
             </>}
-        </div>}
+        </div>
 
-        {autonomous ? <WhatsAppQuotePilot phone={phone} message={whatsappMessage} lang={lang}
-          modelUrl={siteOrigin + productPath} valid={valid} ready={interactive} model={m.slug} category={m.category} /> : open && !preview ? (
-          <section className="productRequest">
-            <h2 ref={requestTitle} tabIndex={-1}><span className="sectionHighlight">{copy.formTitle}</span></h2>
-            <p>{copy.formIntro}</p>
-            {destination && <p><bdi>{selectedMeasures}</bdi> · {offerWords.destination} · {offerWords[destination]}</p>}
-            <InquiryForm channel="catalogue" lang={lang} model={m} phone={phone} email={email}
-              token={token} onChanged={retry} />
-          </section>
-        ) : <div className="productActions">
-          <button className="reviewAction productRequestAction" type="button" disabled={preview || !token}
-            onClick={() => {
-              rememberForm(m.id, "");
-              focusRequest.current = true;
-              setOpen(true);
-            }}>
-            <SplitLabel lang={lang}>{ask}</SplitLabel>
-          </button>
+        <div className="productActions">
+          {whatsappHref && interactive ? <PublicLink className="reviewAction productRequestAction"
+            href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-describedby="product-whatsapp-note"
+            onClick={event => {
+              if (!valid) { event.preventDefault(); return; }
+              track("whatsapp_click", m.category, m.slug, lang);
+            }}><SplitLabel lang={lang}>{whatsappRequestCopy[lang].action}</SplitLabel></PublicLink>
+            : <button className="reviewAction productRequestAction" type="button" disabled
+              aria-describedby={!valid ? "configuration-measure-error" : undefined}>
+              <SplitLabel lang={lang}>{whatsappRequestCopy[lang].action}</SplitLabel>
+            </button>}
           {preview && <p>{previewActionNote[lang]}</p>}
-          {!preview && phone && valid && (
-            <WhatsApp phone={phone} lang={lang} model={m.slug} category={m.category} editorial
-              message={whatsappMessage}>
-              {t.chat}
-            </WhatsApp>
-          )}
-        </div>}
-        {whatsappPilot && !preview && <RecipeJourneyLink full={fullJourney} lang={lang} />}
+          {!preview && <p id="product-whatsapp-note">{whatsappRequestCopy[lang].note}</p>}
+          {!preview && !phone && <p role="status">{whatsappRequestCopy[lang].missing}</p>}
+        </div>
       </div>
 
       {description && <p className="productIntro">{description}</p>}
@@ -384,7 +356,7 @@ export function Product({
       <div className="productSupport">
         <section className="productAfterRequest" aria-labelledby="product-after-request">
           <h2 className="sectionTitle" id="product-after-request"><span className="sectionHighlight">{detail.nextHeading}</span></h2>
-          <p>{whatsappPilot && !preview ? whatsappRequestCopy[lang].after : detail.afterRequest}</p>
+          <p>{whatsappRequestCopy[lang].after}</p>
           <p>
             {destination !== "abroad" && moroccoTiming}
             {!destination && " "}

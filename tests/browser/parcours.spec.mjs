@@ -1,3 +1,4 @@
+import { submitCatalogue } from "../catalogue-request.mjs";
 import { test, expect } from "@playwright/test";
 import { TOTP } from "otpauth";
 import { service, ok, keys, base } from "../local.mjs";
@@ -90,7 +91,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   );
   try {
     await visitor.reload();
-    const chat = visitor.getByRole("link", { name: "Discuter sur WhatsApp" });
+    const chat = visitor.locator(".productRequestAction");
     await expect(chat).toHaveAttribute("href", /wa.me\/12025550145/);
     await expect
       .poll(async () => decodeURIComponent(await chat.getAttribute("href")))
@@ -129,26 +130,14 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
       (await saveContact(contacts.version + 1, contacts.whatsapp)).status(),
     ).toBe(200);
   }
-  await visitor
-    .getByRole("button", { name: "Demander un devis pour ces dimensions" })
-    .click();
-  await visitor.locator('form input[type="tel"]').fill("+12025550133");
-  await visitor.locator('form textarea[name="note"]').fill("Recette locale.");
-  await visitor.getByRole("button", { name: "Envoyer ma demande" }).click();
-  await expect(visitor.locator('.inquirySuccess')).toBeVisible();
-  const ref = await visitor.locator(".success strong").innerText();
+  const selected = ok(await service.from("models").select("*").eq("slug",slug).single());
+  const ref = await submitCatalogue({id:selected.id,dims:{diametre:85,hauteur:40},finish:selected.config.finish,duo:false},{phone:"+12025550133",note:"Recette locale API"});
   const row = ok(
     await service.from("inquiries").select("*").eq("reference", ref).single(),
   );
   expect(row.snapshot.dims.diametre).toBe(85);
   expect(row.snapshot.price.min).toBe(250000);
-  expect(events.filter((e) => e[1] === "generate_lead")).toEqual([
-    [
-      "event",
-      "generate_lead",
-      { language: "fr", item_category: "tables-basses", item_id: slug },
-    ],
-  ]);
+  expect(events.filter((e) => e[1] === "generate_lead")).toEqual([]);
   await page.goto("/dashboard/demandes/" + ref + "/");
   await page.getByRole("link", { name: "Préparer le devis PDF" }).click();
   await page.getByLabel("Prix convenu de la table").fill("2800");

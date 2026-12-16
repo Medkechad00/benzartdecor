@@ -21,9 +21,11 @@
   --wash: #f5f5f0;
   --yellow: #f5d340;
   --gutter: clamp(20px, 4.8vw, 80px);
-  --font:
-    "Champagne & Limousines", "Fahkwang", "Century Gothic", "Avenir Next",
-    Arial, sans-serif;
+  /* Polices du projet uniquement : Champagne & Limousines (BenzartWeb) en FR/EN,
+     IBM Plex Sans Arabic en AR. Aucune police système ni tierce. */
+  --latin: BenzartWeb, sans-serif;
+  --arabic: "IBM Plex Sans Arabic", sans-serif;
+  --font: var(--latin);
 }
 * {
   box-sizing: border-box;
@@ -39,8 +41,8 @@ body {
   font: 400 16px/1.55 var(--font);
   -webkit-font-smoothing: antialiased;
 }
-body.licensed {
-  --font: BenzartWeb, "Champagne & Limousines", Arial, sans-serif;
+html[lang="ar"] {
+  --font: var(--arabic);
 }
 a {
   color: inherit;
@@ -149,7 +151,7 @@ small {
   flex-wrap: wrap;
 }
 html[dir="rtl"] body {
-  font-family: Tahoma, Arial, sans-serif;
+  font-family: var(--arabic);
 }
 html[dir="rtl"] :is(h1, h2, h3, .eyebrow) {
   letter-spacing: normal;
@@ -1252,8 +1254,7 @@ details[open] summary::after {
 @media print {
   body {
     font:
-      11pt/1.5 Arial,
-      sans-serif;
+      11pt/1.5 var(--font);
     background: white;
   }
   .mast,
@@ -1644,7 +1645,7 @@ html[dir="rtl"] .hero h1 {
 html[dir="rtl"] .langMenu summary,
 html[dir="rtl"] .quotePaper,
 .quotePaper[lang="ar"] {
-  font-family: Tahoma, Arial, sans-serif;
+  font-family: var(--arabic);
 }
 html[dir="rtl"] .lucide-arrow-up-right,
 html[dir="rtl"] .lucide-arrow-right,

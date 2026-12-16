@@ -1,5 +1,3 @@
-import "@fontsource/fahkwang/latin-400.css";
-import "@fontsource/fahkwang/latin-700.css";
 import "@/app/globals.css";
 import "@/app/public-ui.css";
 import "@/app/home-review.css";

@@ -106,6 +106,7 @@
   gap: .5rem 1rem;
   margin-block-start: .65rem;
 }
+.productDeliveryCity { display: grid; gap: .27rem; margin-block-start: .75rem; }
 .productFixed {
   display: flex;
   flex-wrap: wrap;
@@ -150,7 +151,7 @@
   gap: .4rem .9rem;
   margin-block-start: .8rem;
 }
-.productActions p { margin: 0; color: var(--muted); font-size: .875rem; }
+.productActions p { flex-basis: 100%; margin: 0; color: var(--muted); font-size: .875rem; }
 .productSupport {
   grid-area: support;
   display: grid;

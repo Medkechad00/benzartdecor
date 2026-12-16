@@ -19,6 +19,7 @@ import { publishedStories as readStories } from "@/lib/story-data";
 import { storyPath } from "@/lib/client-stories";
 import { isLegacyGuide } from "@/lib/guide-content";
 import { guideLinks, publishedGuides } from "@/lib/guide-data";
+import { previewFixturesEnabled } from "@/lib/publication";
 export async function PublicLayout({
   lang,
   children,
@@ -64,7 +65,9 @@ export async function PublicLayout({
         </PublicHeader>
         {process.env.VERCEL_ENV === "preview" && process.env.SITE_LIVE === "false" &&
           <aside className="publicEnvironmentNotice" data-environment="recette" role="note">
-            {{ fr: "Recette · données de démonstration", en: "Test environment · demonstration data", ar: "بيئة اختبار · بيانات تجريبية" }[lang]}
+            {(previewFixturesEnabled(process.env)
+              ? { fr: "Recette · données de démonstration", en: "Test environment · demonstration data", ar: "بيئة اختبار · بيانات تجريبية" }
+              : { fr: "Aperçu privé", en: "Private preview", ar: "معاينة خاصة" })[lang]}
           </aside>}
         <main id="contenu">{children}</main>
         <FooterReview lang={lang} settings={s} showProjects={publishedStories.length > 0}>

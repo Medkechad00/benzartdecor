@@ -1,3 +1,5 @@
+import { submitCatalogue } from "../catalogue-request.mjs";
+import { autonomousCopy } from "../../lib/whatsapp-quote.mjs";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -71,14 +73,14 @@ test("Rive transparente · aperçu privé trilingue et deux captures", async ({ 
     const width = preview.locator(".measureGrid input").nth(1);
     await expect(price).toHaveText(v.amount);
     await expect(preview.locator(".estimate")).not.toContainText(quoteAdvice);
-    await expect(preview.getByRole("button", { name: v.ask })).toBeDisabled();
+    await expect(preview.locator(".productRequestAction")).toBeDisabled();
     if (v.lang === "fr") await page.screenshot({ path: info.outputPath("rive-transparente-a-partir-de.png"), fullPage: true });
     await width.tap();
     await expect(skip).toHaveCSS("opacity", "0");
     await expect(skip).toHaveCSS("pointer-events", "none");
     await width.fill("86");
     await expect(price).toHaveText(v.noPrice);
-    await expect(preview.locator(".estimate")).toContainText(quoteAdvice);
+    await expect(preview.locator(".estimate")).toContainText(autonomousCopy[v.lang].noPrice);
     await expect(preview.locator(".estimate")).not.toContainText("MAD");
     if (v.lang === "fr") {
       await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
@@ -121,7 +123,7 @@ test("Rive transparente · configurateur, WhatsApp, demandes et total saisi dans
       const price = page.locator(".estimate strong");
       const width = page.locator(".measureGrid input").nth(1);
       const material = page.getByRole("combobox", { name: v.baseLabel, exact: true });
-      const cta = page.getByRole("button", { name: v.ask, exact: true });
+      const cta = page.locator(".productRequestAction");
       const whatsapp = page.locator(".productInfo a[href^='https://wa.me/']");
 
       for (const [selectedWidth, selectedMaterial] of [[85, "metal"], [86, "metal"], [85, "wood"]]) {
@@ -142,11 +144,7 @@ test("Rive transparente · configurateur, WhatsApp, demandes et total saisi dans
           expect(message).not.toContain(format(v.lang, 17000));
           await expect(page.locator(".estimate")).not.toContainText(format(v.lang, 17000));
         }
-        await cta.click();
-        await page.locator("input[name=phone]").fill("+12025550129");
-        await page.locator("textarea[name=note]").fill("Recette locale · Rive transparente");
-        await page.locator(".inquirySubmit").click();
-        const reference = await page.locator(".inquirySuccess strong").innerText();
+        const reference = await submitCatalogue({id,dims:{...dimensions,largeur:selectedWidth},finish:model.config.finish,duo:false,baseMaterial:selectedMaterial},{phone:"+12025550129",note:"Recette locale API offre",language:v.lang});
         const record = ok(await service.from("inquiries").select("language,snapshot").eq("reference", reference).single());
         expect(record).toMatchObject({ language: v.lang, snapshot: {
           dims: { ...dimensions, largeur: selectedWidth }, baseMaterial: selectedMaterial, price: null,

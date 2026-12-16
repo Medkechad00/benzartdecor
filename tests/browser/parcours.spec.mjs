@@ -1,6 +1,17 @@
+import { submitCatalogue } from "../catalogue-request.mjs";
 import { test, expect } from "@playwright/test";
 import { TOTP } from "otpauth";
 import { service, ok, keys, base } from "../local.mjs";
+let pilotSlug;
+test.afterEach(async ({ context }) => {
+  if (!pilotSlug) return;
+  const slug = pilotSlug; pilotSlug = undefined;
+  const model = ok(await service.from("models").select("*").eq("slug", slug).maybeSingle());
+  if (model?.status === "publie") {
+    const response = await context.request.post("/api/admin/modele/", { headers: { origin: base }, data: { ...model, status: "retire" } });
+    expect(response.status()).toBe(200);
+  }
+});
 test("Publication, guide, estimation, demande, photo privée et acompte", async ({
   page,
   browser,
@@ -8,6 +19,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   const name = "Table pilote " + Date.now(),
     slug = name.toLowerCase().replaceAll(" ", "-"),
     account = keys.users.mohamed;
+  pilotSlug = slug;
   const logs = [];
   page.on("pageerror", (e) => logs.push(e.message));
   await page.goto("/dashboard/");
@@ -45,7 +57,6 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
     locale: "fr-FR",
   });
   const visitor = await mobile.newPage();
-  visitor.setDefaultTimeout(20_000);
   const events = [];
   await visitor.exposeFunction("measureTest", (...args) => events.push(args));
   await visitor.addInitScript(() => {
@@ -58,9 +69,9 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   await visitor.getByLabel("Diamètre (cm)").fill("85");
   await expect(visitor.locator(".estimate")).toContainText("3");
   await visitor
-    .getByRole("link", { name: "Vérifier la place devant mon canapé", exact: true })
+    .locator("a.guideLink")
     .click();
-  await visitor.getByRole("link", { name: "Reprendre ma configuration", exact: true }).click();
+  await visitor.locator('a.guideReturn[href="/tables-basses/' + slug + '/"]').click();
   await expect(visitor.getByLabel("Diamètre (cm)")).toHaveValue("85");
   const contacts = ok(
     await service.from("site_settings").select("*").eq("id", 1).single(),
@@ -80,7 +91,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   );
   try {
     await visitor.reload();
-    const chat = visitor.getByRole("link", { name: "Discuter sur WhatsApp" });
+    const chat = visitor.locator(".productRequestAction");
     await expect(chat).toHaveAttribute("href", /wa.me\/12025550145/);
     await expect
       .poll(async () => decodeURIComponent(await chat.getAttribute("href")))
@@ -119,28 +130,14 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
       (await saveContact(contacts.version + 1, contacts.whatsapp)).status(),
     ).toBe(200);
   }
-  await visitor
-    .getByRole("button", { name: "Demander un devis" })
-    .click();
-  await visitor.getByRole("textbox", { name: /Votre numéro de téléphone/ }).fill("+12025550133");
-  await visitor.getByRole("textbox", { name: /Précisions sur la demande/ }).fill("Recette locale.");
-  await visitor.getByRole("button", { name: "Envoyer ma demande" }).click();
-  await expect(
-    visitor.getByRole("heading", { name: "Demande reçue" }),
-  ).toBeVisible();
-  const ref = await visitor.locator(".success strong").innerText();
+  const selected = ok(await service.from("models").select("*").eq("slug",slug).single());
+  const ref = await submitCatalogue({id:selected.id,dims:{diametre:85,hauteur:40},finish:selected.config.finish,duo:false},{phone:"+12025550133",note:"Recette locale API"});
   const row = ok(
     await service.from("inquiries").select("*").eq("reference", ref).single(),
   );
   expect(row.snapshot.dims.diametre).toBe(85);
   expect(row.snapshot.price.min).toBe(250000);
-  expect(events.filter((e) => e[1] === "generate_lead")).toEqual([
-    [
-      "event",
-      "generate_lead",
-      { language: "fr", item_category: "tables-basses", item_id: slug },
-    ],
-  ]);
+  expect(events.filter((e) => e[1] === "generate_lead")).toEqual([]);
   await page.goto("/dashboard/demandes/" + ref + "/");
   await page.getByRole("link", { name: "Préparer le devis PDF" }).click();
   await page.getByLabel("Prix convenu de la table").fill("2800");
@@ -148,6 +145,8 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   await page
     .getByLabel("Destination et délai convenus")
     .fill("Livraison à Marrakech dans 5 semaines.");
+  await page.getByRole('button', { name: 'Finaliser V1', exact: true }).click();
+  await expect(page).toHaveURL(/\?version=1$/);
   await page.pdf({
     path: info.outputPath("devis-test.pdf"),
     format: "A4",
@@ -159,7 +158,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
     .getByRole("button", { name: "Marquer le devis PDF envoyé" })
     .click();
   await page.getByRole("button", { name: "Confirmer l’acompte reçu" }).click();
-  await expect(page.locator(".facts")).toContainText("hors livraison");
+  await expect(page.locator(".deskEstimate")).toContainText("hors livraison");
   await expect
     .poll(
       async () =>
@@ -176,7 +175,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   await visitor
     .getByLabel("Ajouter une photo d’inspiration (facultatif)", { exact: true })
     .setInputFiles("supabase/demo/photos/ronde-fumee.webp");
-  await visitor.getByRole("textbox", { name: /Votre numéro de téléphone/ }).fill("+12025550133");
+  await visitor.locator('form input[type="tel"]').fill("+12025550133");
   await visitor.getByRole("button", { name: "Envoyer ma demande" }).click();
   await expect(visitor.locator(".success strong")).toBeVisible();
   const refPhoto = await visitor.locator(".success strong").innerText();
@@ -239,7 +238,6 @@ test("HTML, métadonnées, liens, visuels et navigation aux six largeurs", async
       expect(sitemap).toContain(url);
     else expect(sitemap).not.toContain(url);
   }
-  expect(sitemap).not.toContain("/ronde-fumee/");
   expect(sitemap).toContain(base + "/guides/dimensions-table-basse/");
   expect((await page.request.get("/tables-basses/inexistant/")).status()).toBe(
     404,

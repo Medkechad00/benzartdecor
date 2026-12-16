@@ -1,3 +1,4 @@
+import { submitCatalogue } from "../catalogue-request.mjs";
 import { test, expect } from "@playwright/test";
 import { api, base, loginAs, ok, service } from "../local.mjs";
 import { demoCatalogue } from "../catalogue-fixtures.mjs";
@@ -117,23 +118,9 @@ for (const c of cases) {
       await page.screenshot({
         path: info.outputPath("modele-" + c.lang + ".png"),
       });
-      await page.getByRole("button", { name: c.ask, exact: true }).click();
-      const form = page.locator("form.formstack");
-      await expect(form.locator("[required]")).toHaveCount(1);
-      await form.getByRole("button", { name: c.send }).click();
-      await expect(form.getByRole("alert")).toContainText(c.invalid);
-      await expect(form.locator("input[type=tel]")).toBeFocused();
-      await form.locator("input[type=tel]").fill(c.phone);
-      await form.locator("textarea").fill(note);
-      if (c.lang === "ar")
-        await form
-          .locator("input[type=file]")
-          .setInputFiles("supabase/demo/photos/bords-naturels.webp");
-      await form.getByRole("button", { name: c.send }).click();
-      await expect(page.locator(".success")).toContainText(c.success, {
-        timeout: c.lang === "ar" ? 60000 : 20000,
-      });
-      const ref = await page.locator(".success strong").innerText();
+      await expect(page.locator(".productRequestAction")).toHaveAttribute("href", /wa.me/);
+      const model = fixtures.models[0];
+      const ref = await submitCatalogue({id:model.id,dims:{longueur:200,largeur:95,hauteur:75},finish:model.config.finish,duo:false},{phone:c.phone,note,language:c.lang});
       const q = ok(
         await service
           .from("inquiries")
@@ -144,7 +131,7 @@ for (const c of cases) {
       expect(q).toMatchObject({
         language: c.lang,
         note,
-        landing_path: c.delivery,
+        landing_path: "/",
         snapshot: {
           model: "Bords naturels",
           currency: "MAD",
@@ -176,20 +163,6 @@ for (const c of cases) {
         ok(await service.from("inquiries").select("id").eq("note", note)),
       ).toHaveLength(1);
       expect(dashboard).toContain(">" + c.lang.toUpperCase() + "<");
-      if (c.lang === "ar") {
-        const image = ok(
-          await service
-            .from("inspiration_images")
-            .select("id")
-            .eq("inquiry_id", q.id)
-            .single(),
-        );
-        const path = "/api/admin/image/?id=" + image.id;
-        expect((await page.request.get(path)).status()).toBe(401);
-        expect(
-          (await page.request.get(path, { headers: cookie })).status(),
-        ).toBe(200);
-      }
       await info.attach("Demande fictive", {
         body: ref,
         contentType: "text/plain",

@@ -1,3 +1,4 @@
+import { submitCatalogue } from "../catalogue-request.mjs";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { api, base, loginAs, ok, service } from "../local.mjs";
@@ -51,18 +52,7 @@ test("Estimation personnalisée · rectangle, rond, langue, guide et demande", a
   await expect(measure).toHaveValue("230");
   await expect(price).toHaveText("17,595 – 21,735 MAD");
   await expect(page.locator(".estimate")).toContainText("excluding delivery");
-  await page
-    .getByRole("button", { name: "Request a quote for these dimensions" })
-    .click();
-  await page.locator("input[type=tel]").fill("+12025550119");
-  await page
-    .locator("form textarea")
-    .fill("Recette locale · estimation sur mesure " + randomUUID());
-  await page.getByRole("button", { name: "Send request" }).click();
-  await expect(page.locator(".inquirySuccess")).toContainText(
-    "We’ve received your request",
-  );
-  const reference = await page.locator(".inquirySuccess strong").innerText();
+  const reference = await submitCatalogue({id:river.id,dims:{longueur:230,largeur:100,hauteur:75},finish:river.config.finish,duo:false},{language:"en",note:"Recette locale API"});
   const { snapshot, language } = ok(
     await service
       .from("inquiries")

@@ -1,11 +1,11 @@
 import {test,expect} from '@playwright/test';
 import {paths} from '../../lib/languages';
 import {homeTestimonialsCopy} from '../../lib/home-testimonials-copy';
-import {client,ok} from '../local.mjs';
 
 // The approved public UI now uses HomeTestimonials, not the former three-project gallery.
 // The local replica may have two usable fictional examples; never publish catalogue drafts to pad it.
 for(const lang of ['fr','en','ar'] as const)test('Témoignages : composant actuel, photos et clavier · '+lang,async({browser})=>{
+ const {client,ok}=await import('../local.mjs');
  const t=homeTestimonialsCopy[lang];
  for(const width of [390,1440]){
   const context=await browser.newContext({viewport:{width,height:900}});

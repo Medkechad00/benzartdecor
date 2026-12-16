@@ -35,7 +35,7 @@ export default async function Page() {
 
   return <>
     <a className="deskBack" href="/dashboard/catalogue/">← Retour au catalogue</a>
-    <DeskTitle eyebrow="Catalogue" title="Ordre et mise en avant" />
+    <DeskTitle title="Ordre et mise en avant" />
     <nav className="deskEditorNav displayNav" aria-label="Réglages d’affichage">
       <a href="#ordre-accueil">Sélection d’accueil</a><a href="#ordre-collections">Ordre des collections</a><a href="#ordre-photos">Photos d’accueil</a>
     </nav>

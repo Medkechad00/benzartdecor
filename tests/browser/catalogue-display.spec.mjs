@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { api, base, client, loginAs, ok, service } from "../local.mjs";
+import { api, base, client, localContainer, loginAs, ok, service } from "../local.mjs";
 import { models } from "../../supabase/demo/catalogue.mjs";
 
 const desk = "/dashboard/catalogue/ordre/";
@@ -27,11 +27,13 @@ async function saved(form, name) {
 
 test("Catalogue public · ordre indépendant, FR/AR, photo, repli et accès", async ({ page, context, browser }) => {
   test.setTimeout(420000);
+  page.setDefaultTimeout(20_000);
   const staff = await loginAs("mohamed");
   await context.addCookies([{ name: "bd-access", value: staff.token, url: base }]);
   const anon = await browser.newContext({ baseURL: base });
   const mobile = await browser.newContext({ baseURL: base, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const publicPage = await anon.newPage();
+  publicPage.setDefaultTimeout(20_000);
   const baseline = ok(await service.from("catalogue_display").select("*"));
   expect(baseline.every((row) => row.model_ids === null && row.photo_path === null), "Pile de recette en mode automatique").toBe(true);
   const ids = [randomUUID(), randomUUID()];
@@ -62,7 +64,7 @@ test("Catalogue public · ordre indépendant, FR/AR, photo, repli et accès", as
     const initial = await displayedSlugs(publicPage, homeCards);
     expect(initial).toEqual(baselineHome);
     const fallback = await currentPhoto(coffeeStage(publicPage));
-    expect(fallback).toBe("ronde-fumee.webp");
+    expect(fallback).toBe("collection-coffee.webp");
     await publicPage.goto("/tables-basses/");
     const defaultCollection = await displayedSlugs(publicPage, publicCards);
     expect(defaultCollection).toContain("cadre-geometrique");
@@ -164,7 +166,7 @@ test("Catalogue public · ordre indépendant, FR/AR, photo, repli et accès", as
       if (row?.status === "publie") await write(model, { status: "retire" });
     }
     const targets = ids.map((id) => "'" + id + "'::uuid").join(",");
-    execFileSync("docker", ["exec", "-i", "supabase_db_benzart-decor-v1", "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres"], {
+    execFileSync("docker", ["exec", "-i", localContainer, "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres"], {
       input: "begin; delete from benzart.model_revisions where model_id in (" + targets +
         "); delete from public.models where id in (" + targets + "); commit;",
       stdio: ["pipe", "pipe", "pipe"],

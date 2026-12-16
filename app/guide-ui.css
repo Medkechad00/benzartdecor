@@ -4,6 +4,17 @@
 .guideIndex .pageIntro {
   padding-block-end: clamp(1.5rem, 3.25vw, 3rem);
 }
+/* Title keeps the shared public h1 size (.publicSite h1); only the 22ch cap is lifted. */
+.publicSite .guideIndex .pageIntro h1 {
+  max-inline-size: none;
+}
+.publicSite .guideIndex .pageIntro p {
+  max-inline-size: none;
+}
+.publicSite .guideIndex .pageIntro {
+  border-block-end: 1px solid var(--line);
+  margin-block-end: clamp(2rem, 4vw, 3.5rem);
+}
 .guideCardGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

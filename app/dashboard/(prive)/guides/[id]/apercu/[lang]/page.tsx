@@ -20,8 +20,10 @@ export default async function Page({ params }: { params: Promise<{ id: string; l
   const kind = data.guides?.kind;
   return <>
     <a className="deskBack" href={`/dashboard/guides/${id}/?lang=${lang}`}>← Retour à l’éditeur</a>
-    <p className="eyebrow">Aperçu privé · {languageNames[language]}</p>
-    <EditorialGuide lang={language} id={isLegacyGuide(kind) ? kind : null}
-      page={guideConditions(guideContentSchema.parse(data.draft), language, await orderConditions())} preview />
+    <p className="deskOverline">Aperçu privé · {languageNames[language]}</p>
+    <div className="deskPreview" lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
+      <EditorialGuide lang={language} id={isLegacyGuide(kind) ? kind : null}
+        page={guideConditions(guideContentSchema.parse(data.draft), language, await orderConditions())} preview />
+    </div>
   </>;
 }

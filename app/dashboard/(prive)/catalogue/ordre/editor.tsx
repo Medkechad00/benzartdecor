@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { WorkshopPhoto } from "@/components/dashboard/WorkshopPhoto";
 import type { DisplaySlot } from "@/lib/catalogue-display";
@@ -11,9 +11,11 @@ type Card = { id: string; name: string; photo?: Photo };
 type Mutation = { ids: string[] | null } | { photo: { modelId: string; path: string } | null };
 
 function useDisplaySave(slot: DisplaySlot, initialVersion: number) {
+  const [ready, setReady] = useState(false);
   const [version, setVersion] = useState(initialVersion);
   const [result, setResult] = useState<{ text: string; error?: true }>();
   const [pending, start] = useTransition();
+  useEffect(() => { setReady(true); }, []);
   function persist(value: Mutation, onSuccess?: () => void) {
     setResult(undefined);
     start(async () => {
@@ -29,7 +31,7 @@ function useDisplaySave(slot: DisplaySlot, initialVersion: number) {
       }
     });
   }
-  return { persist, pending, result, clear: () => setResult(undefined) };
+  return { persist, disabled: !ready || pending, result, clear: () => setResult(undefined) };
 }
 
 function Notice({ result }: { result?: { text: string; error?: true } }) {
@@ -58,7 +60,7 @@ export function RankedModels({ slot, label, models, ids, version, automatic, una
     event.preventDefault();
     save.persist(isHome && auto ? nullOrder : { ids: selection }, () => { if (!isHome) setAuto(false); });
   }}>
-    <fieldset className="displayFields" disabled={save.pending}>
+    <fieldset className="displayFields" disabled={save.disabled}>
       {isHome && <fieldset className="displayModes">
         <legend>Mode de sélection</legend>
         <label><input type="radio" name="home-display" checked={auto} onChange={() => { setAuto(true); save.clear(); }} /> Automatique</label>
@@ -127,7 +129,7 @@ export function CollectionPhoto({ slot, label, models, preference, visible }: {
     event.preventDefault();
     save.persist({ photo: chosen ? { modelId: chosen.modelId, path: chosen.image.path } : null }, () => setUnavailable(false));
   }}>
-    <fieldset className="displayFields" disabled={save.pending}>
+    <fieldset className="displayFields" disabled={save.disabled}>
       {unavailable && <p>La photo enregistrée est indisponible. L’accueil utilise le repli automatique.</p>}
       <label>Photo publique
         <select value={value} onChange={(event) => { setValue(event.target.value); save.clear(); }}>

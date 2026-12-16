@@ -45,6 +45,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
     locale: "fr-FR",
   });
   const visitor = await mobile.newPage();
+  visitor.setDefaultTimeout(20_000);
   const events = [];
   await visitor.exposeFunction("measureTest", (...args) => events.push(args));
   await visitor.addInitScript(() => {
@@ -57,9 +58,9 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   await visitor.getByLabel("Diamètre (cm)").fill("85");
   await expect(visitor.locator(".estimate")).toContainText("3");
   await visitor
-    .getByRole("link", { name: "Choisir mes dimensions" })
+    .getByRole("link", { name: "Vérifier la place devant mon canapé", exact: true })
     .click();
-  await visitor.getByRole("link", { name: "Revenir à " + name }).click();
+  await visitor.getByRole("link", { name: "Reprendre ma configuration", exact: true }).click();
   await expect(visitor.getByLabel("Diamètre (cm)")).toHaveValue("85");
   const contacts = ok(
     await service.from("site_settings").select("*").eq("id", 1).single(),
@@ -119,7 +120,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
     ).toBe(200);
   }
   await visitor
-    .getByRole("button", { name: "Demander un devis pour ces dimensions" })
+    .getByRole("button", { name: "Demander un devis" })
     .click();
   await visitor.getByRole("textbox", { name: /Votre numéro de téléphone/ }).fill("+12025550133");
   await visitor.getByRole("textbox", { name: /Précisions sur la demande/ }).fill("Recette locale.");

@@ -70,7 +70,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
   const conditionsRow = record.data.find((row) => row.slot === "conditions")!;
   return <>
     <a className="deskBack" href="/dashboard/reglages/">← Retour aux réglages</a>
-    <DeskTitle eyebrow="Réglages" title="FAQ et conditions de commande" />
+    <DeskTitle title="FAQ et conditions de commande" />
     <nav className="deskEditorNav orderSettingsNav" aria-label="Vues des réglages de commande">
       <a href={root} aria-current={!showConditions ? "page" : undefined}>FAQ</a>
       <a href={root + "?vue=conditions"} aria-current={showConditions ? "page" : undefined}>Conditions</a>

@@ -11,6 +11,7 @@ const origin = "http://127.0.0.1:3105";
 assert.equal(await fetch(origin).then(() => true, () => false), false, "Le port 3105 doit être libre.");
 const fixtureId = randomUUID();
 const photoPath = fixtureId + ".webp";
+const heroPhotoPath = "/photos/sections/home-hero.webp";
 const slug = "recette-migration-" + fixtureId;
 const name = "Pièce de recette locale";
 const source = models.find(model => model.slug === "rive-transparente");
@@ -84,11 +85,9 @@ async function checkState(label, available) {
     assert.equal(links(collectionHtml, locale.model), visible, label + " lien collection " + locale.lang);
     assert.equal(sitemap.includes("<loc>" + origin + locale.model + "</loc>"), visible, label + " sitemap " + locale.lang);
     assert.equal(homeHtml.includes('id="materiaux"'), visible);
-    if (!visible) {
-      assert.doesNotMatch(homeHtml, /data-photo-count=/);
-      continue;
-    }
-    assert.match(homeHtml, /data-photo-count="1"/);
+    assert.match(homeHtml, /collection-dining\.webp/);
+    assert.match(homeHtml, /collection-coffee\.webp/);
+    if (!visible) continue;
     assert.doesNotMatch(homeHtml, /Découvrez six modèles|Explore six designs/);
     assert.ok(detail.includes('rel="canonical" href="' + origin + locale.model + '"'));
     for (const other of locales) {
@@ -108,7 +107,9 @@ async function heroRun() {
     await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 80, downloadThroughput: 200000, uploadThroughput: 93750 });
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     const media = new Map();
-    page.on("response", response => { if (response.url().includes(photoPath)) media.set(response.url(), response); });
+    page.on("response", response => {
+      if (new URL(response.url()).searchParams.get("url") === heroPhotoPath) media.set(response.url(), response);
+    });
     await page.addInitScript(() => {
       new PerformanceObserver(list => {
         const entry = list.getEntries().at(-1);
@@ -187,11 +188,11 @@ try {
   assert.equal(quote.status, 200);
   assert.equal((await quote.json()).snapshot.price, null);
   browser = await chromium.launch({ channel: "chrome" });
-  const cold = await heroRun();
+  const initial = await heroRun();
   const warm = [await heroRun(), await heroRun(), await heroRun()];
-  assert.equal(cold.cache, "MISS");
+  assert.ok(["MISS", "HIT", "STALE"].includes(initial.cache));
   assert.ok(warm.every(run => run.cache === "HIT"));
-  console.log("Hero mobile · " + JSON.stringify({ chrome: browser.version(), cold, warm }));
+  console.log("Hero mobile · " + JSON.stringify({ chrome: browser.version(), initial, warm }));
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   for (const locale of locales) {
     await page.goto(origin + locale.home);
@@ -206,7 +207,8 @@ try {
   await save("retire");
   await checkState("Retrait", []);
   await page.goto(origin + "/ar/");
-  await expect(page.locator(".homeCollectionStage, .homeSelectionGrid")).toHaveCount(0);
+  await expect(page.locator(".homeCollectionStage img")).toHaveCount(2);
+  await expect(page.locator(".homeSelectionGrid")).toHaveCount(0);
   await page.locator(".homeHeroVisual img").evaluate(image => image.decode());
   assert.equal((await post("estimation", { id: fixtureId, dims: config.reference, finish: config.finish, duo: false })).status, 409);
 } finally {

@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { staff } from "@/lib/dashboard";
 import { ModelEditor } from "@/components/ModelEditor";
 import type { Model } from "@/lib/domain";
-import { DeskTitle } from "@/components/dashboard/Workshop";
+import { DeskStatus, DeskTitle } from "@/components/dashboard/Workshop";
+import { ArrowUpRight } from "lucide-react";
 import { review } from "@/lib/db";
 import { previewFixturesEnabled } from "@/lib/publication";
 export default async function Page({
@@ -43,8 +44,10 @@ export default async function Page({
   return (
     <>
       <a className="deskBack" href="/dashboard/catalogue/">← Retour au catalogue</a>
-      <DeskTitle eyebrow="Fiche catalogue" title={id === "nouveau" ? "Nouveau modèle" : initial.name} />
-      {id !== "nouveau" && <a className="textlink" href={`/dashboard/catalogue/${id}/apercu/`}>Ouvrir l’aperçu privé ↗</a>}
+      <DeskTitle title={id === "nouveau" ? "Nouveau modèle" : initial.name} action={<div className="deskActions">
+        <DeskStatus status={initial.status} model />
+        {id !== "nouveau" && <a className="btn light" href={`/dashboard/catalogue/${id}/apercu/`}>Ouvrir l’aperçu privé <ArrowUpRight size={17} aria-hidden="true" /></a>}
+      </div>} />
       <ModelEditor
         initial={initial}
         demoAllowed={review || (previewFixturesEnabled(process.env) && initial.slug.startsWith("recette-"))}

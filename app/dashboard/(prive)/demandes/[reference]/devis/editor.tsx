@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { PrintableQuote } from "@/components/PrintableQuote";
-import type { QuoteFields, QuotePaper } from "@/lib/quote";
+import { quoteAmounts, type QuoteFields, type QuotePaper } from "@/lib/quote";
 import { saveQuote } from "./actions";
 
 const amountText = (cents: number | null) => cents === null ? "" : String(cents / 100);
@@ -27,6 +27,9 @@ export function QuoteEditor({ paper, fields, revision, finalized, next, date, ve
     form.table !== saved.form.table || form.delivery !== saved.form.delivery;
   const totals = { detail: form.detail, schedule: form.schedule, tableCents: amountCents(form.table), deliveryCents: amountCents(form.delivery) };
   const complete = totals.tableCents !== null && totals.deliveryCents !== null && form.detail.trim() && form.schedule.trim();
+  const { total, deposit, balance } = quoteAmounts(totals, paper.depositBasisPoints);
+  const money = (cents: number | null) => cents === null ? "À renseigner"
+    : new Intl.NumberFormat("fr-MA").format(cents / 100) + " MAD";
 
   function persist(finalize: boolean) {
     setProblem(undefined);
@@ -50,6 +53,7 @@ export function QuoteEditor({ paper, fields, revision, finalized, next, date, ve
   }
 
   return <>
+    <div className="deskQuoteEdit">
     <div className="quoteControls">
       <form onSubmit={(event) => {
         event.preventDefault();
@@ -85,7 +89,21 @@ export function QuoteEditor({ paper, fields, revision, finalized, next, date, ve
         </fieldset>
       </form>
     </div>
-    <PrintableQuote paper={paper} fields={totals} date={date} />
+      <section className="deskPanel deskCaseSection deskQuoteSummary" aria-labelledby="devis-montants">
+        <h2 id="devis-montants">Récapitulatif</h2>
+        <dl className="deskFacts" aria-live="polite">
+          <div><dt>Table</dt><dd>{money(totals.tableCents)}</dd></div>
+          <div><dt>Livraison</dt><dd>{money(totals.deliveryCents)}</dd></div>
+          <div className="deskQuoteTotal"><dt>Total</dt><dd>{money(total)}</dd></div>
+          <div><dt>Acompte ({paper.depositBasisPoints / 100} %)</dt><dd>{money(deposit)}</dd></div>
+          <div><dt>Solde</dt><dd>{money(balance)}</dd></div>
+        </dl>
+      </section>
+    </div>
+    <details className="deskQuotePreview" open>
+      <summary>Aperçu du document</summary>
+      <PrintableQuote paper={paper} fields={totals} date={date} />
+    </details>
   </>;
 }
 

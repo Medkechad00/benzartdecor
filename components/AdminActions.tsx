@@ -1,6 +1,8 @@
 "use client";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowRight, LogOut } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { post } from "@/lib/web";
 import type { Settings } from "@/lib/db";
 export function Login() {
@@ -8,10 +10,20 @@ export function Login() {
     [uri, setUri] = useState(""),
     [busy, lock] = useState(false),
     [error, fail] = useState("");
-  return (
-    <form
+  const reduced = useReducedMotion();
+  const animateStep = mfa && !reduced;
+  return <>
+    <h1>{mfa ? "Vérification en deux étapes" : "Connexion à l’atelier"}</h1>
+    <p className="deskAuthIntro">{mfa
+      ? "Saisissez le code de votre application d’authentification."
+      : "Utilisez votre compte personnel Benzart Decor."}</p>
+    <motion.form
       key={mfa ? "totp" : "password"}
       className="formstack"
+      initial={animateStep ? { opacity: 0, y: 6 } : false}
+      animate={animateStep ? { opacity: 1, y: 0 } : undefined}
+      transition={animateStep ? { duration: .18 } : undefined}
+      aria-busy={busy}
       onSubmit={async (e) => {
         e.preventDefault();
         if (busy) return;
@@ -55,16 +67,17 @@ export function Login() {
             Code d’authentification à 6 chiffres
             <input
               name="code"
+              className="deskOtp"
               autoComplete="one-time-code"
               inputMode="numeric"
               pattern="[0-9]{6}"
               maxLength={6}
-              aria-describedby="totp-help"
+              aria-describedby={error ? "desk-login-error" : undefined}
+              aria-invalid={error ? true : undefined}
               required
               autoFocus
             />
           </label>
-          <p id="totp-help">Saisissez le code affiché par votre application.</p>
         </>
       ) : (
         <>
@@ -78,21 +91,24 @@ export function Login() {
               type="password"
               name="password"
               autoComplete="current-password"
+              aria-describedby={error ? "desk-login-error" : undefined}
+              aria-invalid={error ? true : undefined}
               required
             />
           </label>
         </>
       )}
       {error && (
-        <p role="alert" className="error">
+        <p id="desk-login-error" role="alert" className="error">
           {error}
         </p>
       )}
       <button className="btn yellow" disabled={busy}>
-        {mfa ? "Vérifier le code" : "Continuer"}
+        {busy ? "Vérification…" : mfa ? "Vérifier le code" : "Continuer"}
+        <ArrowRight size={18} aria-hidden="true" />
       </button>
-    </form>
-  );
+    </motion.form>
+  </>;
 }
 export function Logout() {
   return (
@@ -103,7 +119,7 @@ export function Logout() {
         location.replace("/dashboard/connexion/");
       }}
     >
-      Déconnexion
+      <LogOut size={19} aria-hidden="true" /> Déconnexion
     </button>
   );
 }
@@ -160,19 +176,26 @@ export function Transition({
 }
 export function Contacts({ settings: s }: { settings: Settings }) {
   const router = useRouter(),
-    [msg, set] = useState("");
+    [notice, setNotice] = useState<{ message: string; error?: boolean }>(),
+    [busy, setBusy] = useState(false);
   return (
     <form
       className="formstack narrow"
+      aria-busy={busy}
       onSubmit={async (e) => {
         e.preventDefault();
+        if (busy) return;
         const fields = Object.fromEntries(new FormData(e.currentTarget));
+        setNotice(undefined);
+        setBusy(true);
         try {
           await post("admin/contacts", { ...fields, version: s.version });
-          set("Coordonnées enregistrées.");
+          setNotice({ message: "Coordonnées enregistrées." });
           router.refresh();
         } catch (e) {
-          set((e as Error).message);
+          setNotice({ message: (e as Error).message, error: true });
+        } finally {
+          setBusy(false);
         }
       }}
     >
@@ -197,8 +220,8 @@ export function Contacts({ settings: s }: { settings: Settings }) {
         Profil Pinterest confirmé (facultatif)
         <input name="pinterest" type="url" defaultValue={s.pinterest || ""} />
       </label>
-      <button className="btn yellow">Enregistrer les coordonnées</button>
-      <p role="status">{msg}</p>
+      <button className="btn yellow" disabled={busy}>{busy ? "Enregistrement…" : "Enregistrer les coordonnées"}</button>
+      {notice && <p role={notice.error ? "alert" : "status"}>{notice.message}</p>}
     </form>
   );
 }

@@ -5,6 +5,15 @@ Branche `ui/optimisation` · 2 décembre 2026
 - [Français](http://127.0.0.1:3010/) · [English](http://127.0.0.1:3010/en/) · [العربية](http://127.0.0.1:3010/ar/)
 - Le point de départ est l’accueil servi par l’aperçu local avant cette passe. Les quatre pièces jointes étaient inaccessibles dans la session. Le relevé avant modification se trouve dans `.local/home-before`.
 
+## Photos fournies pour l’accueil et la livraison · 10 décembre 2026
+
+Les neuf visuels distincts de `SECTIONSIMAGES` sont intégrés dans les versions FR, EN et AR. Le hero affiche la même photo dans le cadre principal et en détail sur ordinateur. Les deux photos des collections deviennent les visuels par défaut et le choix du dashboard garde la priorité. Les autres photos illustrent l’atelier, les étapes de commande, « Avant de commander » et l’ouverture de la page Livraison.
+
+- Visuels à fournir pour compléter la série. L’atelier a besoin d’une troisième photo distincte. Le PNG et le WebP de la scie à ruban montrent la même prise de vue, donc le détail existant du plateau turquoise occupe le troisième cadre. Le bandeau « Vous avez déjà une idée de table ? » garde sa photo du catalogue. Les cartes des guides Budget et Dimensions de la table à manger utilisent aussi les photos du catalogue en attendant des couvertures dédiées. Les témoignages utilisent les images associées aux publications autorisées.
+- Recette Chrome sur données fictives. Les deux pages ont été contrôlées en FR, EN et AR à 390 et 1440 px, ainsi qu’en FR à 320, 768 et 1024 px. Toutes les nouvelles images se chargent, le clavier affiche le visuel de la collection sélectionnée et les liens et métadonnées suivent la langue. La photo de livraison reste dans sa colonne à 768 et 1024 px. À 390 px avec DPR 2, les versions de 750 px du hero et de la livraison transfèrent environ 33 Kio chacune. [Relevés](../.local/section-images/browser.json)
+- `npm run typecheck` et la vérification de syntaxe des deux scénarios mis à jour passent. La recette Chrome a utilisé les données fictives du dépôt sur une API locale de lecture, après l’échec de `npm run local:start` et du redémarrage de Docker Desktop. Le build de production, la mesure LCP avec le protocole de l’audit et les scénarios avec Supabase restent à vérifier.
+- Captures FR. [Hero sur ordinateur](../.local/section-images/fr-hero-1440.webp) · [Hero sur mobile](../.local/section-images/fr-hero-390.webp) · [Atelier](../.local/section-images/fr-workshop-1440.webp) · [Livraison](../.local/section-images/fr-delivery-1440.webp)
+
 ## Texte sous les photos de l’Atelier
 
 À 1 440 px, le titre démarre sous la première photo et le paragraphe sous la deuxième, avec leurs blocs alignés en haut. La largeur de lecture est limitée à 59 ch. À 390 px, le titre, le paragraphe et le lien se suivent sur le même axe. Les alignements suivent le sens de lecture en arabe.

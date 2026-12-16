@@ -1,5 +1,7 @@
 import { staff } from "@/lib/dashboard";
 import { DeskStatus, DeskTitle, EmptyDesk } from "@/components/dashboard/Workshop";
+import { ArrowRight, Plus } from "lucide-react";
+import { WorkshopPhoto } from "@/components/dashboard/WorkshopPhoto";
 export default async function Page() {
   const { client } = await staff();
   const { data, error } = await client
@@ -9,8 +11,8 @@ export default async function Page() {
   if (error) throw error;
   return (
     <>
-      <DeskTitle title="Chez nos clients" eyebrow="Témoignages" action={<a className="btn dark" href="/dashboard/temoignages/nouveau/">
-          Créer un brouillon
+      <DeskTitle title="Témoignages" action={<a className="btn yellow" href="/dashboard/temoignages/nouveau/">
+          <Plus size={18} aria-hidden="true" /> Créer un brouillon
         </a>} />
       {data.length ? (
         <div className="deskPanel deskStoryList">
@@ -20,11 +22,15 @@ export default async function Page() {
                 href={"/dashboard/temoignages/" + s.id + "/"}
                 key={s.id}
               >
-                <div><strong>{s.model_name || "Modèle à choisir"}</strong>
-                {s.original && <p dir="auto">{s.original.slice(0, 120)}</p>}</div>
-                <div><DeskStatus model status={s.published ? "publie" : "brouillon"} />
+                <div className="deskStoryImage"><WorkshopPhoto lazy
+                  src={s.photos[0] && "/api/admin/temoignage-photo/?id=" + s.id + "&photo=" + s.photos[0]} /></div>
+                <div className="deskStoryExcerpt"><strong>{s.model_name || "Modèle à choisir"}</strong>
+                  {s.original && <p dir="auto">{s.original.slice(0, 120)}{s.original.length > 120 ? "…" : ""}</p>}
+                </div>
+                <div className="deskStoryState"><DeskStatus model status={s.published ? "publie" : "brouillon"} />
                   <p>{s.consent ? "Accord enregistré" : "Accord à confirmer"} · {s.photos.length}/3 photos</p>
                 </div>
+                <ArrowRight size={18} aria-hidden="true" />
               </a>
             ),
           )}

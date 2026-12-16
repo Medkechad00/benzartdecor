@@ -6,25 +6,32 @@ import { categories, statuses, type Model } from "@/lib/domain";
 import { translationReady } from "@/lib/languages";
 
 export const modelStatus = { brouillon: "Brouillon", publie: "Publié", retire: "Retiré" };
-const sizeLabels = { longueur: "Longueur", largeur: "Largeur", hauteur: "Hauteur", diametre: "Diamètre", cote: "Côté" };
+const sizeLabels = { diametre: "Diamètre", longueur: "Longueur", largeur: "Largeur", cote: "Côté", hauteur: "Hauteur" };
 
 export function requestMeasurements(snapshot: InquirySnapshot) {
   if (!snapshot.model) return snapshot.dimensions;
   const values = Object.entries(sizeLabels).flatMap(([key, label]) => {
     const value = snapshot.dims[key as keyof typeof snapshot.dims];
-    return value == null ? [] : [{ label, value }];
+    return value == null ? [] : [{ key, label, value }];
   });
   if (!values.length) return null;
   const display = (value: number) => new Intl.NumberFormat("fr-MA").format(value);
+  const prefixes: Partial<Record<string, string>> = snapshot.dims.diametre != null ? { diametre: "Ø ", hauteur: "H " } : {};
+  const dimensions = values.map(({ key, value }) => (prefixes[key] ?? "") + display(value));
   return <span className="deskMeasures">
-    <span aria-hidden="true">{values.map(({ value }) => display(value)).join(" × ")} cm</span>
+    <span aria-hidden="true">{dimensions.join(" × ")} cm</span>
     <span className="deskScreenReader">{values.map(({ label, value }) => `${label} ${display(value)} cm`).join(", ")}</span>
   </span>;
 }
 
-export function DeskTitle({ title, eyebrow, action }: { title: string; eyebrow?: string; action?: React.ReactNode }) {
+export function DeskTitle({ title, eyebrow, action, language }: {
+  title: string; eyebrow?: string; action?: React.ReactNode; language?: string;
+}) {
   return <div className="deskHeading">
-    <div>{eyebrow && <p className="deskOverline">{eyebrow}</p>}<h1><span>{title}</span></h1></div>
+    <div>
+      {eyebrow && <p className="deskOverline">{eyebrow}</p>}
+      <h1 lang={language} dir={language === "ar" ? "rtl" : "auto"}>{title}</h1>
+    </div>
     {action}
   </div>;
 }
@@ -41,25 +48,28 @@ export function EmptyDesk({ children }: { children: React.ReactNode }) {
 type RequestRow = { id: string; reference: string; status: string; created_at: string; snapshot: InquirySnapshot };
 
 export function RequestList({ rows, selected, query = "" }: { rows: RequestRow[]; selected?: string; query?: string }) {
-  return <ul className="deskRequestList">{rows.map((row) => {
+  return <>
+    <div className="deskRequestColumns" aria-hidden="true"><span>Demande</span><span>Dimensions</span><span>Statut</span><span>Date</span></div>
+    <ul className="deskRequestList">{rows.map((row) => {
     const active = row.reference === selected;
     return <li id={`demande-${row.reference}`} key={row.id}>
       <a href={`/dashboard/demandes/${row.reference}/${query ? `?${query}` : ""}`} aria-current={active ? "page" : undefined}>
         <div className="deskRequestName"><strong>{row.snapshot.model || "Projet sur mesure"}</strong><small>{row.reference}</small></div>
         <div className="deskRequestDimensions">{requestMeasurements(row.snapshot) || "Cotes à préciser"}</div>
         <DeskStatus status={row.status} />
-        <time dateTime={row.created_at}>{date(row.created_at)}</time>
+        <time className="deskRequestDate" dateTime={row.created_at}>{date(row.created_at)}</time>
         <ArrowRight className="deskRequestArrow" size={17} aria-hidden="true" />
       </a>
     </li>;
-  })}</ul>;
+    })}</ul>
+  </>;
 }
 
 export function ModelCard({ model, compact = false }: { model: Model; compact?: boolean }) {
   const photo = model.config.images[0];
   const href = `/dashboard/catalogue/${model.id}/`;
   const missing = (["en", "ar"] as const).filter((language) => !translationReady(model, language));
-  return <article className="deskModelCard">
+  return <article className={compact ? "deskModelCard deskModelCompact" : "deskModelCard"}>
     <a className="deskModelMain" href={href}>
       <div className="deskModelImage"><WorkshopPhoto path={photo?.path} alt={photo?.alt} lazy /></div>
       <div className="deskModelDetails"><div><span className="deskOverline">{categories[model.category]}</span><h3>{model.name}</h3></div><DeskStatus model status={model.status} /></div>

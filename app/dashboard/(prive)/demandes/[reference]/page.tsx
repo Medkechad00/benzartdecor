@@ -37,10 +37,6 @@ export default async function Page({ params, searchParams }: {
   return <>
     <div className="deskCaseTop"><a className="deskBack" href={back}><ArrowLeft size={17} aria-hidden="true" /> Retour aux demandes</a></div>
     <div className="deskCaseLayout">
-      <aside className="deskCaseList deskPanel" aria-label="Parcourir les demandes">
-        <div className="deskPanelHead"><h2>Demandes</h2></div>
-        <RequestList rows={list.rows.some((row) => row.reference === q.reference) ? list.rows : [q, ...list.rows]} selected={q.reference} query={navigation} />
-      </aside>
       <article className="deskCase facts">
         <div className="deskCaseHero">
           {cover && <div className="deskCasePhoto"><WorkshopPhoto path={cover.path} alt={cover.alt} /></div>}
@@ -49,27 +45,36 @@ export default async function Page({ params, searchParams }: {
             <div className="deskCaseDimensions">{(snapshot.model && snapshot.shape === "ronde" && snapshot.deliveryDestination
               ? namedRoundMeasurements(snapshot.dims, "fr") : requestMeasurements(snapshot)) || "Cotes à préciser"}</div>
             <div className="deskCaseMeta"><DeskStatus status={q.status} /><time dateTime={q.created_at}>{date(q.created_at)}</time></div>
+            <a className="btn yellow deskCasePrimary" href={quote}><FileText size={17} aria-hidden="true" /> Préparer le devis PDF</a>
           </div>
         </div>
         <section className="deskPanel deskCaseSection" aria-labelledby="demande-client">
           <h2 id="demande-client">{snapshot.model ? "Demande du client" : "Brief du client"}</h2>
           {q.note && <p className="deskBrief" dir="auto">{q.note}</p>}
           {!q.note && !snapshot.model && <p>Aucun message joint à cette demande.</p>}
-          <dl className="deskFacts">
-            {snapshot.model && <>
+          <div className="deskContactGrid">
+            {snapshot.model && <div>
+              <h3>Configuration</h3>
+              <dl className="deskFacts">
               <div><dt>Finition</dt><dd dir="auto">{snapshot.finish}</dd></div>
               <div><dt>Matière</dt><dd dir="auto">{snapshot.wood}</dd></div>
               {snapshot.baseMaterial && <div><dt>Piètement</dt><dd>{offerCopy.fr[snapshot.baseMaterial]}</dd></div>}
               {snapshot.deliveryDestination && <div><dt>{offerCopy.fr.destination}</dt><dd>{offerCopy.fr[snapshot.deliveryDestination]}</dd></div>}
               {snapshot.duoName && <div><dt>Pièce associée</dt><dd dir="auto">{snapshot.duoName}</dd></div>}
-            </>}
-            <div><dt>WhatsApp</dt><dd><bdi>{q.phone}</bdi></dd></div>
-            <div><dt>Langue</dt><dd>{q.language.toUpperCase()}</dd></div>
-          </dl>
-          <div className="deskActions">
-            <a className="btn light" href={`https://wa.me/${q.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"><MessageCircle size={17} aria-hidden="true" /> Ouvrir WhatsApp ↗</a>
-            {photos.map(({ id }) => <a className="btn light" href={`/api/admin/image/?id=${id}`} key={id} target="_blank" rel="noreferrer">Ouvrir la photo privée ↗</a>)}
-            {!q.deposit_received_at && <ContactDate id={q.id} version={q.version} />}
+              </dl>
+            </div>}
+            <div>
+              <h3>Coordonnées</h3>
+              <dl className="deskFacts">
+                <div><dt>WhatsApp</dt><dd><bdi>{q.phone}</bdi></dd></div>
+                <div><dt>Langue</dt><dd>{q.language.toUpperCase()}</dd></div>
+              </dl>
+              <div className="deskActions">
+                <a className="btn light" href={'https://wa.me/' + q.phone.replace(/\D/g, "")} target="_blank" rel="noreferrer"><MessageCircle size={17} aria-hidden="true" /> Ouvrir WhatsApp ↗</a>
+                {photos.map(({ id }) => <a className="btn light" href={'/api/admin/image/?id=' + id} key={id} target="_blank" rel="noreferrer">Ouvrir la photo privée ↗</a>)}
+                {!q.deposit_received_at && <ContactDate id={q.id} version={q.version} />}
+              </div>
+            </div>
           </div>
         </section>
         <div className="deskMoney">
@@ -85,7 +90,6 @@ export default async function Page({ params, searchParams }: {
             <p>{snapshot.model && snapshot.startingPriceCents != null
               ? "Le prix de départ inclut la livraison. Pour le devis, saisissez uniquement les montants convenus avec le client."
               : "Renseignez le prix de la table et les frais de livraison séparément, en MAD, dans le devis."}</p>
-            <a className="btn dark" href={quote}><FileText size={17} aria-hidden="true" /> Préparer le devis PDF</a>
           </section>
         </div>
         <section className="deskPanel deskCaseSection">
@@ -108,6 +112,10 @@ export default async function Page({ params, searchParams }: {
           </details>
         </section>
       </article>
+      <aside className="deskCaseList deskPanel" aria-label="Parcourir les demandes">
+        <div className="deskPanelHead"><h2>Demandes</h2></div>
+        <RequestList rows={list.rows.some((row) => row.reference === q.reference) ? list.rows : [q, ...list.rows]} selected={q.reference} query={navigation} />
+      </aside>
     </div>
   </>;
 }

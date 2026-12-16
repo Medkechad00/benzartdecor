@@ -1,5 +1,7 @@
 import { staff } from "@/lib/dashboard";
 import { categories } from "@/lib/domain";
+import { ListOrdered, Plus } from "lucide-react";
+import { DeskFilters } from "@/components/dashboard/DeskFilters";
 import { DeskTitle, EmptyDesk, ModelCard, modelStatus } from "@/components/dashboard/Workshop";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ collection?: string; statut?: string }> }) {
@@ -10,11 +12,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const { data, error } = await query;
   if (error) throw error;
   return <>
-    <DeskTitle eyebrow="Modèles de l’atelier" title="Catalogue" action={<div className="deskActions">
-      <a className="btn light" href="/dashboard/catalogue/ordre/">Ordre et mise en avant</a>
-      <a className="btn dark" href="/dashboard/catalogue/nouveau/">Ajouter un modèle</a>
+    <DeskTitle title="Catalogue" action={<div className="deskActions">
+      <a className="btn light" href="/dashboard/catalogue/ordre/"><ListOrdered size={17} aria-hidden="true" /> Ordre et mise en avant</a>
+      <a className="btn yellow" href="/dashboard/catalogue/nouveau/"><Plus size={18} aria-hidden="true" /> Ajouter un modèle</a>
     </div>} />
-    <form className="filters deskFilters">
+    <DeskFilters applied={!!(filters.collection || filters.statut)}><form className="filters deskFilters">
       <label>Collection<select name="collection" defaultValue={filters.collection}>
         <option value="">Toutes les collections</option>
         {Object.entries(categories).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
@@ -25,7 +27,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       </select></label>
       <button className="btn light">Filtrer</button>
       {(filters.collection || filters.statut) && <a className="textlink" href="/dashboard/catalogue/">Effacer les filtres</a>}
-    </form>
+    </form></DeskFilters>
     {data.length ? <div className="deskCatalog">{data.map((model) => <ModelCard key={model.id} model={model} />)}</div> :
       <EmptyDesk><strong>{filters.collection || filters.statut ? "Aucun modèle pour ces filtres" : "Votre catalogue est vide"}</strong><p>{filters.collection || filters.statut ? "Modifiez les filtres pour voir d’autres pièces." : "Créez un brouillon pour ajouter votre première pièce."}</p></EmptyDesk>}
   </>;

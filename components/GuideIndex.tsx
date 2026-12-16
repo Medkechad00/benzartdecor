@@ -4,7 +4,7 @@ import home from "@/lib/home-copy.json";
 import { catalog } from "@/lib/db";
 import { guideCardData, guideVisual } from "@/lib/guides";
 import { publishedGuides } from "@/lib/guide-data";
-import { GuideCard } from "./GuideCard";
+import { GuideFolio } from "./GuideFolio";
 import { Crumbs } from "./Site";
 
 export async function GuideIndex({ lang }: { lang: Language }) {
@@ -18,17 +18,14 @@ export async function GuideIndex({ lang }: { lang: Language }) {
         <h1><span className="sectionHighlight">{home[lang].guides}</span></h1>
         <p>{home[lang].sectionIntros.guides}</p>
       </div>
-      <div className="guideCardGrid">
-        {guides.map((guide) => (
-          <GuideCard
-            key={guide.id}
-            lang={lang}
-            heading="h2"
-            {...guideCardData(guide)}
-            visual={guide.kind ? guideVisual(models, lang, guide.kind, true) ?? guideVisual(models, lang, guide.kind) : undefined}
-          />
-        ))}
-      </div>
+      <GuideFolio
+        lang={lang}
+        guides={guides.map((guide) => ({
+          id: guide.id,
+          ...guideCardData(guide),
+          visual: guide.kind ? guideVisual(models, lang, guide.kind, true) ?? guideVisual(models, lang, guide.kind) : undefined,
+        }))}
+      />
     </div>
   );
 }

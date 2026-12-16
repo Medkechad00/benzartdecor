@@ -53,9 +53,9 @@ export const editorialPagesCopy: Record<Language, EditorialLocaleCopy> = {
     },
     "ui": {
       "comparisonDimensions": "Dimensions à comparer sur les fiches",
-      "viewModel": "Voir le modèle",
-      "deliveryAction": "Consulter les modalités de livraison",
-      "materialAction": "Comparer le noyer naturel et la résine",
+      "viewModel": "Voir ce modèle",
+      "deliveryAction": "Voir comment ma table est livrée",
+      "materialAction": "Comparer noyer naturel et résine",
       "budgetAction": "Préparer mon budget",
       "diningAction": "Voir les tables à manger",
       "coffeeAction": "Voir les tables basses"

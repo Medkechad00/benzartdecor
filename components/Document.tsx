@@ -11,7 +11,6 @@ import { words } from "@/lib/words";
 import type { Language } from "@/lib/languages";
 import type { Metadata } from "next";
 import { origin, indexable } from "@/lib/db";
-import { guideNavigationBootstrap } from "@/lib/guide-navigation-bootstrap.mjs";
 import arabicSemibold from "@/lib/arabic-semibold.json";
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
@@ -34,9 +33,8 @@ export function Document({
   deferArabicSemibold?: boolean;
 }) {
   return (
-    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} data-type="product">
+    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} data-type="product" data-scroll-behavior="smooth">
       <head>
-        {publicSite && <script id="bd-guide-navigation" dangerouslySetInnerHTML={{ __html: guideNavigationBootstrap }} />}
         {deferArabicSemibold
           ? <noscript><link rel="stylesheet" href={arabicSemibold.stylesheet} /></noscript>
           : <style id="bd-arabic-semibold-face">{arabicSemibold.css}</style>}

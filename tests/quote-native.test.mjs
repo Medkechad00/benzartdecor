@@ -11,10 +11,14 @@ function source(file, deps = {}) {
 }
 
 test("quote money formatters are reused without changing FR/EN/AR amounts, totals or RTL", () => {
+  // PrintableQuote reads quoteAmounts from lib/quote at runtime; load that chain first.
+  const languages = source("lib/languages.ts");
+  const orderContent = source("lib/order-content.ts", { "./languages": languages });
+  const quote = source("lib/quote.ts", { "./languages": languages, "./order-content": orderContent });
   const Native = Intl.NumberFormat; let created = 0;
   Intl.NumberFormat = class extends Native { constructor(...args) { super(...args); created++; } };
   try {
-    const { PrintableQuote } = source("components/PrintableQuote.tsx");
+    const { PrintableQuote } = source("components/PrintableQuote.tsx", { "@/lib/quote": quote });
     const { renderToStaticMarkup } = require("react-dom/server"), { createElement } = require("react");
     for (const lang of ["fr", "en", "ar"]) {
       const props = { paper: { lang, labels: Array.from({ length: 12 }, (_, i) => "label" + i), model: "Recette", reference: "BD-00000000000000", depositBasisPoints: 5000 }, fields: { detail: "Fictif", schedule: "Fictif", tableCents: 1200000, deliveryCents: 50000 }, date: "test" };

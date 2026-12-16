@@ -6,11 +6,15 @@ import { dimKey, type Model } from "@/lib/domain";
 import { paths, tablePath, translationReady, type Language } from "@/lib/languages";
 import { editorialPagesCopy, type EditorialSection } from "@/lib/editorial-pages-copy";
 import { photoAssets, type GuideAsset, type GuideContent, type GuideKind, type GuidePhoto } from "@/lib/guide-content";
-import { publicGuideTo } from "@/lib/guide-data";
+import { publicGuideTo, publishedGuides } from "@/lib/guide-data";
+import { guideCardData, guideVisual } from "@/lib/guides";
+import home from "@/lib/home-copy.json";
 import { offerCopy, startingOfferLabels } from "@/lib/starting-offer";
 import { measurements, namedRoundMeasurements, photoAlt } from "@/lib/words";
 import nav from "@/lib/nav-copy.json";
 import { Crumbs, SectionTitle } from "./Site";
+import { GuideFolio } from "./GuideFolio";
+import { GuideToc } from "./GuideToc";
 import { EditorialLink } from "./EditorialLink";
 import { ReturnGuide } from "./PublicClient";
 
@@ -26,11 +30,11 @@ export function EditorialPhoto({ src, alt, priority = false, fetchPriority, focu
   </div>;
 }
 
-export function GuidePhotoFrame({ photo, preview = false, priority = false }: { photo: GuidePhoto; preview?: boolean; priority?: boolean }) {
+export function GuidePhotoFrame({ photo, preview = false, priority = false, sizes }: { photo: GuidePhoto; preview?: boolean; priority?: boolean; sizes?: string }) {
   const isAsset = photoAssets.some((key) => key === photo.path);
   const src = isAsset ? editorialPhotos[photo.path as GuideAsset]
     : preview ? "/api/admin/media/?path=" + photo.path : "/media/" + photo.path + "?guide=1";
-  return <EditorialPhoto src={src} alt={photo.alt} focus={photo.focus} priority={priority} unoptimized={!isAsset} />;
+  return <EditorialPhoto src={src} alt={photo.alt} focus={photo.focus} priority={priority} unoptimized={!isAsset} sizes={sizes} />;
 }
 
 export function EditorialSectionBody({ section, renderText = (text) => text }: {
@@ -79,6 +83,11 @@ function ModelFacts({ lang, model, href, includeDimensions = true }: {
   </div>;
 }
 
+const tocLabels: Record<Language, string> = { fr: "Dans ce guide", en: "In this guide", ar: "في هذا الدليل" };
+
+// Guide detail page ("Planche"). Only the guide routes and the dashboard
+// preview render it; the shared pieces above stay as they are for Delivery,
+// ModelStory and WorkshopPage.
 export async function EditorialGuide({ lang, id, page, preview = false }: {
   lang: Language; id: GuideKind | null; page: GuideContent; preview?: boolean;
 }) {
@@ -87,10 +96,11 @@ export async function EditorialGuide({ lang, id, page, preview = false }: {
   const legacySlug = photoAsset === "coffee" ? "ronde-fumee"
     : photoAsset === "dining" || photoAsset === "clear" || photoAsset === "edge" ? "rive-transparente" : undefined;
   const secondary = id === "abroad" ? p.delivery : id === "budget" ? p.material : id === "material" ? p.budget : undefined;
-  const [catalogue, cta, secondaryCta] = await Promise.all([
-    page.comparison || page.exampleModelId || legacySlug ? catalog() : [],
+  const [catalogue, cta, secondaryCta, guides] = await Promise.all([
+    page.comparison || page.exampleModelId || legacySlug || !preview ? catalog() : [],
     page.ctaHref ? publicGuideTo(lang, page.ctaHref) : undefined,
     secondary ? publicGuideTo(lang, secondary) : undefined,
+    preview ? [] : publishedGuides(),
   ]);
   const all = catalogue.filter((model) => translationReady(model, lang));
   const [natural, clear] = ["bords-naturels", "rive-transparente"]
@@ -106,7 +116,6 @@ export async function EditorialGuide({ lang, id, page, preview = false }: {
   const photoSection = page.photo && page.sections.find(({ id }) => id === page.photoSectionId);
   const openingPhoto = !photoSection && page.photo;
   const hasOpeningMedia = !!(openingPhoto || openingCover);
-  const textOnly = !hasOpeningMedia && !page.comparison && !photoSection;
   const lastChapter = page.sections.at(-1);
   const closingAdvice = id === "material" && lastChapter?.id === "choice" && lastChapter !== photoSection
     ? lastChapter
@@ -126,103 +135,136 @@ export async function EditorialGuide({ lang, id, page, preview = false }: {
   const pattern = lang === "ar" && names.length
     ? new RegExp("(" + names.map((name) => name.replace(/[.*+?^{}$()|[\]\\]/g, "\\$&")).concat(["\\d+(?:\\s*×\\s*\\d+)*(?:%|٪)?"]).join("|") + ")", "g")
     : undefined;
+  const plain = (value: string) => lang === "fr" ? value.replace(/ (?=[?!])/g, " ") : value;
   function prose(value: string) {
-    if (lang === "fr") return value.replace(/ (?=[?!])/g, "\u202f");
+    if (lang === "fr") return plain(value);
     return pattern ? value.split(pattern).map((part, index) => index % 2
       ? <bdi dir="ltr" className="guideModelName" key={index}>{part}</bdi> : part) : value;
   }
 
-  return <article className={`wrap editorialPage editorialGuide editorialGuide-${id ?? "article"}`} lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} data-text-only={textOnly || undefined}>
-    <header className={`editorialOpening ${hasOpeningMedia ? "editorialOpeningMedia" : "editorialOpeningText"}`}>
-      <div className="editorialOpeningCopy">
-        <Crumbs lang={lang} items={[[nav[lang].guides, p.guides], [page.label || page.title]]} />
-        <h1><span className="sectionHighlight">{prose(page.title)}</span></h1>
-        <p className="sectionLead">{prose(page.intro)}</p>
+  // "Dans ce guide": every h2 of the article body, in reading order.
+  const toc = [
+    ...(page.comparison ? [{ id: "comparison-title", title: plain(page.comparison.title) }] : []),
+    ...chapters.map((section) => ({ id: section.id, title: plain(section.title) })),
+    ...(closingAdvice ? [{ id: closingAdvice.id, title: plain(closingAdvice.title) }] : []),
+  ];
+  const showToc = toc.length >= 2;
+
+  // Related guides: the other published guides in this language, as Folio cards.
+  const related = guides
+    .filter((guide) => guide.language === lang && guide.content.title !== page.title)
+    .slice(0, 3)
+    .map((guide) => ({
+      id: guide.id,
+      ...guideCardData(guide),
+      visual: guide.kind ? guideVisual(all, lang, guide.kind, true) ?? guideVisual(all, lang, guide.kind) : undefined,
+    }));
+
+  const sectionLinks = (section: GuideContent["sections"][number]) => section.links &&
+    <div className="editorialActions guideSectionLinks">
+      {section.links.map((link) => <EditorialLink key={link.href} href={link.href} lang={lang}>{prose(link.label)}</EditorialLink>)}
+    </div>;
+
+  return <article className={`wrap guideArticle guideArticle-${id ?? "article"}`} lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+    <header className={`gaHero ${hasOpeningMedia ? "gaHeroMedia" : "gaHeroText"}`}>
+      <Crumbs lang={lang} items={[[nav[lang].guides, p.guides], [page.label || page.title]]} />
+      <div className="gaHeroGrid">
+        {hasOpeningMedia && <figure className="gaHeroFigure">
+          {openingPhoto && <GuidePhotoFrame photo={openingPhoto} preview={preview} priority sizes={heroSizes} />}
+          {openingCover && <EditorialPhoto src={"/media/" + openingCover.path} sizes={heroSizes}
+            alt={photoAlt(openingModel, 0, lang)} priority focus={openingModel.config.shape === "ronde" ? "50% 72%" : "50% 61%"} />}
+          {openingModel && <figcaption className="gaModel">
+            {cta === tablePath(openingModel, lang)
+              ? <bdi>{openingModel.name}</bdi>
+              : <EditorialLink lang={lang} href={tablePath(openingModel, lang)}>{copy.ui.viewModel} <bdi>{openingModel.name}</bdi></EditorialLink>}
+            {example && <ModelFacts model={example} lang={lang} />}
+          </figcaption>}
+        </figure>}
+        <div className="gaHeroCopy">
+          <h1><span className="sectionHighlight">{prose(page.title)}</span></h1>
+          <p className="gaLead">{prose(page.intro)}</p>
+        </div>
       </div>
-      {hasOpeningMedia && <figure className="guideOpeningFigure">
-        {openingPhoto && <GuidePhotoFrame photo={openingPhoto} preview={preview} priority />}
-        {openingCover && <EditorialPhoto src={"/media/" + openingCover.path}
-          alt={photoAlt(openingModel, 0, lang)} priority focus={openingModel.config.shape === "ronde" ? "50% 72%" : "50% 61%"} />}
-        {openingModel && <figcaption className="guideModelFigure">
-          {cta === tablePath(openingModel, lang)
-            ? <bdi>{openingModel.name}</bdi>
-            : <EditorialLink lang={lang} href={tablePath(openingModel, lang)}>{copy.ui.viewModel} <bdi>{openingModel.name}</bdi></EditorialLink>}
-          {example && <ModelFacts model={example} lang={lang} />}
-        </figcaption>}
-      </figure>}
     </header>
 
-    {page.comparison && <section className="editorialComparison" aria-labelledby="comparison-title">
-      <div className="editorialComparisonHeader">
-        <SectionTitle id="comparison-title">{prose(page.comparison.title)}</SectionTitle>
-        <p className="editorialMeasure">{prose(page.comparison.intro)}</p>
-        {id === "budget" && dims && <p className="comparisonDimensions">{copy.ui.comparisonDimensions} · <bdi dir="ltr">{measurements(dims, lang)}</bdi></p>}
-      </div>
-      <div className="editorialComparisonGrid">
-        {comparisonOrder.map((index) => {
-          const column = page.comparison!.columns[index];
-          const asset = index === 0 ? "natural" : "clear";
-          const model = comparisonModels[index];
-          const cover = model?.config.images[0];
-          const isExample = model && example?.id === model.id;
-          const modelLink = model && tablePath(model, lang) + compareQuery;
-          return <div className="editorialComparisonColumn" key={asset}>
-            <figure>
-              <EditorialPhoto src={cover ? "/media/" + cover.path : editorialPhotos[asset]}
-                alt={cover ? photoAlt(model, 0, lang) : photoAlts[lang][asset]} focus="50% 59%" />
-              <figcaption>{prose(column.caption)}</figcaption>
-            </figure>
-            <h3>{prose(column.title)}</h3>
-            <p>{prose(column.body)}</p>
-            {model && (isExample || model.config.startingOffer) && <div className="editorialComparisonFacts">
-              <ModelFacts model={model} lang={lang} includeDimensions={isExample} />
-            </div>}
-            {model && modelLink && <div className="editorialModelAction editorialComparisonAction">
-              <EditorialLink lang={lang} href={modelLink}>{copy.ui.viewModel} <bdi>{model.name}</bdi></EditorialLink>
-            </div>}
-          </div>;
-        })}
-      </div>
-      {page.comparison.note && <p className="editorialNote">{prose(page.comparison.note)}</p>}
-    </section>}
-
-    <div className="editorialChapters">
-      {chapters.map((section) => photoSection === section && page.photo
-        ? <section className="editorialChapter editorialChapterMedia" id={section.id} key={section.id}>
-          <div className="editorialChapterCopy">
-            <SectionTitle>{prose(section.title)}</SectionTitle>
-            <EditorialSectionBody section={section} renderText={prose} />
-            {section.links && <div className="editorialActions guideSectionLinks">
-              {section.links.map((link) => <EditorialLink key={link.href} href={link.href} lang={lang}>{prose(link.label)}</EditorialLink>)}
-            </div>}
+    <div className="gaBody" data-toc={showToc ? undefined : "off"}>
+      {showToc && <GuideToc label={tocLabels[lang]} items={toc} />}
+      <div className="gaMain">
+        {page.comparison && <section className="gaSection gaCompare" aria-labelledby="comparison-title">
+          <h2 className="gaHeading" id="comparison-title"><span className="sectionHighlight">{prose(page.comparison.title)}</span></h2>
+          <div className="gaText">
+            <p>{prose(page.comparison.intro)}</p>
+            {id === "budget" && dims && <p className="comparisonDimensions">{copy.ui.comparisonDimensions} · <bdi dir="ltr">{measurements(dims, lang)}</bdi></p>}
           </div>
-          <figure className="guideOpeningFigure">
-            <GuidePhotoFrame photo={page.photo} preview={preview} />
-            {openingModel && example && <figcaption><ModelFacts model={example} lang={lang}
+          <div className="gaCompareGrid">
+            {comparisonOrder.map((index) => {
+              const column = page.comparison!.columns[index];
+              const asset = index === 0 ? "natural" : "clear";
+              const model = comparisonModels[index];
+              const cover = model?.config.images[0];
+              const isExample = model && example?.id === model.id;
+              const modelLink = model && tablePath(model, lang) + compareQuery;
+              return <div className="gaCompareColumn" key={asset}>
+                <figure data-reveal>
+                  <EditorialPhoto src={cover ? "/media/" + cover.path : editorialPhotos[asset]} sizes={compareSizes}
+                    alt={cover ? photoAlt(model, 0, lang) : photoAlts[lang][asset]} focus="50% 59%" />
+                  <figcaption>{prose(column.caption)}</figcaption>
+                </figure>
+                <h3>{prose(column.title)}</h3>
+                <p>{prose(column.body)}</p>
+                {model && (isExample || model.config.startingOffer) && <ModelFacts model={model} lang={lang} includeDimensions={isExample} />}
+                {model && modelLink && <div className="editorialModelAction">
+                  <EditorialLink lang={lang} href={modelLink}>{copy.ui.viewModel} <bdi>{model.name}</bdi></EditorialLink>
+                </div>}
+              </div>;
+            })}
+          </div>
+          {page.comparison.note && <p className="gaNote">{prose(page.comparison.note)}</p>}
+        </section>}
+
+        {chapters.map((section) => <section className="gaSection" id={section.id} key={section.id}>
+          <h2 className="gaHeading"><span className="sectionHighlight">{prose(section.title)}</span></h2>
+          <div className="gaText">
+            <EditorialSectionBody section={section} renderText={prose} />
+            {sectionLinks(section)}
+          </div>
+          {photoSection === section && page.photo && <figure className="gaFigure" data-reveal>
+            <GuidePhotoFrame photo={page.photo} preview={preview} sizes={figureSizes} />
+            {openingModel && example && <figcaption className="gaModel"><ModelFacts model={example} lang={lang}
               href={tablePath(example, lang)} /></figcaption>}
-          </figure>
-        </section>
-        : <EditorialChapter key={section.id} section={section} renderText={prose}>
-            {section.links && <div className="editorialActions guideSectionLinks">
-              {section.links.map((link) => <EditorialLink key={link.href} href={link.href} lang={lang}>{prose(link.label)}</EditorialLink>)}
-            </div>}
-          </EditorialChapter>)}
+          </figure>}
+        </section>)}
+
+        {closingAdvice && <section className="gaSection" id={closingAdvice.id}>
+          <h2 className="gaHeading"><span className="sectionHighlight">{prose(closingAdvice.title)}</span></h2>
+          <div className="gaText"><EditorialSectionBody section={closingAdvice} renderText={prose} /></div>
+        </section>}
+      </div>
     </div>
 
-    <section className="editorialNext">
-      {closingAdvice && <div className="editorialClosingAdvice" id={closingAdvice.id}>
-        <SectionTitle>{prose(closingAdvice.title)}</SectionTitle>
-        <EditorialSectionBody section={closingAdvice} renderText={prose} />
-      </div>}
-      {closingAdvice
-        ? <h3 className="sectionTitle editorialDecisionTitle"><span className="sectionHighlight">{prose(page.next.title)}</span></h3>
-        : <SectionTitle>{prose(page.next.title)}</SectionTitle>}
-      <div>{page.next.text && <p>{prose(page.next.text)}</p>}<div className="editorialActions">
-        {cta && (dimensionCategory && !preview
-          ? <ReturnGuide lang={lang} category={dimensionCategory} fallback={{ href: cta, label: prose(page.next.action) }} />
-          : <EditorialLink lang={lang} href={cta} direction="end" className="guideReturn">{prose(page.next.action)}</EditorialLink>)}
-        {secondaryCta && <EditorialLink lang={lang} href={secondaryCta}>{id === "abroad" ? copy.ui.deliveryAction : id === "budget" ? copy.ui.materialAction : copy.ui.budgetAction}</EditorialLink>}
-      </div></div>
+    {/* Closing zone: a sibling of the TOC zone, across the full container. */}
+    <div className="gaClosing">
+    <section className="gaEnd" aria-labelledby="guide-next">
+      <div className="gaEndInner">
+        <h2 className="gaHeading" id="guide-next"><span className="sectionHighlight">{prose(page.next.title)}</span></h2>
+        {page.next.text && <p>{prose(page.next.text)}</p>}
+        <div className="editorialActions">
+          {cta && (dimensionCategory && !preview
+            ? <ReturnGuide lang={lang} category={dimensionCategory} fallback={{ href: cta, label: prose(page.next.action) }} />
+            : <EditorialLink lang={lang} href={cta} direction="end" className="guideReturn">{prose(page.next.action)}</EditorialLink>)}
+          {secondaryCta && <EditorialLink lang={lang} href={secondaryCta}>{id === "abroad" ? copy.ui.deliveryAction : id === "budget" ? copy.ui.materialAction : copy.ui.budgetAction}</EditorialLink>}
+        </div>
+      </div>
     </section>
+
+    {related.length > 0 && <section className="gaRelated" aria-labelledby="guide-related">
+      <h2 className="gaHeading" id="guide-related"><span className="sectionHighlight">{home[lang].guides}</span></h2>
+      <GuideFolio lang={lang} guides={related} layout="row" heading="h3" />
+    </section>}
+    </div>
   </article>;
 }
+
+const heroSizes = "(max-width: 1023px) 92vw, 56vw";
+const compareSizes = "(max-width: 639px) 92vw, (max-width: 1023px) 45vw, 34vw";
+const figureSizes = "(max-width: 1023px) 92vw, 68vw";

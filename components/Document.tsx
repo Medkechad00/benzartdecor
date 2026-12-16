@@ -7,9 +7,10 @@ import "@/app/public-request.css";
 import "@/app/home-composition.css";
 import { words } from "@/lib/words";
 import type { Language } from "@/lib/languages";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { origin, indexable } from "@/lib/db";
 import arabicSemibold from "@/lib/arabic-semibold.json";
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
   title: { default: "Benzart Decor", template: "%s | Benzart Decor" },

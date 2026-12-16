@@ -315,3 +315,12 @@ button:is(.productRequestAction, .inquirySubmit):disabled { cursor: wait; opacit
   .productGrid .measureGrid { gap: .5rem; }
   .productGrid .customize :is(input:not([type="checkbox"]), select) { padding-inline: .4rem; }
 }
+.publicSite .productActionDock .productRequestAction {
+  background: var(--yellow); color: var(--ink); padding: .8rem 1rem;
+  display: flex; justify-content: center; align-items: center; min-block-size: 52px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+}
+.publicSite .productActionDock .productRequestAction .publicActionLabel > span { text-decoration: none; }
+.publicSite .productActionDock .productRequestAction:hover { background: #edc72f; transform: none; }
+.publicSite .productActionDock .productRequestAction:focus-visible { box-shadow: inset 0 0 0 3px var(--ink); }
+body:has(dialog[open]) .modelConfiguration .productActionDock { visibility: hidden; }

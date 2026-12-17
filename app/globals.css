@@ -885,18 +885,47 @@ textarea {
 }
 .consent {
   position: fixed;
-  z-index: 8;
-  right: 16px;
-  bottom: 16px;
-  background: white;
+  z-index: 35;
+  inset-inline-end: max(12px, env(safe-area-inset-right));
+  inset-block-end: calc(var(--product-action-obstruction, 0px) + max(12px, env(safe-area-inset-bottom)));
+  inline-size: min(32rem, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-block-size: calc(100svh - var(--product-action-obstruction, 0px) - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: var(--paper);
   padding: 16px;
   border: 1px solid var(--line);
-  max-width: min(390px, 90vw);
-  box-shadow: 0 6px 24px #0002;
+  font: 400 1.0625rem/1.4 var(--body, var(--font));
+  text-align: start;
 }
-.consent button {
-  margin-right: 16px;
-  text-decoration: underline;
+.consent p { margin: 0; }
+.consent bdi { white-space: nowrap; }
+.consent:dir(rtl) { inset-inline-end: max(12px, env(safe-area-inset-left)); }
+.consent .consentTitle { font-weight: 700; margin-block-end: 6px; }
+.consentButtons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block-start: 12px; }
+.consent .consentButtons button {
+  min-block-size: 44px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 1.0625rem/1.25 var(--body, var(--font));
+  text-decoration: none;
+  cursor: pointer;
+}
+.consent .consentButtons button:hover { background: var(--wash); }
+.consent button:focus-visible, .measurementPreferences:focus-visible { outline: 3px solid var(--focus, #745900); outline-offset: 3px; }
+.componentReview .reviewFooter .consent button:focus-visible { outline-color: #745900; }
+.reviewFooter .measurementPreferences { grid-column: 1 / -1; justify-self: start; color: inherit; font: inherit; min-block-size: 44px; text-align: start; text-decoration: underline; text-underline-offset: .2em; }
+.publicSite:has(.consent) { padding-block-end: calc(var(--product-action-space, 0px) + var(--audience-banner-space, 0px)); }
+html:has(body.publicSite .consent) { scroll-padding-block-end: calc(var(--product-action-space, 0px) + var(--audience-banner-space, 0px)); }
+body:has(dialog[open]) .consent { visibility: hidden; }
+@media (max-width: 860px) {
+  .consent { padding: 12px; }
+  body:has(:is(input, select, textarea, [contenteditable="true"]):focus) .consent { visibility: hidden; }
 }
 .errorPage,
 .loginPage {

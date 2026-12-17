@@ -638,10 +638,5 @@ html:has(.publicSite) {
 .deliveryAccess { margin-block-start: var(--space); }
 .deliveryAccess > p { max-inline-size: 75ch; }
 .modelEditorialStory { margin-block: var(--space); scroll-margin-block-start: calc(var(--public-header-height, 6rem) + 1.5rem); }
-.modelStoryContent { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: clamp(1.5rem, 4vw, 4rem); }
-.modelStoryContent .editorialPhoto { aspect-ratio: 4 / 3; }
-.modelStoryCopy { max-inline-size: 70ch; }
-.modelStoryCopy p { margin-block: 0 1.25rem; }
 #galerie, #access, #configuration, .editorialChapter { scroll-margin-block-start: calc(var(--public-header-height, 6rem) + 1.5rem); }
 .guideSectionLinks { flex-wrap: wrap; gap: 1rem 2rem; margin-block-start: 1.25rem; }
-@media (max-width: 760px) { .modelStoryContent { grid-template-columns: 1fr; } }

@@ -1,6 +1,7 @@
 import { track as vercelTrack } from "@vercel/analytics";
 import type { Language } from "./languages";
 import { allowedPath } from "./domain";
+import { audienceMeasurementAllowed } from "./audience-consent";
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -58,6 +59,7 @@ export function track(
   model?: string,
   language: Language = "fr",
 ) {
+  if (!audienceMeasurementAllowed()) return;
   const w = window as Window & { gtag?: (...args: unknown[]) => void };
   const params = {
     language,
@@ -66,8 +68,7 @@ export function track(
   };
   w.gtag?.("event", name, params);
   if (
-    process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === "true" &&
-    localStorage.getItem("bd-measure") === "oui"
+    process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === "true"
   )
     vercelTrack(name, params);
 }

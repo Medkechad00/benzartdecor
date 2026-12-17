@@ -89,10 +89,13 @@ const fr = {
   about: "À propos du plateau",
   grain:
     "La table photographiée vous montre le modèle et sa finition. Le dessin des veines et le contour du bois varient avec le plateau choisi.",
-  consent: "Autorisez-vous la mesure d’audience du site ?",
+  consentTitle: "Mesure d’audience",
+  consent: "La mesure d’audience facultative aide Benzart Decor à comprendre les pages consultées et à améliorer le site.",
+  acceptMeasurement: "Accepter la mesure d’audience",
+  refuseMeasurement: "Refuser la mesure d’audience",
   accept: "Accepter",
   refuse: "Refuser",
-  choices: "Choix de mesure d’audience",
+  choices: "Préférences de mesure d’audience",
 };
 type Words = typeof fr;
 const en: Words = {
@@ -184,10 +187,13 @@ const en: Words = {
   about: "About the top",
   grain:
     "The photographs show the model and its finish. Grain and edges vary from one walnut board to the next.",
-  consent: "Allow audience measurement on this site?",
+  consentTitle: "Audience measurement",
+  consent: "Optional audience measurement helps Benzart Decor understand which pages visitors use and improve the site.",
+  acceptMeasurement: "Accept audience measurement",
+  refuseMeasurement: "Decline audience measurement",
   accept: "Accept",
   refuse: "Decline",
-  choices: "Analytics preferences",
+  choices: "Audience measurement preferences",
 };
 const ar: Words = {
   collection: "طاولات الطعام",
@@ -274,10 +280,13 @@ const ar: Words = {
   about: "عن سطح الطاولة",
   grain:
     "تعرض الصور الطاولة وتشطيبها. تختلف عروق خشب الجوز وحوافه من لوح إلى آخر.",
-  consent: "هل تسمح بقياس زيارات الموقع؟",
+  consentTitle: "قياس زيارات الموقع",
+  consent: "يساعد قياس الزيارات الاختياري Benzart Decor على معرفة الصفحات التي يزورها المستخدمون وتحسين الموقع.",
+  acceptMeasurement: "الموافقة على قياس الزيارات",
+  refuseMeasurement: "رفض قياس الزيارات",
   accept: "أوافق",
   refuse: "أرفض",
-  choices: "خيارات قياس الزيارات",
+  choices: "تفضيلات قياس الزيارات",
 };
 export const words = { fr, ar, en };
 const finishes: Record<string, [string, string]> = {

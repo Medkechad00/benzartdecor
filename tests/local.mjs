@@ -15,7 +15,7 @@ if (
   process.env.SITE_LIVE !== "false"
 )
   throw Error("La recette exige la pile locale de démonstration.");
-export const keys = JSON.parse(fs.readFileSync(".local/access.json", "utf8"));
+export const keys = JSON.parse(fs.readFileSync(process.env.BENZART_TEST_ACCESS_FILE || ".local/access.json", "utf8"));
 export const client = (key = process.env.SUPABASE_ANON_KEY, token) =>
   createClient(process.env.SUPABASE_URL, key, {
     auth: { autoRefreshToken: false, persistSession: false },

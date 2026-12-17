@@ -10,6 +10,7 @@ Préserver Champagne & Limousines en FR/EN et IBM Plex Sans Arabic en AR, le sur
 
 ## Métier, rédaction et SEO
 
+- La mesure d’audience GA4/Vercel reste facultative : aucune balise ni événement sans `bd-measure=oui`. Préserver les valeurs `oui`/`non` entre langues, les préférences du footer et le blocage immédiat au retrait. Le bandeau ne doit pas masquer le CTA WhatsApp fixe.
 - La fiche modèle montre une estimation disponible en MAD hors livraison par défaut. Une offre de départ peut inclure la livraison pour une configuration précise et la réserver à un pays de livraison. Appliquer la destination choisie indépendamment de la langue et du numéro de téléphone. Le devis PDF confirme la finition, le prix, les frais et les modalités de livraison. L’acompte reçu après acceptation lance la fabrication. Au Maroc, compter habituellement 4 à 5 semaines à compter de l’acompte. À l’international, le devis précise coût et délai. Un clic WhatsApp seul reste un clic.
 - Rédiger pour l’intention d’achat de chaque page, avec un H1 pertinent et des sous-titres hiérarchisés. Employer les routes et libellés de la langue active. En AR, utiliser le RTL, des propriétés logiques et des flèches orientées dans le sens de lecture. Isoler les noms latins, numéros et coordonnées au besoin.
 - Rendre les liens internes en HTML. Maintenir des canoniques, des alternatives hreflang réciproques et un sitemap cohérent avec les routes publiées. Les aperçus restent désindexés et le dashboard exige une authentification.

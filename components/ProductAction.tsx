@@ -15,8 +15,10 @@ export function ProductAction({ children, summary }: { children: ReactNode; summ
     const update = () => {
       const field = document.activeElement?.matches("input, select, textarea, [contenteditable=true]");
       const keyboard = !!viewport && viewport.scale === 1 && fullHeight - viewport.height > 140;
-      setEditing(mobile.matches && (!!field || keyboard));
+      const hidden = mobile.matches && (!!field || keyboard);
+      setEditing(hidden);
       document.documentElement.style.setProperty("--product-action-space", mobile.matches ? `${element.offsetHeight + 24}px` : "0px");
+      document.documentElement.style.setProperty("--product-action-obstruction", mobile.matches && !hidden ? `${element.offsetHeight}px` : "0px");
     };
     const orientation = () => { fullHeight = window.innerHeight; update(); };
     const resize = new ResizeObserver(update);
@@ -35,6 +37,7 @@ export function ProductAction({ children, summary }: { children: ReactNode; summ
       window.removeEventListener("orientationchange", orientation);
       viewport?.removeEventListener("resize", update);
       document.documentElement.style.removeProperty("--product-action-space");
+      document.documentElement.style.removeProperty("--product-action-obstruction");
     };
   }, []);
   return <div ref={dock} className="productActionDock" data-editing={editing || undefined}>

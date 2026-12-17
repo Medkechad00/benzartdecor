@@ -25,7 +25,8 @@ export function FooterReview({
   const year = new Date().getFullYear();
   const copyright = t.rights.replace("{year}", String(year));
   const [beforeBrand, afterBrand] = copyright.split("Benzart Decor");
-  const [beforeStudio, afterStudio] = t.studioCredit.split("Bidaya");
+  const studioName = "Mohamed Elkechchad";
+  const [beforeStudio, afterStudio] = t.studioCredit.split(studioName);
 
   return (
     <footer className="reviewFooter">
@@ -90,8 +91,8 @@ export function FooterReview({
           </p>
           <p>
             {beforeStudio}
-            <PublicLink className="reviewStudio" href="https://bidayalab.com/">
-              <bdi dir="ltr">Bidaya</bdi>
+            <PublicLink className="reviewStudio" href="https://wa.me/212679310770">
+              <bdi dir="ltr">{studioName}</bdi>
             </PublicLink>
             {afterStudio}
           </p>

@@ -1,7 +1,7 @@
 "use client";
 import { PublicLink } from "./PublicLink";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { SplitLabel } from "./component-review/Preview";
 import { EditorialLink } from "./EditorialLink";
@@ -15,6 +15,7 @@ import { useRoutes } from "./LocaleNavigation";
 import { collectionId } from "@/lib/languages";
 import { readModelSelection } from "@/lib/form-navigation";
 import { productDetailCopy } from "@/lib/product-detail-copy";
+import { audienceEvent, audiencePreferenceKey, installGoogleConsentGate, readAudiencePreference, saveAudiencePreference, type AudiencePreference } from "@/lib/audience-consent";
 export function WhatsApp({
   phone,
   message,
@@ -128,16 +129,69 @@ export function ReturnGuide({
 }
 export function PublicMeasure({ lang = "fr" }: { lang?: Language }) {
   const t = words[lang];
+  const [beforeBrand, afterBrand] = t.consent.split("Benzart Decor");
   const path = usePathname();
   const ga = process.env.NEXT_PUBLIC_GA_ID;
-  const [consent, set] = useState<string | null>("initial");
-  const enabled = !!ga || process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === "true";
+  const [consent, set] = useState<AudiencePreference | "initial">("initial");
+  const [open, setOpen] = useState(false);
+  const banner = useRef<HTMLElement>(null);
+  const preferences = useRef<HTMLButtonElement>(null);
+  const fromPreferences = useRef(false);
+  const currentConsent = useRef<AudiencePreference>(null);
+  const enabled = !!(ga && /^G-[A-Z0-9]+$/.test(ga)) || process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === "true";
+
+  function stopMeasurement() {
+    if (ga) (window as unknown as Record<string, unknown>)["ga-disable-" + ga] = true;
+    // Only audience-measurement cookies; keep the visitor's other browser choices.
+    const domains = location.hostname.split(".");
+    for (const cookie of document.cookie.split(";")) {
+      const name = cookie.trim().split("=")[0];
+      if (!/^_ga(?:_|$)/.test(name)) continue;
+      const expired = name + "=; Max-Age=0; path=/";
+      document.cookie = expired;
+      for (let i = 0; i < domains.length - 1; i++) document.cookie = expired + "; domain=" + domains.slice(i).join(".");
+    }
+  }
+
   useEffect(() => {
     attribution();
-    set(localStorage.getItem("bd-measure"));
+    const saved = readAudiencePreference();
+    currentConsent.current = saved;
+    set(saved);
+    setOpen(saved === null);
+    const sync = (event: StorageEvent) => {
+      if (event.key !== audiencePreferenceKey && event.key !== null) return;
+      const next = readAudiencePreference();
+      const withdrawing = currentConsent.current === "oui" && next !== "oui";
+      currentConsent.current = next;
+      set(next);
+      setOpen(next === null);
+      if (withdrawing) {
+        stopMeasurement();
+        location.reload();
+      }
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
   }, []);
   useEffect(() => {
+    const element = banner.current;
+    if (!open || !enabled || !element) return;
+    const update = () => document.documentElement.style.setProperty("--audience-banner-space", `${Math.ceil(element.getBoundingClientRect().height) + 24}px`);
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    update();
+    if (fromPreferences.current) element.querySelector("button")?.focus({ preventScroll: true });
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty("--audience-banner-space");
+    };
+  }, [open, enabled]);
+  useEffect(() => {
     if (consent !== "oui" || !ga || !/^G-[A-Z0-9]+$/.test(ga)) return;
+    if (readAudiencePreference() !== "oui") return;
+    installGoogleConsentGate();
+    (window as unknown as Record<string, unknown>)["ga-disable-" + ga] = false;
     const w = window as Window & {
       dataLayer?: unknown[];
       gtag?: (...args: unknown[]) => void;
@@ -147,6 +201,12 @@ export function PublicMeasure({ lang = "fr" }: { lang?: Language }) {
       w.gtag = function () {
         w.dataLayer!.push(arguments);
       };
+      w.gtag("consent", "default", {
+        analytics_storage: "granted",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
       w.gtag("js", new Date());
       const s = document.createElement("script");
       s.src = "https://www.googletagmanager.com/gtag/js?id=" + ga;
@@ -180,37 +240,47 @@ export function PublicMeasure({ lang = "fr" }: { lang?: Language }) {
       }
   }, [enabled, path, consent, lang]);
   if (!enabled) return null;
-  const choose = (v: string) => {
-    localStorage.setItem("bd-measure", v);
+  const choose = (v: "oui" | "non") => {
+    const withdrawing = currentConsent.current === "oui" && v === "non";
+    const persisted = saveAudiencePreference(v);
+    if (v === "non") stopMeasurement();
+    currentConsent.current = v;
     set(v);
-    if (v === "non" && consent === "oui") location.reload();
+    setOpen(false);
+    if (fromPreferences.current) preferences.current?.focus({ preventScroll: true });
+    fromPreferences.current = false;
+    // The live gates block immediately; reload tears down both loaded SDKs.
+    if (withdrawing && persisted) location.reload();
   };
   return (
     <>
-      {consent === null ? (
-        <aside className="consent">
-          <p>{t.consent}</p>
-          <button onClick={() => choose("oui")}>{t.accept}</button>
-          <button onClick={() => choose("non")}>{t.refuse}</button>
+      {open && (
+        <aside id="audience-banner" ref={banner} className="consent" role="region" aria-labelledby="audience-title" aria-describedby="audience-description" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+          <p id="audience-title" className="consentTitle">{t.consentTitle}</p>
+          <p id="audience-description">{beforeBrand}<bdi dir="ltr">Benzart Decor</bdi>{afterBrand}</p>
+          <div className="consentButtons">
+            <button aria-label={t.acceptMeasurement} onClick={() => choose("oui")}>{t.accept}</button>
+            <button aria-label={t.refuseMeasurement} onClick={() => choose("non")}>{t.refuse}</button>
+          </div>
         </aside>
-      ) : (
+      )}
         <button
-          className="quiet"
+          ref={preferences}
+          className="quiet measurementPreferences"
+          aria-expanded={open}
+          aria-controls={open ? "audience-banner" : undefined}
           onClick={() => {
-            localStorage.removeItem("bd-measure");
-            location.reload();
+            fromPreferences.current = true;
+            setOpen(true);
+            if (open) banner.current?.querySelector("button")?.focus({ preventScroll: true });
           }}
         >
           {t.choices}
         </button>
-      )}
       {consent === "oui" &&
         process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === "true" && (
           <Analytics
-            beforeSend={(e) => ({
-              ...e,
-              url: new URL(e.url).origin + new URL(e.url).pathname,
-            })}
+            beforeSend={audienceEvent}
           />
         )}
     </>

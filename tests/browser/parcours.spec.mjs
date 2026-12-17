@@ -60,6 +60,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
   const events = [];
   await visitor.exposeFunction("measureTest", (...args) => events.push(args));
   await visitor.addInitScript(() => {
+    localStorage.setItem("bd-measure", "oui");
     window.gtag = (...args) => window.measureTest(...args);
   });
   await visitor.goto(base + "/tables-basses/");

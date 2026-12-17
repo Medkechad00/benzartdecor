@@ -197,6 +197,11 @@ export function PublicMeasure({ lang = "fr" }: { lang?: Language }) {
       gtag?: (...args: unknown[]) => void;
     };
     w.dataLayer ??= [];
+    const pageFields = {
+      send_page_view: false,
+      page_location: location.origin + path,
+      page_referrer: "",
+    };
     if (!w.gtag) {
       w.gtag = function () {
         w.dataLayer!.push(arguments);
@@ -207,10 +212,15 @@ export function PublicMeasure({ lang = "fr" }: { lang?: Language }) {
         ad_user_data: "denied",
         ad_personalization: "denied",
       });
+      // Real GA properties can emit events before the per-ID config is applied.
+      // Set safe defaults before initialization, and refresh them on navigation.
+      w.gtag("set", pageFields);
       w.gtag("js", new Date());
       const s = document.createElement("script");
       s.src = "https://www.googletagmanager.com/gtag/js?id=" + ga;
       document.head.append(s);
+    } else {
+      w.gtag("set", pageFields);
     }
     w.gtag("config", ga, {
       send_page_view: false,

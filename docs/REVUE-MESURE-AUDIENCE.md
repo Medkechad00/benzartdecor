@@ -6,6 +6,10 @@ Branche `codex/audience-consent-footer`, issue de main `b4d6efa`. Le composant e
 
 Avant publication : main distant `b4d6efae2f40a3d86d7d54721f58930c94cdf724`, également servi par `benzartdecor.com`. Projet existant `benzartdecor` (`prj_KF0breOHEJsxqLAeC9i5D0MCgr6C`), équipe `team_NIHfp8BqJOIVS1oSRfsAGv97`. Référence de rollback : `dpl_GNB62TAb9Lnd3Tr8Kntn7PGDfZxT`. Le déploiement doit construire le commit Git fusionné avec les variables Production existantes ; aucun artefact local de recette n'est envoyé. Les contrôles hébergés interceptent les collectes analytics et les liens WhatsApp. Aucune écriture de recette dans Supabase Production.
 
+La PR #7 a été fusionnée au SHA `d5ff65f9d16bc4bca9d011b7755338fc2176e0fa`, déployé automatiquement en Production (`dpl_5sRboh5RAv62P9i3SAne7w3WNmLC`). La Preview protégée a validé six pages, les canoniques, le crédit, la connexion et le refus des médias privés. Ses flags analytics sont réservés à la Production : ils sont conservés, et aucune variable temporaire n'a été créée. Les six cas mobiles live et le retrait inter-onglets ont réussi.
+
+Le contrôle avec le véritable identifiant GA de Production a ensuite détecté une collecte initiale dont `dl` conservait le paramètre fictif `phone=private`, malgré le nettoyage de la configuration par identifiant. Cette collecte a été interceptée. Un essai isolé dans le navigateur a validé le correctif : définir globalement `page_location`, `page_referrer` et `send_page_view` avant `gtag("js")`, puis les actualiser à la navigation. Ce complément est intégré dans une PR corrective ; le résultat final est consigné dans la livraison. La vérification attend aussi l'hydratation du configurateur avant de cliquer les préférences après une navigation complète.
+
 ## Comportement livré
 
 Un seul bandeau FR/EN/AR explique l’utilité facultative de la mesure d’audience. Accepter et Refuser ont les mêmes dimensions, couleurs et poids visuel ; leurs noms accessibles désignent la mesure d’audience. Le choix existant `localStorage["bd-measure"]` reste `oui` ou `non`, partagé entre langues. Ouvrir les préférences du footer conserve le choix jusqu’à la décision du visiteur.

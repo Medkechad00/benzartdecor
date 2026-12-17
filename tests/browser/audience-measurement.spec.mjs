@@ -173,6 +173,7 @@ test("Acceptance loads both real SDKs; refusal survives a language switch; withd
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await none(page, requests);
     await page.goto(base + routes.en + "rive-transparente/?phone=private#note", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('input[name="wa-city"]')).toBeEnabled();
     await preference(page, "en").click(); await choice(page, "en", true).click();
     await expect.poll(() => requests.some(r => r.vendor === "ga4" && r.kind === "event" && (r.query + r.body).includes("en=page_view"))).toBe(true);
     await expect.poll(() => requests.some(r => r.vendor === "vercel" && r.path.endsWith("/view"))).toBe(true);

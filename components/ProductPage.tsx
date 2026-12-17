@@ -37,11 +37,11 @@ export async function ProductPage({ model, models, lang = "fr" }: {
           <PurchaseFaqs lang={lang} journey="product" startingOffer={model.config.startingOffer ? (model.config.startingOffer.deliveryScope ?? "standard") : undefined} />
           <EditorialLink href={p[category]} lang={lang} className="productBack">{copy.backAction} · {nav[lang][category]}</EditorialLink>
         </div>}
+        story={<ModelStory model={model} lang={lang} />}
         duo={models.find((item) => isDuoPartner(model, item)) ?? null}
         initial={estimate(model, { id: model.id, dims: reference, finish, duo: false }, live)}
         siteOrigin={origin}
       />
-      <ModelStory model={model} lang={lang} />
       {suggestions.length > 0 && (
         <section className="productRelated">
           <SectionTitle>{copy.relatedTitle}</SectionTitle>

@@ -47,6 +47,7 @@ export function Product({
   phone,
   estimateDeliveryLabel,
   questions,
+  story = null,
   moroccoTiming,
   preview = false,
   siteOrigin = "",
@@ -58,6 +59,8 @@ export function Product({
   phone: string | null;
   estimateDeliveryLabel?: string;
   questions: ReactNode;
+  /** "About this table": rendered right after the configuration, before the FAQ. */
+  story?: ReactNode;
   moroccoTiming: string;
   preview?: boolean;
   siteOrigin?: string;
@@ -208,10 +211,13 @@ export function Product({
     city, lang, modelUrl: siteOrigin + productPath }) : null;
 
   return (
-    <div className={preview ? "productGrid productPreview" : "productGrid modelConfiguration"} data-shape={c.shape}>
+    <div className={preview ? "productDetail productPreview" : "productDetail modelConfiguration"}>
+    <div className="productGrid" data-shape={c.shape}>
       <header className="productIdentity">
         <h1><span className="sectionHighlight"><bdi>{m.name}</bdi></span></h1>
       </header>
+
+      {description && <p className="productIntro">{description}</p>}
 
       {gallery && (
         <figure id="galerie" tabIndex={-1} className={c.images.length > 1 ? "productGallery multiple" : "productGallery"}>
@@ -368,12 +374,14 @@ export function Product({
           {!preview && !phone && <p role="status">{whatsappRequestCopy[lang].missing}</p>}
         </div>
       </div>
+    </div>
 
-      {description && <p className="productIntro">{description}</p>}
+      {story}
+      {questions}
 
-      <div className="productSupport">
-        <section className="productAfterRequest" aria-labelledby="product-after-request">
-          <h2 className="sectionTitle" id="product-after-request"><span className="sectionHighlight">{detail.nextHeading}</span></h2>
+      <section className="productAfterRequest" aria-labelledby="product-after-request">
+        <h2 className="sectionTitle" id="product-after-request"><span className="sectionHighlight">{detail.nextHeading}</span></h2>
+        <div className="productAfterBody">
           <p>{whatsappRequestCopy[lang].after}</p>
           <p>
             {destination !== "abroad" && moroccoTiming}
@@ -396,9 +404,8 @@ export function Product({
             </EditorialLink>}
             <EditorialLink href={paths[lang].delivery} lang={lang}>{copy.deliveryAction}</EditorialLink>
           </div>}
-        </section>
-        {questions}
-      </div>
+        </div>
+      </section>
     </div>
   );
 }

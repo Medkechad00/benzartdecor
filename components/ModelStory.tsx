@@ -21,13 +21,11 @@ export function ModelStory({ model, lang }: { model: Model; lang: Language }) {
   }
   return <section className="modelEditorialStory" id={kind === "rive" ? "plateau-en-photos" : "devant-le-canape"}>
     <SectionTitle>{prose(copy.title)}</SectionTitle>
-    <div className="modelStoryContent">
-      {photo && <EditorialPhoto src={"/media/" + photo.path} alt={photoAlt(model, index, lang)}
-        focus={kind === "rive" ? "50% 55%" : "50% 65%"} sizes="(max-width:760px) 90vw, (max-width:1440px) 46vw, 640px" />}
-      <div className="modelStoryCopy">
-        {copy.paragraphs.map((paragraph) => <p key={paragraph}>{prose(paragraph)}</p>)}
-        <EditorialLink lang={lang} href={kind === "rive" ? "#galerie" : "#configuration"}>{copy.action}</EditorialLink>
-      </div>
+    {photo && <EditorialPhoto className="modelStoryPhoto" src={"/media/" + photo.path} alt={photoAlt(model, index, lang)}
+      focus={kind === "rive" ? "50% 55%" : "50% 65%"} sizes="(max-width:860px) 92vw, (max-width:1440px) 56vw, 780px" />}
+    <div className="modelStoryCopy">
+      {copy.paragraphs.map((paragraph) => <p key={paragraph}>{prose(paragraph)}</p>)}
+      <EditorialLink lang={lang} href={kind === "rive" ? "#galerie" : "#configuration"}>{copy.action}</EditorialLink>
     </div>
   </section>;
 }

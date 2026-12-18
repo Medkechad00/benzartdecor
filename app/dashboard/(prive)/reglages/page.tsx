@@ -5,9 +5,12 @@ export default async function Page() {
   const { client } = await staff();
   const r = await client.from("site_settings").select("*").eq("id", 1).single();
   if (r.error) throw r.error;
+  const management = await client.rpc("can_manage_staff");
+  if (management.error) throw management.error;
   return (
     <>
       <DeskTitle title="Réglages" />
+      {management.data && <a className="textlink" href="/dashboard/reglages/equipe/">Équipe — Inviter un admin</a>}
       <div className="deskSettingsGrid">
         <section className="atelierSection" aria-labelledby="coordonnees-atelier">
           <h2 id="coordonnees-atelier">Coordonnées de l’atelier</h2>

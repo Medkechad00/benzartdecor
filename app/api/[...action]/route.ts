@@ -10,6 +10,7 @@ import { json, fail, body, sameOrigin, noStore, quota } from "@/lib/http";
 import { quote, submit } from "@/lib/intake";
 import { reserveUpload, finishUpload } from "@/lib/uploads";
 import { login, verify } from "@/lib/auth";
+import { recoverStaff, exchangeStaffLink, staffSetupStatus, changeStaffPassword, inviteStaff } from "@/lib/staff-auth";
 import { createCaseInput, caseDetails } from "@/lib/atelier";
 import { receiptInput, productionStates } from "@/lib/atelier-finance";
 type Ctx = { params: Promise<{ action: string[] }> };
@@ -21,30 +22,10 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     switch (a) {
       case "connexion":
         return json(await login(req, p));
-      case "activation": {
-        await quota(req, "activation");
-        const v = z
-          .object({
-            token: z.string().min(16).max(400),
-            type: z.enum(["invite", "recovery"]),
-            password: z.string().min(12).max(200),
-          })
-          .parse(p);
-        const client = db();
-        const r = await client.auth.verifyOtp({
-          token_hash: v.token,
-          type: v.type,
-        });
-        if (r.error) throw new Problem(400, "Lien expiré ou déjà utilisé.");
-        const updated = await client.auth.updateUser({ password: v.password });
-        if (updated.error)
-          throw new Problem(
-            400,
-            "Impossible de modifier le mot de passe. Contactez le gestionnaire.",
-          );
-        await client.auth.signOut({ scope: "local" });
-        return json({ ok: true });
-      }
+      case "recuperation": return json(await recoverStaff(req, p));
+      case "activation/lien": return json(await exchangeStaffLink(req, p));
+      case "activation/session": return json(await staffSetupStatus());
+      case "activation": return json(await changeStaffPassword(req, p));
       case "verification":
         return json(await verify(req, p));
       case "deconnexion": {
@@ -53,6 +34,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         if (token) await db().auth.admin.signOut(token, "local");
         c.delete("bd-access");
         c.delete("bd-pending");
+        c.delete("bd-setup");
         return json({ ok: true });
       }
       case "estimation":
@@ -79,6 +61,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         return json(await finishUpload(req, p, a.startsWith("admin")));
     }
     const { client, user } = await admin();
+    if (a === "admin/equipe/inviter") return json(await inviteStaff(p));
     if (a.startsWith('admin/atelier/')) {
       let result;
       if(a==='admin/atelier/dossier'){

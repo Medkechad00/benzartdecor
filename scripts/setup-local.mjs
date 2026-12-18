@@ -203,6 +203,7 @@ for (const name of ["mohamed", "mehdi", "visiteur"]) {
       .upsert({ user_id: user.id, active: true }, { ignoreDuplicates: true }),
   );
   const client = createClient(env.API_URL, anon, options);
+  check(await db.from("admin_members").update({ can_manage_staff: name === "mohamed" }).eq("user_id", user.id));
   check(
     await client.auth.signInWithPassword({ email, password: account.password }),
   );

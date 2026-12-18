@@ -108,6 +108,7 @@ export function Login() {
         {busy ? "Vérification…" : mfa ? "Vérifier le code" : "Continuer"}
       </button>
     </motion.form>
+    {!mfa && <a className="textlink" href="/dashboard/mot-de-passe-oublie/">Mot de passe oublié ?</a>}
   </>;
 }
 export function Logout() {

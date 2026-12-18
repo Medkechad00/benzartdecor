@@ -22,6 +22,13 @@ file_size_limit = "8MiB"
 enabled = true
 site_url = "http://127.0.0.1:3000"
 enable_signup = false
+additional_redirect_urls = ["http://127.0.0.1:3000/dashboard/activation/"]
+[auth.email.template.recovery]
+subject = "Votre accès Benzart Atelier"
+content_path = "./supabase/templates/recovery.html"
+[auth.email.template.invite]
+subject = "Invitation Benzart Atelier"
+content_path = "./supabase/templates/invite.html"
 [auth.mfa.totp]
 enroll_enabled = true
 verify_enabled = true

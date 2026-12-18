@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { db, Problem, origin } from "./db";
 import { z } from "zod";
 import { quota } from "./http";
+import { linkState } from "./staff-auth";
 const cookie = {
   httpOnly: true,
   sameSite: "strict" as const,
@@ -16,18 +17,18 @@ export async function login(req: Request, input: unknown) {
   const client = db();
   const r = await client.auth.signInWithPassword(p);
   if (r.error) throw new Problem(401, "Identifiants incorrects.");
-  const member = await client
-    .from("admin_members")
-    .select("active")
-    .eq("user_id", r.data.user.id)
-    .maybeSingle();
-  if (!member.data?.active)
+  const member = await linkState(client);
+  if (!member.eligible || !member.mayLogin)
     throw new Problem(403, "Ce compte n’a pas accès à l’atelier.");
   const factors = await client.auth.mfa.listFactors();
   if (factors.error) throw factors.error;
-  let id = factors.data.totp[0]?.id,
+  let id = factors.data.totp.find(f => f.status === "verified")?.id,
     uri: string | undefined;
   if (!id) {
+    for (const stale of factors.data.totp.filter(f => f.status !== "verified")) {
+      const removed = await client.auth.mfa.unenroll({ factorId: stale.id });
+      if (removed.error) throw removed.error;
+    }
     const f = await client.auth.mfa.enroll({
       factorType: "totp",
       friendlyName: "Benzart " + Date.now(),
@@ -70,7 +71,10 @@ export async function verify(req: Request, input: unknown) {
   const r = await client.auth.mfa.challengeAndVerify({ factorId: t.id, code });
   if (r.error) throw new Problem(401, "Code incorrect ou expiré.");
   const role = await client.rpc("is_admin");
-  if (!role.data) throw new Problem(403, "Accès refusé.");
+  if (!role.data) {
+    const onboarded = await client.rpc("finish_staff_onboarding");
+    if (onboarded.error || !onboarded.data) throw new Problem(403, "Accès refusé ou invitation expirée.");
+  }
   jar.delete("bd-pending");
   jar.set("bd-access", r.data.access_token, {
     ...cookie,

@@ -1,4 +1,11 @@
 .agents
+.claude/
+SECTIONSIMAGES/
+screenshots/
+/Champagne & Limousines.ttf
+/Champagne & Limousines Bold.ttf
+/public/fonts/champagne-*.ttf
+/public/fonts/champagne-*.woff2
 .taste-skill
 .local
 docs/

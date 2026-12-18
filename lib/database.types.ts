@@ -6,14 +6,14 @@ export type Database = {
           Tables: {
             "admin_members": {
                   Row: {
-                    "active": boolean,"display_name": string,"user_id": string
+                    "active": boolean,"can_manage_staff": boolean,"display_name": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"display_name"?: string,"user_id": string
+                    "active"?: boolean,"can_manage_staff"?: boolean,"display_name"?: string,"user_id": string
                   }
                   Update: {
-                    "active"?: boolean,"display_name"?: string,"user_id"?: string
+                    "active"?: boolean,"can_manage_staff"?: boolean,"display_name"?: string,"user_id"?: string
                   }
                   Relationships: [
 
@@ -608,6 +608,46 @@ isOneToOne: false
                   Relationships: [
 
                   ]
+                },"staff_invitations": {
+                  Row: {
+                    "accepted_at": string | null,"attempts": number,"created_at": string,"created_by": string,"display_name": string,"email": string,"expires_at": string,"id": string,"lease": string | null,"lease_until": string | null,"password_set_at": string | null,"sent_at": string | null,"state": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"attempts"?: number,"created_at"?: string,"created_by": string,"display_name": string,"email": string,"expires_at"?: string,"id": string,"lease"?: string | null,"lease_until"?: string | null,"password_set_at"?: string | null,"sent_at"?: string | null,"state": string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"attempts"?: number,"created_at"?: string,"created_by"?: string,"display_name"?: string,"email"?: string,"expires_at"?: string,"id"?: string,"lease"?: string | null,"lease_until"?: string | null,"password_set_at"?: string | null,"sent_at"?: string | null,"state"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_invitations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "admin_members"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"staff_management_events": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"id": string,"invitation_id": string | null,"occurred_at": string,"target_user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"id"?: string,"invitation_id"?: string | null,"occurred_at"?: string,"target_user_id"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"id"?: string,"invitation_id"?: string | null,"occurred_at"?: string,"target_user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_management_events_invitation_id_fkey"
+      columns: ["invitation_id"]
+isOneToOne: false
+      referencedRelation: "staff_invitations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -715,6 +755,9 @@ isOneToOne: true
 "bz_public_build_snapshot":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"can_manage_staff":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "claim_alerts":
 { Args: { "p_batch": number }; Returns: {
               "attempt": number,"id": string,"lease": string,"reference": string
@@ -731,6 +774,15 @@ isOneToOne: true
                            },
 "create_whatsapp_case":
 { Args: { "p_details": Json,"p_distinct"?: boolean,"p_key": string,"p_phone": string }; Returns: string
+                           },
+"finish_staff_invitation":
+{ Args: { "p_delivered": boolean,"p_id": string,"p_lease": string }; Returns: string
+                           },
+"finish_staff_onboarding":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"finish_staff_password":
+{ Args: { "p_invitation": boolean,"p_user": string }; Returns: undefined
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -755,6 +807,12 @@ isOneToOne: true
                            },
 "record_quote_sent":
 { Args: { "p_inquiry": string,"p_key": string,"p_number": number,"p_sent_on": string }; Returns: string
+                           },
+"recoverable_staff":
+{ Args: { "p_email": string }; Returns: string
+                           },
+"reserve_staff_invitation":
+{ Args: { "p_email": string,"p_key": string,"p_name": string,"p_resend"?: boolean }; Returns: Json
                            },
 "save_atelier_quote":
 { Args: { "p_delivery": number,"p_deposit": Json,"p_detail": string,"p_expected": number,"p_inquiry": string,"p_paper": Json,"p_schedule": string,"p_table": number }; Returns: {
@@ -781,6 +839,9 @@ isOneToOne: true
                            },
 "save_model":
 { Args: { "p_model": Json }; Returns: string
+                           },
+"staff_link_state":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "submission_result":
 { Args: { "p_digest": string,"p_key": string }; Returns: string

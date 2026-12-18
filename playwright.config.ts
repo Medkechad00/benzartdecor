@@ -12,7 +12,8 @@ export default defineConfig({
   use: {
     actionTimeout: 30000,
     baseURL: localSite.origin,
-    channel: "chrome",
+    browserName: process.env.BENZART_TEST_BROWSER === "webkit" ? "webkit" : "chromium",
+    channel: process.env.BENZART_TEST_BROWSER ? undefined : "chrome",
     headless: true,
     viewport: { width: 1440, height: 900 },
     locale: "fr-FR",

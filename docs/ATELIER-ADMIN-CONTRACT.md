@@ -2,6 +2,8 @@
 
 Ce document décrit l’application Next.js connectée à Supabase local, sur `codex/atelier-admin-backend`, issue du checkpoint tranche 2 `adc3062`. Les prix et contacts de recette sont synthétiques. La refonte peut remplacer la présentation ; elle doit conserver les actions et les garanties ci-dessous. Les résultats de recette et limites matérielles sont consignés dans `REVUE-ATELIER-ADMIN-V1.md`.
 
+La branche d’intégration `codex/atelier-admin-release` reprend la refonte approuvée `eb5293e` et ajoute les contrats d’authentification décrits ci-dessous. Voir `ATELIER-ADMIN-RELEASE.md` pour l’état réel du déploiement, distinct de la validation locale.
+
 ## Routes et navigation
 
 | Route privée | Lecture et actions réelles |
@@ -82,3 +84,29 @@ Même permission atelier pour les membres actifs : session Auth valide, MFA AAL2
 Manifest `/dashboard/manifest.webmanifest`, nom Benzart Atelier, scope/start URL `/dashboard/`. Service worker `/dashboard/sw.js`, limité à ce scope. Réseau obligatoire : aucun CacheStorage/IndexedDB/localStorage de dossier, token, PDF ou réponse API. Le worker ne crée aucun cache, même pour les assets. Hors ligne : écran générique sans données. L’application masque les vues privées lors du passage hors ligne/pagehide, recharge au retour BFCache et propage la déconnexion aux onglets par BroadcastChannel. Logout invalide la session côté Auth et supprime les cookies. Le public ne dépend pas de ce worker.
 
 Les vérifications Chrome et viewports mobiles ne constituent pas une validation d’installation iPhone/Android physiques. L’installation, la relance depuis l’écran d’accueil et les safe areas matérielles restent à essayer sur chaque appareil avant cette affirmation.
+
+## Récupération et équipe
+
+Routes publiques d’authentification, sans données privées : `/dashboard/connexion/`, `/dashboard/mot-de-passe-oublie/`, `/dashboard/activation/`. Route de gestion : `/dashboard/reglages/equipe/`, accessible uniquement au responsable AAL2 actif doté de `admin_members.can_manage_staff`. Le lien Équipe n’apparaît que pour lui ; accès direct sans capacité : 404. L’API répond 403 et les RLS ne retournent aucune invitation ni événement à un autre membre.
+
+Toutes les actions sont des POST même origine, JSON, `private, no-store`, sans cache PWA. Les types SQL sont générés dans `lib/database.types.ts` ; l’orchestration serveur réside dans `lib/staff-auth.ts`.
+
+| Action `/api/…/` | Entrée | Résultat / autorisation |
+| --- | --- | --- |
+| `recuperation` | `{email: string}` strict, aucun redirect utilisateur | `{ok:true,message}` identique pour adresse active ou inconnue et erreur fournisseur. Quota réseau 6/10 minutes ; quota HMAC de l’adresse 3/15 minutes, sans révéler son dépassement. |
+| `activation/lien` | `{token: string,type:'invite'\|'recovery'}` | Échange Supabase `verifyOtp`, vérification de l’éligibilité serveur, cookie HttpOnly signé `bd-setup` valable 10 minutes ; `{ok:true,mfaRequired:boolean}`. Aucun cookie d’accès privé. |
+| `activation/session` | `{}` | État minimal du cookie d’activation pour rechargement ; aucune donnée atelier. |
+| `activation` | `{password:string,code?:string}` strict | Mot de passe de 12 à 200 caractères ; code TOTP obligatoire si facteur vérifié. Révocation de toutes les sessions SQL/Auth, suppression des cookies et retour à la connexion. |
+| `admin/equipe/inviter` | `{key:UUID,email:string,name:string,resend?:boolean,confirmed:true}` strict | `{id:UUID,state:string}`. Double contrôle AAL2/capacité : action et RPC. Auth admin SDK exclusivement serveur. |
+
+Les modèles d’e-mail sont versionnés dans `supabase/templates/`. Le hash à usage unique arrive dans le fragment `#token_hash=…&type=…`. `AccountSetup` supprime le fragment avant l’échange ; aucun jeton n’est enregistré en localStorage, sessionStorage ou IndexedDB. Un lien expiré/consommé propose une nouvelle demande. Le cookie de configuration est signé, HttpOnly, SameSite Strict, Secure en HTTPS, et son expiration est contrôlée côté serveur.
+
+`AUTH_REDIRECT_ORIGIN` et `AUTH_ALLOWED_ORIGINS` (origines exactes séparées par virgule) sont obligatoires sur Vercel. Le callback unique est `/dashboard/activation/` ; ni chemin ni origine ne viennent d’un formulaire. En local seulement, l’origine loopback `SITE_URL` sert de valeur par défaut. Les mêmes URL exactes doivent être autorisées dans Supabase pour chaque environnement. Ne pas réutiliser les identifiants de production pour un Preview isolé.
+
+La migration `202612190001_staff_auth.sql` ajoute la capacité explicite, `staff_invitations` et `staff_management_events`. Aucun membre existant ne reçoit automatiquement cette capacité. L’opérateur doit résoudre le compte désigné dans Auth, vérifier son adhésion active et son TOTP, puis accorder la capacité uniquement à cet UUID. Le bootstrap local ne la donne qu’au compte Mohamed synthétique. Un membre invité reçoit `can_manage_staff=false` à l’activation.
+
+États d’invitation : `sending`, `sent`, `delivery_failed`, `password_set`, `accepted`, plus état UI dérivé `expired`. Réservation SQL avec verrou par adresse et bail de 90 secondes avant l’appel fournisseur ; même clé/autre payload = conflit, compte existant actif = refus, réessai équivalent = même invitation sans double adhésion. Le renouvellement est explicite, y compris après abandon entre mot de passe et TOTP. L’échec fournisseur est enregistré sans secret et permet un réessai. Un bail en cours donne « Envoi en cours », pas une fausse confirmation.
+
+`staff_link_state()` ne donne qu’un état propre au compte et exige une session vivante. Un compte en attente ne lit aucune donnée privée. `finish_staff_password()` est réservé à `service_role`, marque le choix du mot de passe et révoque les sessions ; il n’active pas l’adhésion. Après nouvelle connexion, `finish_staff_onboarding()` n’active que le compte courant AAL2, avec invitation valable et responsable toujours actif et autorisé. Le facteur TOTP existant est préservé lors d’une récupération. `is_admin()` reste requis pour toute page/action/lecture RLS privée.
+
+La confirmation d’envoi signifie que Supabase a accepté l’envoi ; elle ne prouve pas la réception dans une boîte distante. Les tests locaux vérifient Mailpit, les erreurs SMTP et le parcours complet sur destinataires synthétiques. La livraison réelle en production doit être vérifiée séparément avec le fournisseur configuré, sans envoyer d’invitation réelle sans destinataire confirmé.

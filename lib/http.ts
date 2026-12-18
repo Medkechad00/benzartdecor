@@ -68,6 +68,7 @@ export function unseal(token: string) {
 }
 export const nonce = () => randomBytes(32).toString("hex");
 const limits = {
+  recovery: { hits: 6, seconds: 600 },
   activation: { hits: 12, seconds: 600 },
   auth: { hits: 30, seconds: 600 },
   totp: { hits: 25, seconds: 600 },

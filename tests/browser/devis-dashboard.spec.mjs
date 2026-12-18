@@ -23,7 +23,9 @@ async function fixture(language, price) {
 
 async function session(browser, name, width) {
   const { token } = await loginAs(name);
-  const context = await browser.newContext({ baseURL: base, viewport: { width, height: 844 } });
+  // This recipe deliberately aborts JS to inspect pre-hydration HTML. The PWA
+  // worker's own fetches bypass Playwright routing; exercise that worker separately.
+  const context = await browser.newContext({ baseURL: base, viewport: { width, height: 844 }, serviceWorkers: 'block' });
   await context.addCookies([{ name: "bd-access", value: token, url: base }]);
   return context;
 }

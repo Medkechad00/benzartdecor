@@ -147,21 +147,21 @@ for (const lang of Object.keys(routes)) for (const width of [390, 768, 1440]) te
   await expect(mast).toHaveCSS('transition-duration', '0s');
 });
 
-test('Formulaire · hauteur faible, erreur et fin de grille accessibles', async ({ page }) => {
+test('WhatsApp · hauteur faible, clavier et fin de grille accessibles', async ({ page, context }) => {
+  await context.route('https://wa.me/**',route=>route.fulfill({body:'Intercepted locally; no send'}));
   for (const lang of Object.keys(routes)) {
     await page.setViewportSize({ width: 1440, height: 500 });
     await ready(page, routes[lang][2]);
     const form = page.locator('.customProjectForm');
     await expect(form).toHaveAttribute('data-sticky', 'false');
     await expect(form).toHaveCSS('position', 'static');
-    const submit = form.locator('button[type="submit"]');
-    await submit.scrollIntoViewIfNeeded();
-    await expect(submit).toBeInViewport();
-    await submit.click();
-    await expect(form.locator('input[type="tel"]')).toBeFocused();
-    await expect(form.locator('[aria-invalid="true"]')).toBeInViewport();
-    await submit.scrollIntoViewIfNeeded();
-    await expect(submit).toBeInViewport();
+    await expect(form.locator('input[type="tel"],button[type="submit"]')).toHaveCount(0);
+    const action=form.locator('a[href^="https://wa.me/"]');
+    await action.scrollIntoViewIfNeeded();
+    await expect(action).toBeInViewport();
+    await action.focus();await expect(action).toBeFocused();
+    const popup=page.waitForEvent('popup');await action.press('Enter');await (await popup).close();
+    await expect(action).toBeInViewport();
     await page.screenshot({ path: `${root}/after/project-low-height-${lang}.png` });
     await page.setViewportSize({ width: 1440, height: 1800 });
     await expect(form).toHaveAttribute('data-sticky', 'true');

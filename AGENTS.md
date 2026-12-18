@@ -16,6 +16,14 @@ Préserver Champagne & Limousines en FR/EN et IBM Plex Sans Arabic en AR, le sur
 - Rendre les liens internes en HTML. Maintenir des canoniques, des alternatives hreflang réciproques et un sitemap cohérent avec les routes publiées. Les aperçus restent désindexés et le dashboard exige une authentification.
 - Les témoignages publics exigent une publication explicite, un accord et des photos autorisées. Garder la citation originale, sa langue et ses traductions. Au plus trois photos. Avec zéro témoignage publié, omettre la section publique. Les citations et prix fictifs restent locaux. Signaler les exemples de témoignages en dehors de la carte.
 
+## Atelier Admin V1
+
+- Suivre le [contrat réel](docs/ATELIER-ADMIN-CONTRACT.md) pour la refonte du dashboard. Un contact peut avoir plusieurs projets. La création publique reste fermée (HTTP 410) ; les liens WhatsApp ne font aucune écriture.
+- Brouillon, version finalisée, envoi déclaré et accord sont distincts. Une acceptation vise une version immuable. Les conditions globales ne remplacent pas les conditions déjà enregistrées par devis.
+- Les reçus confirmés déterminent le solde en centimes MAD, par agrégation SQL complète. Seule la confirmation transactionnelle d’un acompte couvert crée la commande À lancer. Production, livraison et règlement restent indépendants. Conserver idempotence, conflits, MFA active et RLS dans toute nouvelle interface.
+- Un ancien statut d’acompte n’est pas une preuve financière. Ne reconstruire aucun accord, reçu ou ordre sans saisie explicite. Préserver les archives financières et leurs protections de purge.
+- La PWA privée est limitée à `/dashboard/` et exige le réseau ; aucun dossier, PDF, jeton ou réponse API en cache persistant applicatif. Les téléchargements Storage passent par la médiation applicative, y compris pour le catalogue publié. Les essais navigateur ne remplacent pas l’installation sur iPhone/Android physiques.
+
 ## Selon la tâche
 
 | Travail | Fichiers à ouvrir |

@@ -1,9 +1,10 @@
 import { test, expect } from "@playwright/test";
+test.use({ serviceWorkers: 'block' }); // Dedicated PWA coverage: atelier-v1.spec.mjs.
 import { randomUUID } from "node:crypto";
 import { base as localBase, client, loginAs, ok, service } from "../local.mjs";
 import { demoCatalogue } from "../catalogue-fixtures.mjs";
 let fixtures;
-test.beforeAll(async () => { const { token } = await loginAs("mohamed"); fixtures = await demoCatalogue(["bords-naturels"], token, { fixedSlugs: true }); });
+test.beforeAll(async () => { const { token } = await loginAs("mohamed"); fixtures = await demoCatalogue(["bords-naturels"], token); });
 test.afterAll(async () => { await fixtures?.cleanup(); });
 
 const base = process.env.ORDER_TEST_URL || localBase;
@@ -118,7 +119,7 @@ test("Conditions · délai FR/EN/AR, calcul et réimpression de V1", async ({ br
         if (index === 0) await expect(publicPage.locator("#faq-home-delivery-timing")).toContainText(timing);
       }
     }
-    await publicPage.goto("/tables-a-manger/bords-naturels/");
+    await publicPage.goto("/tables-a-manger/"+fixtures.models[0].slug+"/");
     await expect(publicPage.locator(".estimate")).toContainText("frais de livraison en supplément");
     await publicPage.goto("/tables-a-manger/rive-transparente/");
     await expect(publicPage.locator(".estimate")).toContainText(/livraison comprise/i);
@@ -126,6 +127,10 @@ test("Conditions · délai FR/EN/AR, calcul et réimpression de V1", async ({ br
     await expect(paper).toHaveText(v1, { useInnerText: true });
     await page.pdf({ path: info.outputPath("devis-v1-reimprime.pdf"), format: "A4", preferCSSPageSize: true });
     await page.getByRole("link", { name: "Ouvrir le brouillon" }).click();
+    // Global conditions seed a new quote; they must not overwrite this draft's
+    // agreed per-quote terms. A changed rate requires an explicit staff edit.
+    await expect(page.getByLabel('Acompte (%)',{exact:true})).toHaveValue(String(baseline.depositPercent));
+    await page.getByLabel('Acompte (%)',{exact:true}).fill(String(newRate));
     await page.getByLabel("Désignation et précisions").fill("240 × 100 × 75 cm · révision de recette");
     await page.getByRole("button", { name: "Finaliser V2" }).click();
     await expect(page).toHaveURL(base + path + "?version=2");

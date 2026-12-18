@@ -1,3 +1,5 @@
+import { bureauOrders } from "@/lib/atelier-orders";
+import { AtelierOrderQueues } from "@/components/dashboard/AtelierOrderQueues";
 import { staff, deskInquiries } from "@/lib/dashboard";
 import { RequestList } from "@/components/dashboard/Workshop";
 import { dueFollowUps } from "@/lib/atelier-workflow";
@@ -22,6 +24,7 @@ export default async function Page({
     (data) => ({ data, error: false as const }),
     () => ({ data: null, error: true as const }),
   );
+  const orders = await bureauOrders(client,filters);
   return (
     <>
       <header className="deskHeading atelierBureauHead">
@@ -147,20 +150,7 @@ export default async function Page({
           </section>
         </div>
         <div>
-          <section className="atelierSection">
-            <h2>Livraisons · 7 prochains jours</h2>
-            <div className="atelierCard atelierHint">
-              Le planning des commandes sera connecté dans une prochaine
-              tranche.
-            </div>
-          </section>
-          <section className="atelierSection">
-            <h2>Soldes à encaisser</h2>
-            <div className="atelierCard atelierHint">
-              Les reçus et soldes ne sont pas encore intégrés. Aucun montant
-              n’est déduit des statuts historiques.
-            </div>
-          </section>
+          <AtelierOrderQueues data={orders}/>
         </div>
       </div>
       <p className="atelierHint">{current} · Espace privé</p>

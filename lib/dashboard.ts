@@ -24,7 +24,7 @@ export const sources = ["google", "instagram", "direct", "autre", "inconnue"];
 export const searchTerm=(value:string)=>value.trim().slice(0,80).replace(/[^\p{L}\p{N} +\p{Pd}’']/gu,'');
 
 export async function deskInquiries(client: Awaited<ReturnType<typeof staff>>["client"], filters: Record<string, string | undefined>) {
-  let query = client.from("inquiries").select("id,reference,status,created_at,snapshot,project_details")
+  let query = client.from("inquiries").select("id,reference,status,created_at,snapshot,project_details,orders(id)")
     .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(26);
   const params = new URLSearchParams();
   if(filters.canal==='whatsapp')query=query.eq('channel','whatsapp').not('created_by','is',null);

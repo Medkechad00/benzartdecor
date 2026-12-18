@@ -37,16 +37,16 @@ export function DeskTitle({ title, eyebrow, action, language }: {
   </div>;
 }
 
-export function DeskStatus({ status, model = false }: { status: string; model?: boolean }) {
+export function DeskStatus({ status, model = false, converted = false }: { status: string; model?: boolean; converted?: boolean }) {
   const labels: Record<string, string> = model ? modelStatus : statuses;
-  return <span className="deskStatus" data-state={status}>{labels[status] ?? status}</span>;
+  return <span className="deskStatus" data-state={status}>{!model && converted ? 'Convertie en commande' : !model && status==='acompte' ? 'Acompte historique — à rapprocher' : labels[status] ?? status}</span>;
 }
 
 export function EmptyDesk({ children }: { children: React.ReactNode }) {
   return <div className="deskEmpty"><ArrowDownRight size={26} aria-hidden="true" /><div>{children}</div></div>;
 }
 
-type RequestRow = { id: string; reference: string; status: string; created_at: string; snapshot: InquirySnapshot; project_details?: unknown };
+type RequestRow = { id: string; reference: string; status: string; created_at: string; snapshot: InquirySnapshot; project_details?: unknown; orders?: {id:string}|null };
 
 export function RequestList({ rows, selected, query = "" }: { rows: RequestRow[]; selected?: string; query?: string }) {
   return <>
@@ -58,7 +58,7 @@ export function RequestList({ rows, selected, query = "" }: { rows: RequestRow[]
       <a href={`/dashboard/demandes/${row.reference}/${query ? `?${query}` : ""}`} aria-current={active ? "page" : undefined}>
         <div className="deskRequestName"><strong>{String(details.display_name || details.project_label || row.snapshot.model || "Projet sur mesure")}</strong><small>{row.reference}{details.project_label ? ' · '+String(details.project_label) : ''}</small></div>
         <div className="deskRequestDimensions">{requestMeasurements(row.snapshot) || "Cotes à préciser"}</div>
-        <DeskStatus status={row.status} />
+        <DeskStatus status={row.status} converted={!!row.orders}/>
         <time className="deskRequestDate" dateTime={row.created_at}>{date(row.created_at)}</time>
         <ArrowRight className="deskRequestArrow" size={17} aria-hidden="true" />
       </a>

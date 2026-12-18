@@ -88,6 +88,11 @@ sql(target.container, Buffer.concat([
 ]));
 const counts = tables.map((table) => "select '" + table + "', count(*) from " + table).join(" union all ") + " order by 1;";
 assert.equal(sql(target.container, counts), sql(localContainer, counts), "Volumes PostgreSQL source et cible");
+const financialTables = ['quote_acceptances','orders','payments','deposit_confirmations','atelier_events'];
+for (const table of financialTables) {
+  const proof = `select md5(coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)::text)::text,'[]')) from public.${table} t;`;
+  assert.equal(sql(target.container, proof), sql(localContainer, proof), 'Contenu financier restauré : '+table);
+}
 
 for (const object of objects) {
   const bucket = restored.storage.from(object.bucket);
@@ -102,11 +107,19 @@ for (const relation of [
   "select count(*) from public.client_stories s cross join lateral unnest(s.photos) p where not exists(select from storage.objects o where o.bucket_id='temoignages' and o.name=s.id::text||'/'||p::text||'.webp');",
   "select count(*) from public.inspiration_images i where i.state='rattachee' and not exists(select from storage.objects o where o.bucket_id='inspirations' and o.name=i.private_path);",
   "select count(*) from (select inquiry_id from public.inquiry_events where new_status='acompte' group by inquiry_id having count(*)>1) d;",
+  "select count(*) from public.orders o join public.quote_acceptances a on a.id=o.acceptance_id where a.inquiry_id<>o.inquiry_id or a.total_cents<>(a.frozen_quote->>'table_cents')::integer+(a.frozen_quote->>'delivery_cents')::integer;",
+  "select count(*) from public.quote_acceptances a where (select coalesce(sum(p.amount_cents),0) from public.payments p where p.acceptance_id=a.id)>a.total_cents;",
+  "select count(*) from public.deposit_confirmations c join public.orders o on o.id=c.order_id where c.acceptance_id<>o.acceptance_id;",
 ]) assert.equal(sql(target.container, relation), "0", relation);
 
 const catalogue = ok(await visitor.from("models").select("config").eq("status", "publie").limit(1))[0];
 assert.ok(catalogue, "Une fiche publiée est nécessaire à la recette.");
-ok(await visitor.storage.from("catalogue").download(catalogue.config.images[0].path));
+// Since 202612140001, even published bytes require application mediation.
+// Check the restored anonymous projection, then the restrictive Storage policy.
+const publicPath = catalogue.config.images[0].path;
+const visibility = ok(await visitor.rpc('bz_catalogue_media_visibility',{p_path:publicPath}));
+assert.ok(visibility.models.length || visibility.guide, 'Photo publiée autorisée par la projection restaurée');
+assert.ok((await visitor.storage.from('catalogue').download(publicPath)).error, 'Lecture directe Storage interdite aussi pour une photo publiée');
 for (const object of objects.filter((item) => item.bucket !== "catalogue")) {
   assert.ok((await visitor.storage.from(object.bucket).download(object.path)).error, "Objet privé " + object.bucket);
 }
@@ -116,11 +129,13 @@ assert.equal(ok(await visitor.rpc("is_admin")), false);
 const factor = ok(await visitor.auth.mfa.listFactors()).totp[0];
 ok(await visitor.auth.mfa.challengeAndVerify({ factorId: factor.id, code: new TOTP({ secret: account.secret }).generate() }));
 assert.equal(ok(await visitor.rpc("is_admin")), true);
+assert.ok((await visitor.storage.from('catalogue').download(publicPath)).error, 'La session atelier passe aussi par la médiation applicative');
 
 console.log(JSON.stringify({
   duration_s: (Date.now() - start) / 1000,
   migration: migrations.split(/\r?\n/).at(-1),
   tables: tables.length, objects: byBucket, hashes: objects.length,
+  financial_tables_verified: financialTables.length,
   admin: "reconnexion TOTP dans la cible",
   worker: "arrêté dans la pile cible",
 }, null, 2));

@@ -1,4 +1,7 @@
 import { test, expect } from "@playwright/test";
+// JS-abort hydration checks need requests to reach Playwright routing directly.
+// The network-only service worker is covered in atelier-v1.spec.mjs.
+test.use({ serviceWorkers: 'block' });
 import { randomUUID } from "node:crypto";
 import { api, base, client, loginAs, ok, service } from "../local.mjs";
 

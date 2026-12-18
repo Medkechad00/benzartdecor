@@ -6,6 +6,7 @@ type Match = {
   reference: string;
   status: keyof typeof statuses;
   note: string;
+  orders?: {id:string}|null;
   project_details?: { project_label?: string } | null;
 };
 export function NewWhatsAppCase({
@@ -132,7 +133,7 @@ export function NewWhatsAppCase({
                           "Projet historique"}
                       </strong>
                       <small>
-                        {r.reference} · {statuses[r.status]}
+                        {r.reference} · {r.orders ? 'Convertie en commande' : r.status==='acompte' ? 'Acompte historique — à rapprocher' : statuses[r.status]}
                       </small>
                     </a>
                   </li>

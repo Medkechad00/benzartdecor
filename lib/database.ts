@@ -53,7 +53,11 @@ export type Database = Omit<Generated, "public"> & {
       | "submit_inquiry"
       | "save_inquiry_quote"
       | "save_atelier_quote"
+      | "confirm_atelier_deposit"
+      | "update_atelier_order"
     > & {
+      confirm_atelier_deposit: WithNullableArgs<Functions["confirm_atelier_deposit"], "p_receipt">;
+      update_atelier_order: WithNullableArgs<Functions["update_atelier_order"], "p_assigned">;
       save_contacts: WithNullableArgs<
         Functions["save_contacts"],
         "p_instagram" | "p_phone" | "p_pinterest"

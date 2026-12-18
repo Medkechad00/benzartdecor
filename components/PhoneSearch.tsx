@@ -9,6 +9,7 @@ type Match = {
   status: keyof typeof statuses;
   snapshot: { model?: string };
   note: string;
+  orders?: {id:string}|null;
 };
 export function PhoneSearch({ whatsappPilot = false }: { whatsappPilot?: boolean }) {
   const [ready, setReady] = useState(false);
@@ -68,7 +69,7 @@ export function PhoneSearch({ whatsappPilot = false }: { whatsappPilot?: boolean
               href={"/dashboard/demandes/" + q.reference + "/"}
             >
               {q.reference} · {q.snapshot.model || q.note || "Inspiration"} ·{" "}
-              {statuses[q.status]}
+              {q.orders ? 'Convertie en commande' : q.status==='acompte' ? 'Acompte historique — à rapprocher' : statuses[q.status]}
             </a>
           ))}
           {result.more && (

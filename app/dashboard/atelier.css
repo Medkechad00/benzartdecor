@@ -551,3 +551,11 @@
     flex: 1 1 100%;
   }
 }
+/* Private PWA has no offline records or persistent data cache. */
+.atelierOffline{display:none;padding:2rem;font-family:system-ui,sans-serif}
+html[data-atelier-offline="true"] .workshopDesk{display:none!important}
+html[data-atelier-offline="true"] .atelierOffline{display:block}
+.atelierLedger{padding-inline-start:1.2rem}
+.atelierLedger li{padding-block:.65rem;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
+.atelierCard fieldset{border:0;padding:0;margin:0;min-inline-size:0}
+.atelierCard select,.atelierCard input,.atelierCard textarea{max-inline-size:100%;min-inline-size:0}

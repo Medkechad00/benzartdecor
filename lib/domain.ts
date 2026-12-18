@@ -12,7 +12,7 @@ export const dimensionGuides = {
 export const statuses = {
   nouvelle: "Nouvelle demande",
   devis: "Devis PDF envoyé",
-  acompte: "Acompte reçu",
+  acompte: "Acompte / commande",
   sans_suite: "Sans suite",
 } as const;
 export const dimensions = {

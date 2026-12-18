@@ -128,7 +128,7 @@ test("Accès, prix, écriture atomique, photos, révocation et reprise de la mes
   const twice = await Promise.all([change("acompte", 2), change("acompte", 2)]);
   assert.deepEqual(
     twice.map((r) => r.status),
-    [200, 200],
+    [400, 400],
   );
   assert.equal(
     ok(
@@ -138,7 +138,7 @@ test("Accès, prix, écriture atomique, photos, révocation et reprise de la mes
         .eq("inquiry_id", row.id)
         .eq("new_status", "acompte"),
     ).length,
-    1,
+    0,
   );
   const reserve = async () => {
     const r = await api("photo/reserver", {

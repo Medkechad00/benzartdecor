@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { createServer } from "node:net";
 import { performance } from "node:perf_hooks";
 import { setTimeout as sleep } from "node:timers/promises";
-import { base, api, localContainer, service, ok } from "../tests/local.mjs";
+import { base, api, localContainer, service, ok, loginAs } from "../tests/local.mjs";
 import { loopback } from "./local-stack.mjs";
 
 loopback(process.env.MAILPIT_URL);
@@ -24,6 +24,7 @@ const profiles = {
 };
 const deadline = 10000;
 const note = "Recette capacité " + randomUUID();
+const actor = await loginAs('mohamed');
 const headers = process.env.BENZART_TEST_PROXY === "netlify" ? { "x-nf-client-connection-ip": "192.0.2.54" }
   : process.env.BENZART_TEST_PROXY === "true" ? { "x-vercel-forwarded-for": "192.0.2.54" } : {};
 
@@ -98,7 +99,7 @@ async function coldServer() {
 const fetchPage = (origin, i) => fetch(origin + html[i % html.length], {
   redirect: "error", signal: AbortSignal.timeout(deadline),
 });
-const post = (path, payload) => api(path, payload, undefined, headers, AbortSignal.timeout(deadline));
+const post = (path, payload) => api(path, payload, path.startsWith('admin/') ? actor.token : undefined, headers, AbortSignal.timeout(deadline));
 const selected = (model, destination) => ({
   id: model.id, dims: model.config.reference, finish: model.config.finish, duo: false,
   ...(model.config.startingOffer && { baseMaterial: model.config.startingOffer.baseMaterial, deliveryDestination: destination }),
@@ -141,9 +142,9 @@ try {
     const resultsForProfile = await sample(profile, async (i) => {
       const index = i % 5 === 4 ? i - 1 : i;
       const key = keys[index];
-      const response = await post("demande", {
-        key, channel: "catalogue", token: estimates[index % estimates.length],
-        note, phone: "+12025550198", source: "direct", landing: "/",
+      const response = await post("admin/dossier", {
+        key, phone: "+12025550198", distinctProject: true,
+        details: {project_label:'Capacité locale',brief:note,assigned_to:actor.id},
       });
       if (response.ok) {
         const { reference, created } = await response.clone().json();
@@ -162,7 +163,7 @@ try {
   for (const result of results) {
     result.recorded_inquiries = rows.filter(([key]) => profileByKey.get(key) === result.name).length;
   }
-  const replayed = [...responsesByKey.values()].filter((records) => records.length > 1 && records.some((record) => record.created === false)).length;
+  const replayed = [...responsesByKey.values()].filter((records) => records.length > 1 && new Set(records.map(r=>r.reference)).size === 1).length;
   confirmed = responsesByKey.size > 0 && replayed > 0 && rows.length === responsesByKey.size &&
     new Set(rows.map(([key]) => key)).size === rows.length &&
     new Set(rows.map(([, ref]) => ref)).size === rows.length &&

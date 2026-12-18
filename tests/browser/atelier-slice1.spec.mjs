@@ -230,7 +230,7 @@ test("Real staff intake, public closure, history, concurrency and responsive rev
         .first(),
     ).toBeVisible();
     await expect(
-      page.getByText(details.internal_notes, { exact: true }),
+      page.locator('.atelierProse').filter({hasText:details.internal_notes}),
     ).toBeVisible();
     const second = ok(
       await service
@@ -254,7 +254,7 @@ test("Real staff intake, public closure, history, concurrency and responsive rev
       .locator('a[href^="/dashboard/demandes/' + reference + '/"]')
       .click();
     await expect(
-      page.getByText(details.internal_notes, { exact: true }),
+      page.locator('.atelierProse').filter({hasText:details.internal_notes}),
     ).toBeVisible();
     await context.route("https://wa.me/**", (r) =>
       r.fulfill({ status: 200, body: "Intercepted; no message sent" }),
@@ -283,7 +283,7 @@ test("Real staff intake, public closure, history, concurrency and responsive rev
         ["dossier", "/dashboard/demandes/" + saved.reference + "/"],
       ]) {
         await page.goto(base + path);
-        await expect(page.locator("h1")).toBeVisible();
+        await expect(page.getByRole('heading',{level:1})).toBeVisible();
         expect(
           await page.evaluate(
             () => document.documentElement.scrollWidth <= innerWidth,

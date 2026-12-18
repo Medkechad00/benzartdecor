@@ -18,6 +18,32 @@ export type Database = {
                   Relationships: [
 
                   ]
+                },"atelier_events": {
+                  Row: {
+                    "actor_name": string,"created_by": string,"details": NonNullable<Json>,"id": string,"inquiry_id": string,"kind": string,"occurred_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_name": string,"created_by": string,"details"?: NonNullable<Json>,"id"?: string,"inquiry_id": string,"kind": string,"occurred_at"?: string
+                  }
+                  Update: {
+                    "actor_name"?: string,"created_by"?: string,"details"?: NonNullable<Json>,"id"?: string,"inquiry_id"?: string,"kind"?: string,"occurred_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "atelier_events_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "admin_members"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "atelier_events_inquiry_id_fkey"
+      columns: ["inquiry_id"]
+isOneToOne: false
+      referencedRelation: "inquiries"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"catalogue_display": {
                   Row: {
                     "model_ids": (string)[] | null,"photo_model_id": string | null,"photo_path": string | null,"saved_at": string,"slot": string,"version": number
@@ -83,6 +109,56 @@ isOneToOne: false
                   }
                   Relationships: [
 
+                  ]
+                },"deposit_confirmations": {
+                  Row: {
+                    "acceptance_id": string,"actor_name": string,"created_at": string,"created_by": string,"order_id": string,"payload": NonNullable<Json>,"payment_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acceptance_id": string,"actor_name": string,"created_at"?: string,"created_by": string,"order_id": string,"payload": NonNullable<Json>,"payment_id"?: string | null
+                  }
+                  Update: {
+                    "acceptance_id"?: string,"actor_name"?: string,"created_at"?: string,"created_by"?: string,"order_id"?: string,"payload"?: NonNullable<Json>,"payment_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "deposit_confirmations_acceptance_id_fkey"
+      columns: ["acceptance_id"]
+isOneToOne: true
+      referencedRelation: "atelier_acceptance_balances"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "deposit_confirmations_acceptance_id_fkey"
+      columns: ["acceptance_id"]
+isOneToOne: true
+      referencedRelation: "quote_acceptances"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "deposit_confirmations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "admin_members"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "deposit_confirmations_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: true
+      referencedRelation: "atelier_order_balances"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "deposit_confirmations_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: true
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "deposit_confirmations_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"follow_ups": {
                   Row: {
@@ -390,6 +466,108 @@ isOneToOne: true
                   Relationships: [
 
                   ]
+                },"orders": {
+                  Row: {
+                    "acceptance_id": string,"assigned_to": string | null,"balance_due_on": string | null,"created_at": string,"delivered_on": string | null,"delivery_on": string | null,"id": string,"inquiry_id": string,"production_due_on": string | null,"reference": string,"revision": number,"state": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acceptance_id": string,"assigned_to"?: string | null,"balance_due_on"?: string | null,"created_at"?: string,"delivered_on"?: string | null,"delivery_on"?: string | null,"id"?: string,"inquiry_id": string,"production_due_on"?: string | null,"reference"?: string,"revision"?: number,"state"?: string
+                  }
+                  Update: {
+                    "acceptance_id"?: string,"assigned_to"?: string | null,"balance_due_on"?: string | null,"created_at"?: string,"delivered_on"?: string | null,"delivery_on"?: string | null,"id"?: string,"inquiry_id"?: string,"production_due_on"?: string | null,"reference"?: string,"revision"?: number,"state"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "orders_acceptance_id_fkey"
+      columns: ["acceptance_id"]
+isOneToOne: true
+      referencedRelation: "atelier_acceptance_balances"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orders_acceptance_id_fkey"
+      columns: ["acceptance_id"]
+isOneToOne: true
+      referencedRelation: "quote_acceptances"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orders_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "admin_members"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "orders_inquiry_id_fkey"
+      columns: ["inquiry_id"]
+isOneToOne: true
+      referencedRelation: "inquiries"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "acceptance_id": string,"actor_name": string,"amount_cents": number,"created_at": string,"created_by": string,"fingerprint": string,"id": string,"method": string,"received_on": string,"reference": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acceptance_id": string,"actor_name": string,"amount_cents": number,"created_at"?: string,"created_by": string,"fingerprint": string,"id"?: string,"method": string,"received_on": string,"reference"?: string
+                  }
+                  Update: {
+                    "acceptance_id"?: string,"actor_name"?: string,"amount_cents"?: number,"created_at"?: string,"created_by"?: string,"fingerprint"?: string,"id"?: string,"method"?: string,"received_on"?: string,"reference"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_acceptance_id_fkey"
+      columns: ["acceptance_id"]
+isOneToOne: false
+      referencedRelation: "atelier_acceptance_balances"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_acceptance_id_fkey"
+      columns: ["acceptance_id"]
+isOneToOne: false
+      referencedRelation: "quote_acceptances"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "admin_members"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"quote_acceptances": {
+                  Row: {
+                    "accepted_on": string,"actor_name": string,"created_at": string,"created_by": string,"deposit_cents": number,"frozen_quote": NonNullable<Json>,"id": string,"inquiry_id": string,"project_snapshot": NonNullable<Json>,"quote_number": number,"total_cents": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_on": string,"actor_name": string,"created_at"?: string,"created_by": string,"deposit_cents": number,"frozen_quote": NonNullable<Json>,"id"?: string,"inquiry_id": string,"project_snapshot": NonNullable<Json>,"quote_number": number,"total_cents": number
+                  }
+                  Update: {
+                    "accepted_on"?: string,"actor_name"?: string,"created_at"?: string,"created_by"?: string,"deposit_cents"?: number,"frozen_quote"?: NonNullable<Json>,"id"?: string,"inquiry_id"?: string,"project_snapshot"?: NonNullable<Json>,"quote_number"?: number,"total_cents"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quote_acceptances_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "admin_members"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "quote_acceptances_inquiry_id_fkey"
+      columns: ["inquiry_id"]
+isOneToOne: true
+      referencedRelation: "inquiries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quote_acceptances_inquiry_id_quote_number_fkey"
+      columns: ["inquiry_id","quote_number"]
+isOneToOne: false
+      referencedRelation: "inquiry_quote_versions"
+      referencedColumns: ["inquiry_id","number"]
+    }
+                  ]
                 },"quote_dispatches": {
                   Row: {
                     "channel": string,"created_by": string,"created_by_name": string,"id": string,"inquiry_id": string,"quote_number": number,"recorded_at": string,"sent_on": string
@@ -433,7 +611,59 @@ isOneToOne: false
                 }
           }
           Views: {
-            "published_catalogue_display": {
+            "atelier_acceptance_balances": {
+                  Row: {
+                    "balance_cents": number | null,"id": string,"inquiry_id": string,"paid_cents": number | null,"total_cents": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "balance_cents"?: never,"id"?: string | null,"inquiry_id"?: string | null,"paid_cents"?: never,"total_cents"?: number | null
+                         }
+                        Update: {
+                           "balance_cents"?: never,"id"?: string | null,"inquiry_id"?: string | null,"paid_cents"?: never,"total_cents"?: number | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "quote_acceptances_inquiry_id_fkey"
+      columns: ["inquiry_id"]
+isOneToOne: true
+      referencedRelation: "inquiries"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"atelier_order_balances": {
+                  Row: {
+                    "acceptance_id": string,"assigned_to": string | null,"balance_cents": number | null,"balance_due_on": string | null,"created_at": string,"delivered_on": string | null,"delivery_on": string | null,"deposit_cents": number,"id": string,"inquiry_id": string,"inquiry_reference": string,"phone": string,"production_due_on": string | null,"project_details": Json | null,"quote_number": number,"reference": string,"revision": number,"state": string,"total_cents": number
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "orders_acceptance_id_fkey"
+      columns: ["acceptance_id"]
+isOneToOne: true
+      referencedRelation: "atelier_acceptance_balances"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orders_acceptance_id_fkey"
+      columns: ["acceptance_id"]
+isOneToOne: true
+      referencedRelation: "quote_acceptances"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orders_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "admin_members"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "orders_inquiry_id_fkey"
+      columns: ["inquiry_id"]
+isOneToOne: true
+      referencedRelation: "inquiries"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"published_catalogue_display": {
                   Row: {
                     "model_ids": (string)[] | null,"photo_model_id": string | null,"photo_path": string | null,"saved_at": string,"slot": string
                   }
@@ -460,7 +690,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "ack_object_purge":
+            "accept_atelier_quote":
+{ Args: { "p_accepted_on": string,"p_expected": number,"p_inquiry": string,"p_key": string,"p_number": number }; Returns: Json
+                           },
+"ack_object_purge":
 { Args: { "p_path": string }; Returns: undefined
                            },
 "activity_report":
@@ -493,6 +726,9 @@ isOneToOne: false
 "complete_follow_up":
 { Args: { "p_expected": number,"p_id": string }; Returns: number
                            },
+"confirm_atelier_deposit":
+{ Args: { "p_expected": number,"p_inquiry": string,"p_key": string,"p_receipt": Json }; Returns: Json
+                           },
 "create_whatsapp_case":
 { Args: { "p_details": Json,"p_distinct"?: boolean,"p_key": string,"p_phone": string }; Returns: string
                            },
@@ -510,6 +746,9 @@ isOneToOne: false
                            },
 "prune_request_quotas":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"record_atelier_payment":
+{ Args: { "p_inquiry": string,"p_key": string,"p_receipt": Json }; Returns: Json
                            },
 "record_contact":
 { Args: { "p_id": string,"p_version": number }; Returns: undefined
@@ -560,6 +799,12 @@ isOneToOne: false
                            },
 "unused_story_photo":
 { Args: { "object_name": string }; Returns: boolean
+                           },
+"update_atelier_case":
+{ Args: { "p_details": Json,"p_expected": number,"p_inquiry": string,"p_key": string }; Returns: Json
+                           },
+"update_atelier_order":
+{ Args: { "p_assigned": string,"p_dates": Json,"p_expected": number,"p_key": string,"p_order": string,"p_state": string }; Returns: Json
                            },
 "worker_can_remove":
 { Args: { "b": string,"p": string }; Returns: boolean

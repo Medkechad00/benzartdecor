@@ -10,7 +10,8 @@ import { json, fail, body, sameOrigin, noStore, quota } from "@/lib/http";
 import { quote, submit } from "@/lib/intake";
 import { reserveUpload, finishUpload } from "@/lib/uploads";
 import { login, verify } from "@/lib/auth";
-import { createCaseInput } from "@/lib/atelier";
+import { createCaseInput, caseDetails } from "@/lib/atelier";
+import { receiptInput, productionStates } from "@/lib/atelier-finance";
 type Ctx = { params: Promise<{ action: string[] }> };
 export async function POST(req: NextRequest, ctx: Ctx) {
   try {
@@ -80,7 +81,23 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     const { client, user } = await admin();
     if (a.startsWith('admin/atelier/')) {
       let result;
-      if(a==='admin/atelier/envoi'){
+      if(a==='admin/atelier/dossier'){
+        const v=z.object({key:z.uuid(),inquiry:z.uuid(),expected:z.number().int().positive(),details:caseDetails}).parse(p);
+        result=await client.rpc('update_atelier_case',{p_key:v.key,p_inquiry:v.inquiry,p_expected:v.expected,p_details:v.details});
+      }else if(a==='admin/atelier/acceptation'){
+        const v=z.object({key:z.uuid(),inquiry:z.uuid(),version:z.number().int().positive(),acceptedOn:z.iso.date(),expected:z.number().int().positive(),confirmed:z.literal(true)}).parse(p);
+        result=await client.rpc('accept_atelier_quote',{p_key:v.key,p_inquiry:v.inquiry,p_number:v.version,p_accepted_on:v.acceptedOn,p_expected:v.expected});
+      }else if(a==='admin/atelier/paiement'){
+        const v=z.object({key:z.uuid(),inquiry:z.uuid(),receipt:receiptInput}).parse(p);
+        result=await client.rpc('record_atelier_payment',{p_key:v.key,p_inquiry:v.inquiry,p_receipt:v.receipt});
+      }else if(a==='admin/atelier/acompte'){
+        const v=z.object({key:z.uuid(),inquiry:z.uuid(),expected:z.number().int().positive(),receipt:receiptInput.nullable()}).parse(p);
+        result=await client.rpc('confirm_atelier_deposit',{p_key:v.key,p_inquiry:v.inquiry,p_expected:v.expected,p_receipt:v.receipt});
+      }else if(a==='admin/atelier/commande'){
+        const optionalDate=z.union([z.iso.date(),z.literal('')]);
+        const v=z.object({key:z.uuid(),order:z.uuid(),expected:z.number().int().positive(),state:z.enum(Object.keys(productionStates) as [keyof typeof productionStates,...(keyof typeof productionStates)[]]),assigned:z.uuid().nullable(),dates:z.object({productionDueOn:optionalDate,deliveryOn:optionalDate,deliveredOn:optionalDate,balanceDueOn:optionalDate})}).parse(p);
+        result=await client.rpc('update_atelier_order',{p_key:v.key,p_order:v.order,p_expected:v.expected,p_state:v.state,p_assigned:v.assigned,p_dates:v.dates});
+      }else if(a==='admin/atelier/envoi'){
         const v=z.object({key:z.uuid(),inquiry:z.uuid(),version:z.number().int().positive(),sentOn:z.iso.date()}).parse(p);
         result=await client.rpc('record_quote_sent',{p_key:v.key,p_inquiry:v.inquiry,p_number:v.version,p_sent_on:v.sentOn});
       }else if(a==='admin/atelier/relance'){
@@ -91,9 +108,15 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         result=await client.rpc('complete_follow_up',{p_id:v.id,p_expected:v.expected});
       }else throw new Problem(404,'Action inconnue.');
       if(result.error){
+        const m=result.error.message;
+        if(/acceptance_conflict|deposit_conflict|duplicate_payment/.test(m))throw new Problem(409,'Confirmation contradictoire ou paiement déjà enregistré. Relisez le dossier avant de réessayer.');
+        if(result.error.code==='P0002')throw new Problem(404,'Dossier, version finalisée ou acceptation introuvable.');
+        if(m.includes('deposit_not_covered'))throw new Problem(400,'L’acompte convenu n’est pas encore couvert. Enregistrez un versement partiel séparément.');
+        if(m.includes('excess_payment'))throw new Problem(400,'Ce paiement dépasse le solde restant.');
+        if(/invalid_transition|invalid_dates/.test(m))throw new Problem(400,'Transition ou dates invalides. Respectez les étapes de production et renseignez les dates de livraison requises.');
         if(result.error.message.includes('inactive_assignee'))throw new Problem(400,'Ce responsable n’est plus actif. Rechargez la liste.');
         if(result.error.code==='23503')throw new Problem(400,'Choisissez une version finalisée existante.');
-        if(result.error.code==='22023')throw new Problem(400,'Vérifiez les dates et les champs. Un envoi ne peut pas être déclaré dans le futur.');
+        if(['22023','22007','22008'].includes(result.error.code))throw new Problem(400,'Vérifiez les champs et les dates : aucun reçu, accord ou envoi dans le futur, montant strictement positif.');
         throw result.error;
       }
       return json({result:result.data});
@@ -156,7 +179,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         p_version: v.version,
         p_status: v.status,
       });
-      if(r.error?.message.includes('explicit_workflow_required'))throw new Problem(400,'Consignez l’envoi d’une version finalisée depuis le dossier. Les paiements arrivent dans une prochaine tranche.');
+      if(r.error?.message.includes('explicit_workflow_required'))throw new Problem(400,'Utilisez les actions explicites d’envoi, d’acceptation et de paiement du dossier.');
       if (r.error) throw r.error;
       return json({ ok: true });
     }
@@ -169,7 +192,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         .parse(p);
       const r = await client
         .from("inquiries")
-        .select("id,reference,status,snapshot,note,project_details")
+        .select("id,reference,status,snapshot,note,project_details,orders(id)")
         .eq("phone", phone)
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })

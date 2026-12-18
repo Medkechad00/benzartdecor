@@ -5,6 +5,9 @@ import { DeskStatus } from "./Workshop";
 import { AtelierQuoteFollowUps } from "./AtelierQuoteFollowUps";
 import type { AtelierActivity } from "@/lib/atelier-workflow";
 import { Transition } from "../AdminActions";
+import { AtelierFinance } from "./AtelierFinance";
+import { EditAtelierCase } from "./EditAtelierCase";
+import type { CaseFinance } from "@/lib/atelier-orders";
 
 type Record = {
   id: string;
@@ -12,6 +15,7 @@ type Record = {
   phone: string;
   status: string;
   version: number;
+  assigned_to: string | null;
   channel: string;
   source: string;
   created_at: string;
@@ -29,6 +33,7 @@ export function AtelierDossier({
   activity,
   staff,
   current,
+  finance,
 }: {
   record: Record;
   details: CaseDetails;
@@ -37,6 +42,7 @@ export function AtelierDossier({
   activity: AtelierActivity;
   staff: { user_id: string; display_name: string }[];
   current: string;
+  finance: CaseFinance;
 }) {
   const latest=activity.versions[0],sent=latest&&activity.dispatches.some(s=>s.quote_number===latest.number);
   return (
@@ -48,7 +54,7 @@ export function AtelierDossier({
         <div>
           <div className="atelierRecordTitle">
             <h1 dir="auto">{d.display_name || q.phone}</h1>
-            {latest&&['nouvelle','devis'].includes(q.status)?<span className="deskStatus" data-state={sent?'devis':'finalise'}>V{latest.number} · {sent?'envoi consigné':'finalisé, envoi non consigné'}</span>:<DeskStatus status={q.status} />}
+            {latest&&['nouvelle','devis'].includes(q.status)?<span className="deskStatus" data-state={sent?'devis':'finalise'}>V{latest.number} · {sent?'envoi consigné':'finalisé, envoi non consigné'}</span>:<span className="deskStatus" data-state={q.status}>{finance.order ? "Convertie en commande" : q.status==="acompte" ? "Acompte historique — à rapprocher" : (statuses[q.status as keyof typeof statuses]||q.status)}</span>}
           </div>
           <p className="atelierHint">
             <bdi>{d.project_label}</bdi> · {q.reference}
@@ -60,6 +66,7 @@ export function AtelierDossier({
       </header>
       <div className="atelierCaseGrid">
         <div className="atelierCaseMain">
+          <AtelierFinance inquiry={q.id} revision={q.version} status={q.status} data={finance} versions={activity.versions}/>
           <AtelierQuoteFollowUps
             activity={activity}
             inquiry={q.id}
@@ -70,12 +77,12 @@ export function AtelierDossier({
             staff={staff}
             current={current}
           />
-          <Transition
+          {!finance.acceptance && <Transition
             id={q.id}
             version={q.version}
             status={q.status}
             onlyClose
-          />
+          />}
           <details className="atelierCard atelierHistory">
             <summary>
               Historique · {q.inquiry_events.length} événement
@@ -105,6 +112,7 @@ export function AtelierDossier({
           </details>
         </div>
         <aside className="atelierCaseAside">
+          <EditAtelierCase inquiry={q.id} revision={q.version} details={{...d,assigned_to:q.assigned_to||''}} staff={staff}/>
           <section className="atelierSection">
             <h2>Projet</h2>
             <div className="atelierCard">

@@ -158,7 +158,13 @@ test("Publication, estimation, WhatsApp, archive et suivi historique", async ({
   await page.getByText('Consigner l’envoi de V1',{exact:true}).click();
   await page.getByRole('button',{name:'Consigner l’envoi',exact:true}).click();
   await expect(page.getByText(/Envoi consigné le/)).toBeVisible();
-  await page.getByRole("button", { name: "Confirmer l’acompte reçu" }).click();
+  // A historical status is no longer a receipt. Only an explicit version
+  // acceptance and the transactional financial workflow can create an order.
+  const current=ok(await service.from('inquiries').select('version').eq('id',row.id).single());
+  const refused=await page.request.post('/api/admin/statut/',{headers:{origin:base},data:{id:row.id,version:current.version,status:'acompte'}});
+  expect(refused.status()).toBe(400);
+  expect(ok(await service.from('orders').select('id').eq('inquiry_id',row.id))).toHaveLength(0);
+  expect(ok(await service.from('quote_acceptances').select('id').eq('inquiry_id',row.id))).toHaveLength(0);
   await expect(page.locator(".deskEstimate")).toContainText("hors livraison");
   await expect
     .poll(
@@ -171,7 +177,7 @@ test("Publication, estimation, WhatsApp, archive et suivi historique", async ({
             .single(),
         ).status,
     )
-    .toBe("acompte");
+    .toBe("devis");
   await visitor.goto(base + "/projet-sur-mesure/");
   await expect(visitor.locator('input[type=file],input[type=tel]')).toHaveCount(0);
   const beforeChat=ok(await service.from('inquiries').select('id'));

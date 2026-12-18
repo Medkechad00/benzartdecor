@@ -16,6 +16,9 @@ import { caseDetails } from "@/lib/atelier";
 import { AtelierDossier } from "@/components/dashboard/AtelierDossier";
 import { atelierActivity } from "@/lib/atelier-workflow";
 import { AtelierQuoteFollowUps } from "@/components/dashboard/AtelierQuoteFollowUps";
+import { caseFinance } from "@/lib/atelier-orders";
+import { AtelierFinance } from "@/components/dashboard/AtelierFinance";
+import { EditAtelierCase } from "@/components/dashboard/EditAtelierCase";
 
 export default async function Page({
   params,
@@ -42,9 +45,10 @@ export default async function Page({
   if (result.error) throw result.error;
   if (!result.data) notFound();
   const q = result.data;
-  const [activity, directory] = await Promise.all([
+  const [activity, directory, finance] = await Promise.all([
     atelierActivity(client, q.id),
     client.rpc("atelier_staff"),
+    caseFinance(client,q.id,filters.paiements),
   ]);
   if (directory.error) throw directory.error;
   const details = caseDetails.safeParse(q.project_details);
@@ -73,6 +77,7 @@ export default async function Page({
         activity={activity}
         staff={directory.data!}
         current={user.id}
+        finance={finance}
       />
     );
   }
@@ -107,6 +112,8 @@ export default async function Page({
       <div className="deskCaseLayout">
         <article className="deskCase facts">
           <div className="atelierCaseMain">
+            <AtelierFinance inquiry={q.id} revision={q.version} status={q.status} data={finance} versions={activity.versions}/>
+            <EditAtelierCase inquiry={q.id} revision={q.version} staff={directory.data!} details={{display_name:'',project_label:q.snapshot.model||'Projet historique',brief:q.note||'Projet historique — à préciser',dimensions:'',finish:'',base:'',country:'',city:'',internal_notes:'',language:q.language,assigned_to:q.assigned_to||''}}/>
             <AtelierQuoteFollowUps
               activity={activity}
               inquiry={q.id}
@@ -137,7 +144,7 @@ export default async function Page({
                   : requestMeasurements(snapshot)) || "Cotes à préciser"}
               </div>
               <div className="deskCaseMeta">
-                <DeskStatus status={q.status} />
+                <DeskStatus status={q.status} converted={!!finance.order}/>
                 <time dateTime={q.created_at}>{date(q.created_at)}</time>
               </div>
             </div>
@@ -269,10 +276,10 @@ export default async function Page({
           </div>
           <section className="deskPanel deskCaseSection">
             <h2>Suivi du dossier</h2>
-            {q.deposit_received_at && (
-              <p>Acompte reçu le {date(q.deposit_received_at)}</p>
+            {q.deposit_received_at && !finance.order && (
+              <p>Acompte historique — à rapprocher · {date(q.deposit_received_at)}</p>
             )}
-            <Transition id={q.id} version={q.version} status={q.status} />
+            {!finance.acceptance && <Transition id={q.id} version={q.version} status={q.status} onlyClose />}
             <details className="deskHistory">
               <summary>Historique et origine</summary>
               <dl className="deskFacts">

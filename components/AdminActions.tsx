@@ -119,6 +119,8 @@ export function Logout() {
       disabled={!ready}
       onClick={async () => {
         await post("deconnexion", {});
+        document.documentElement.dataset.atelierOffline = 'true';
+        if (typeof BroadcastChannel !== 'undefined') { const channel=new BroadcastChannel('benzart-atelier-session'); channel.postMessage('logout'); channel.close(); }
         location.replace("/dashboard/connexion/");
       }}
     >

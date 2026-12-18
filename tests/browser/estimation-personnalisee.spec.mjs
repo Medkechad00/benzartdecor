@@ -1,4 +1,4 @@
-import { submitCatalogue } from "../catalogue-request.mjs";
+import { historicalCatalogue } from "../catalogue-request.mjs";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { api, base, loginAs, ok, service } from "../local.mjs";
@@ -52,7 +52,7 @@ test("Estimation personnalisée · rectangle, rond, langue, guide et demande", a
   await expect(measure).toHaveValue("230");
   await expect(price).toHaveText("17,595 – 21,735 MAD");
   await expect(page.locator(".estimate")).toContainText("excluding delivery");
-  const reference = await submitCatalogue({id:river.id,dims:{longueur:230,largeur:100,hauteur:75},finish:river.config.finish,duo:false},{language:"en",note:"Recette locale API"});
+  const reference = await historicalCatalogue({id:river.id,dims:{longueur:230,largeur:100,hauteur:75},finish:river.config.finish,duo:false},{language:"en",note:"Recette locale API"});
   const { snapshot, language } = ok(
     await service
       .from("inquiries")

@@ -84,6 +84,44 @@ isOneToOne: false
                   Relationships: [
 
                   ]
+                },"follow_ups": {
+                  Row: {
+                    "assigned_name": string,"assigned_to": string,"completed_at": string | null,"completed_by": string | null,"completed_by_name": string | null,"created_at": string,"created_by": string,"due_on": string,"id": string,"inquiry_id": string,"note": string,"revision": number,"state": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_name": string,"assigned_to": string,"completed_at"?: string | null,"completed_by"?: string | null,"completed_by_name"?: string | null,"created_at"?: string,"created_by": string,"due_on": string,"id": string,"inquiry_id": string,"note"?: string,"revision"?: number,"state"?: string
+                  }
+                  Update: {
+                    "assigned_name"?: string,"assigned_to"?: string,"completed_at"?: string | null,"completed_by"?: string | null,"completed_by_name"?: string | null,"created_at"?: string,"created_by"?: string,"due_on"?: string,"id"?: string,"inquiry_id"?: string,"note"?: string,"revision"?: number,"state"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "follow_ups_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "admin_members"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "follow_ups_completed_by_fkey"
+      columns: ["completed_by"]
+isOneToOne: false
+      referencedRelation: "admin_members"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "follow_ups_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "admin_members"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "follow_ups_inquiry_id_fkey"
+      columns: ["inquiry_id"]
+isOneToOne: false
+      referencedRelation: "inquiries"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"guide_placements": {
                   Row: {
                     "coffee": string | null,"dining": string | null,"home_first": string | null,"home_second": string | null,"id": number,"version": number
@@ -246,14 +284,14 @@ isOneToOne: false
                   ]
                 },"inquiry_quote_drafts": {
                   Row: {
-                    "delivery_cents": number | null,"detail": string,"finalized": boolean,"inquiry_id": string,"revision": number,"schedule": string,"table_cents": number | null,"updated_at": string
+                    "delivery_cents": number | null,"deposit_terms": Json | null,"detail": string,"finalized": boolean,"inquiry_id": string,"revision": number,"schedule": string,"table_cents": number | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "delivery_cents"?: number | null,"detail": string,"finalized"?: boolean,"inquiry_id": string,"revision": number,"schedule": string,"table_cents"?: number | null,"updated_at"?: string
+                    "delivery_cents"?: number | null,"deposit_terms"?: Json | null,"detail": string,"finalized"?: boolean,"inquiry_id": string,"revision": number,"schedule": string,"table_cents"?: number | null,"updated_at"?: string
                   }
                   Update: {
-                    "delivery_cents"?: number | null,"detail"?: string,"finalized"?: boolean,"inquiry_id"?: string,"revision"?: number,"schedule"?: string,"table_cents"?: number | null,"updated_at"?: string
+                    "delivery_cents"?: number | null,"deposit_terms"?: Json | null,"detail"?: string,"finalized"?: boolean,"inquiry_id"?: string,"revision"?: number,"schedule"?: string,"table_cents"?: number | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -266,14 +304,14 @@ isOneToOne: true
                   ]
                 },"inquiry_quote_versions": {
                   Row: {
-                    "delivery_cents": number,"detail": string,"finalized_at": string,"inquiry_id": string,"number": number,"paper": NonNullable<Json>,"schedule": string,"table_cents": number
+                    "agreed_config": Json | null,"balance_cents": number | null,"delivery_cents": number,"deposit_cents": number | null,"deposit_terms": Json | null,"detail": string,"finalized_at": string,"inquiry_id": string,"number": number,"paper": NonNullable<Json>,"schedule": string,"table_cents": number,"total_cents": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "delivery_cents": number,"detail": string,"finalized_at"?: string,"inquiry_id": string,"number": number,"paper": NonNullable<Json>,"schedule": string,"table_cents": number
+                    "agreed_config"?: Json | null,"balance_cents"?: number | null,"delivery_cents": number,"deposit_cents"?: number | null,"deposit_terms"?: Json | null,"detail": string,"finalized_at"?: string,"inquiry_id": string,"number": number,"paper": NonNullable<Json>,"schedule": string,"table_cents": number,"total_cents"?: number | null
                   }
                   Update: {
-                    "delivery_cents"?: number,"detail"?: string,"finalized_at"?: string,"inquiry_id"?: string,"number"?: number,"paper"?: NonNullable<Json>,"schedule"?: string,"table_cents"?: number
+                    "agreed_config"?: Json | null,"balance_cents"?: number | null,"delivery_cents"?: number,"deposit_cents"?: number | null,"deposit_terms"?: Json | null,"detail"?: string,"finalized_at"?: string,"inquiry_id"?: string,"number"?: number,"paper"?: NonNullable<Json>,"schedule"?: string,"table_cents"?: number,"total_cents"?: number | null
                   }
                   Relationships: [
                     {
@@ -352,6 +390,32 @@ isOneToOne: true
                   Relationships: [
 
                   ]
+                },"quote_dispatches": {
+                  Row: {
+                    "channel": string,"created_by": string,"created_by_name": string,"id": string,"inquiry_id": string,"quote_number": number,"recorded_at": string,"sent_on": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "channel"?: string,"created_by": string,"created_by_name": string,"id": string,"inquiry_id": string,"quote_number": number,"recorded_at"?: string,"sent_on": string
+                  }
+                  Update: {
+                    "channel"?: string,"created_by"?: string,"created_by_name"?: string,"id"?: string,"inquiry_id"?: string,"quote_number"?: number,"recorded_at"?: string,"sent_on"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quote_dispatches_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "admin_members"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "quote_dispatches_inquiry_id_quote_number_fkey"
+      columns: ["inquiry_id","quote_number"]
+isOneToOne: false
+      referencedRelation: "inquiry_quote_versions"
+      referencedColumns: ["inquiry_id","number"]
+    }
+                  ]
                 },"site_settings": {
                   Row: {
                     "email": string,"id": number,"instagram": string | null,"pinterest": string | null,"version": number,"whatsapp": string | null
@@ -426,6 +490,9 @@ isOneToOne: true
 "collect_prospect_purges":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
+"complete_follow_up":
+{ Args: { "p_expected": number,"p_id": string }; Returns: number
+                           },
 "create_whatsapp_case":
 { Args: { "p_details": Json,"p_distinct"?: boolean,"p_key": string,"p_phone": string }; Returns: string
                            },
@@ -438,11 +505,22 @@ isOneToOne: true
 "old_temporary_paths":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
+"plan_follow_up":
+{ Args: { "p_assigned": string,"p_due_on": string,"p_inquiry": string,"p_key": string,"p_note"?: string }; Returns: string
+                           },
 "prune_request_quotas":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "record_contact":
 { Args: { "p_id": string,"p_version": number }; Returns: undefined
+                           },
+"record_quote_sent":
+{ Args: { "p_inquiry": string,"p_key": string,"p_number": number,"p_sent_on": string }; Returns: string
+                           },
+"save_atelier_quote":
+{ Args: { "p_delivery": number,"p_deposit": Json,"p_detail": string,"p_expected": number,"p_inquiry": string,"p_paper": Json,"p_schedule": string,"p_table": number }; Returns: {
+              "finalized_number": number,"revision": number
+            }[]
                            },
 "save_client_story":
 { Args: { "p_story": Json }; Returns: number
@@ -453,6 +531,11 @@ isOneToOne: true
 { Args: { "p_email": string,"p_instagram": string,"p_phone": string,"p_pinterest": string,"p_version": number }; Returns: undefined
                            },
 "save_inquiry_quote":
+{ Args: { "p_delivery": number,"p_detail": string,"p_expected": number,"p_inquiry": string,"p_paper": Json,"p_schedule": string,"p_table": number }; Returns: {
+              "finalized_number": number,"revision": number
+            }[]
+                           },
+"save_inquiry_quote_legacy":
 { Args: { "p_delivery": number,"p_detail": string,"p_expected": number,"p_inquiry": string,"p_paper": Json,"p_schedule": string,"p_table": number }; Returns: {
               "finalized_number": number,"revision": number
             }[]

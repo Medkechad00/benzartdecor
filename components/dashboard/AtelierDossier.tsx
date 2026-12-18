@@ -2,7 +2,9 @@ import { date } from "@/lib/dashboard";
 import type { CaseDetails } from "@/lib/atelier";
 import { statuses } from "@/lib/domain";
 import { DeskStatus } from "./Workshop";
-import { Transition, ContactDate } from "../AdminActions";
+import { AtelierQuoteFollowUps } from "./AtelierQuoteFollowUps";
+import type { AtelierActivity } from "@/lib/atelier-workflow";
+import { Transition } from "../AdminActions";
 
 type Record = {
   id: string;
@@ -24,12 +26,19 @@ export function AtelierDossier({
   details: d,
   assignee,
   siblings,
+  activity,
+  staff,
+  current,
 }: {
   record: Record;
   details: CaseDetails;
   assignee: string;
   siblings: Sibling[];
+  activity: AtelierActivity;
+  staff: { user_id: string; display_name: string }[];
+  current: string;
 }) {
+  const latest=activity.versions[0],sent=latest&&activity.dispatches.some(s=>s.quote_number===latest.number);
   return (
     <>
       <a href="/dashboard/demandes/" className="deskBack">
@@ -39,7 +48,7 @@ export function AtelierDossier({
         <div>
           <div className="atelierRecordTitle">
             <h1 dir="auto">{d.display_name || q.phone}</h1>
-            <DeskStatus status={q.status} />
+            {latest&&['nouvelle','devis'].includes(q.status)?<span className="deskStatus" data-state={sent?'devis':'finalise'}>V{latest.number} · {sent?'envoi consigné':'finalisé, envoi non consigné'}</span>:<DeskStatus status={q.status} />}
           </div>
           <p className="atelierHint">
             <bdi>{d.project_label}</bdi> · {q.reference}
@@ -51,64 +60,22 @@ export function AtelierDossier({
       </header>
       <div className="atelierCaseGrid">
         <div className="atelierCaseMain">
-          <section
-            className="atelierCard atelierNext"
-            aria-labelledby="atelier-next"
-          >
-            <h2 id="atelier-next">Préparer le devis</h2>
-            <p>
-              Retrouvez l’éditeur et les versions PDF du parcours existant pour
-              fixer les conditions convenues avec le client.
-            </p>
-            <a
-              className="btn yellow"
-              href={"/dashboard/demandes/" + q.reference + "/devis/"}
-            >
-              Préparer le devis PDF
-            </a>
-          </section>
-          <section className="atelierSection">
-            <h2>Conversation WhatsApp</h2>
-            <div className="atelierCard">
-              <p>
-                Reprenez l’échange avec le client. L’ouverture du chat ne
-                consigne aucun envoi.
-              </p>
-              <a
-                className="btn light"
-                href={
-                  "https://wa.me/" +
-                  q.phone.slice(1) +
-                  "?text=" +
-                  encodeURIComponent(
-                    "Bonjour, concernant votre projet " +
-                      d.project_label +
-                      " (" +
-                      q.reference +
-                      ").",
-                  )
-                }
-                target="_blank"
-                rel="noreferrer"
-              >
-                Ouvrir WhatsApp ↗
-              </a>
-              {!q.deposit_received_at && (
-                <ContactDate id={q.id} version={q.version} />
-              )}
-            </div>
-          </section>
-          <section className="atelierSection">
-            <h2>Suivi du dossier</h2>
-            <div className="atelierCard">
-              <p className="atelierHint">
-                Les actions de suivi existantes sont conservées. La
-                planification des relances, l’accord et la commande seront
-                intégrés dans les tranches suivantes.
-              </p>
-              <Transition id={q.id} version={q.version} status={q.status} />
-            </div>
-          </section>
+          <AtelierQuoteFollowUps
+            activity={activity}
+            inquiry={q.id}
+            reference={q.reference}
+            phone={q.phone}
+            contact={d.display_name || q.phone}
+            project={d.project_label}
+            staff={staff}
+            current={current}
+          />
+          <Transition
+            id={q.id}
+            version={q.version}
+            status={q.status}
+            onlyClose
+          />
           <details className="atelierCard atelierHistory">
             <summary>
               Historique · {q.inquiry_events.length} événement

@@ -130,10 +130,12 @@ export function Transition({
   id,
   version,
   status,
+  onlyClose = false,
 }: {
   id: string;
   version: number;
   status: string;
+  onlyClose?: boolean;
 }) {
   const router = useRouter();
   const [busy, set] = useState(false),
@@ -144,14 +146,13 @@ export function Transition({
       <div className="inlineLinks">
         {(status === "nouvelle"
           ? [
-              ["devis", "Marquer le devis PDF envoyé"],
               ["sans_suite", "Classer sans suite"],
             ]
           : [
               ["acompte", "Confirmer l’acompte reçu"],
               ["sans_suite", "Classer sans suite"],
             ]
-        ).map(([s, label]) => (
+        ).filter(([s])=>!onlyClose||s==='sans_suite').map(([s, label]) => (
           <button
             className={"btn " + (s === "sans_suite" ? "light" : "yellow")}
             disabled={busy}

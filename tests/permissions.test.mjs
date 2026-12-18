@@ -62,8 +62,11 @@ test("Matrice des sessions et rôles sur les données fictives et les quatre buc
       { guide_id: id, language: "en", slug: "audit-en-" + id, draft: privateGuide },
       { guide_id: id, language: "fr", slug: "audit-fr-" + id, slug_locked: true, draft: privateGuide, published: { ...guideExample, title: "Exemple fictif" } },
     ], { defaultToNull: false }));
-    const draft = { p_inquiry: id, p_expected: 0, p_detail: note, p_schedule: "Recette", p_table: 700000, p_delivery: 0, p_paper: { fixture: true } };
-    assert.equal(ok(await staff.rpc("save_inquiry_quote", draft))[0].finalized_number, 1);
+    const draft = { p_inquiry: id, p_expected: 0, p_detail: note, p_schedule: "Recette", p_table: 700000, p_delivery: 0, p_paper: { fixture: true },p_deposit:{mode:'percent',basisPoints:3000} };
+    assert.equal(ok(await staff.rpc("save_atelier_quote", draft))[0].finalized_number, 1);
+    const followId=randomUUID();
+    ok(await service.from('quote_dispatches').insert({id:randomUUID(),inquiry_id:id,quote_number:1,sent_on:'2026-12-18',created_by:user.id,created_by_name:'Fixture de droits'}));
+    ok(await service.from('follow_ups').insert({id:followId,inquiry_id:id,due_on:'2026-12-18',assigned_to:user.id,assigned_name:'Fixture de droits',created_by:user.id}));
     const settings = ok(await service.from("site_settings").select("*").single());
     const faq = ok(await service.from("order_content").select("version").eq("slot", "faq").single());
     const contact = { p_version: settings.version, p_phone: settings.whatsapp, p_email: settings.email, p_instagram: settings.instagram, p_pinterest: settings.pinterest };
@@ -77,6 +80,8 @@ test("Matrice des sessions et rôles sur les données fictives et les quatre buc
         ["file_alertes", db.from("notification_outbox").select("id").eq("inquiry_id", id)],
         ["devis_brouillon", db.from("inquiry_quote_drafts").select("inquiry_id").eq("inquiry_id", id)],
         ["devis_final", db.from("inquiry_quote_versions").select("inquiry_id").eq("inquiry_id", id)],
+        ['envois_devis',db.from('quote_dispatches').select('id').eq('inquiry_id',id)],
+        ['relances',db.from('follow_ups').select('id').eq('inquiry_id',id)],
         ["guide_interne", db.from("guides").select("id").eq("id", id)],
         ["guide_brouillon", db.from("guide_translations").select("draft").eq("guide_id", id).eq("language", "en")],
         ["placements_guides", db.from("guide_placements").select("id")],
@@ -92,7 +97,9 @@ test("Matrice des sessions et rôles sur les données fictives et les quatre buc
       expectAccess(await db.from("inquiries").update({ note }).eq("id", id).select("id"), false, label + " écriture directe d’une demande");
       expectAccess(await db.from("inquiry_quote_versions").update({ detail: note }).eq("inquiry_id", id).select("number"), false, label + " réécriture d’un devis finalisé");
       expectAccess(await db.rpc("record_contact", { p_id: id, p_version: 1 }), allowed, label + " suivi de demande");
-      expectAccess(await db.rpc("save_inquiry_quote", { ...draft, p_expected: 1, p_paper: null }), allowed, label + " écrire le brouillon de devis");
+      expectAccess(await db.rpc("save_atelier_quote", { ...draft, p_expected: 1, p_paper: null }), allowed, label + " écrire le brouillon de devis");
+      expectAccess(await db.from('follow_ups').update({note:'forged'}).eq('id',followId).select('id'),false,label+' écriture directe relance');
+      expectAccess(await db.rpc('save_inquiry_quote',{p_inquiry:id,p_expected:1,p_detail:note,p_schedule:'Recette',p_table:700000,p_delivery:0,p_paper:null}),false,label+' ancien chemin devis fermé');
       expectAccess(await db.from("guide_translations").update({ draft: privateGuide }).eq("guide_id", id).select("language"), allowed, label + " écrire le brouillon du guide");
       expectAccess(await db.from("order_content").update({ version: faq.version }).eq("slot", "faq").eq("version", faq.version).select("slot"), allowed, label + " écrire la FAQ");
       expectAccess(await db.rpc("save_contacts", contact), allowed, label + " écrire les réglages");
@@ -146,7 +153,7 @@ test("Matrice des sessions et rôles sur les données fictives et les quatre buc
     const worker = client(undefined, process.env.WORKER_JWT);
     const intake = client(undefined, process.env.INTAKE_JWT);
     for (const [label, db] of [["worker", worker], ["intake", intake]]) {
-      for (const resource of ["inquiries", "inquiry_quote_drafts", "inquiry_quote_versions", "guide_translations", "order_content", "site_settings"]) {
+      for (const resource of ["inquiries", "inquiry_quote_drafts", "inquiry_quote_versions", "quote_dispatches","follow_ups","guide_translations", "order_content", "site_settings"]) {
         expectAccess(await db.from(resource).select("*").limit(1), false, label + " " + resource);
       }
       for (const [bucket, paths] of Object.entries(rows)) {

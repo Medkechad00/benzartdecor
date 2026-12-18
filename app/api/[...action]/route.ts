@@ -78,6 +78,26 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         return json(await finishUpload(req, p, a.startsWith("admin")));
     }
     const { client, user } = await admin();
+    if (a.startsWith('admin/atelier/')) {
+      let result;
+      if(a==='admin/atelier/envoi'){
+        const v=z.object({key:z.uuid(),inquiry:z.uuid(),version:z.number().int().positive(),sentOn:z.iso.date()}).parse(p);
+        result=await client.rpc('record_quote_sent',{p_key:v.key,p_inquiry:v.inquiry,p_number:v.version,p_sent_on:v.sentOn});
+      }else if(a==='admin/atelier/relance'){
+        const v=z.object({key:z.uuid(),inquiry:z.uuid(),dueOn:z.iso.date(),assignedTo:z.uuid(),note:z.string().trim().max(1000).default('')}).parse(p);
+        result=await client.rpc('plan_follow_up',{p_key:v.key,p_inquiry:v.inquiry,p_due_on:v.dueOn,p_assigned:v.assignedTo,p_note:v.note});
+      }else if(a==='admin/atelier/relance/faite'){
+        const v=z.object({id:z.uuid(),expected:z.number().int().positive()}).parse(p);
+        result=await client.rpc('complete_follow_up',{p_id:v.id,p_expected:v.expected});
+      }else throw new Problem(404,'Action inconnue.');
+      if(result.error){
+        if(result.error.message.includes('inactive_assignee'))throw new Problem(400,'Ce responsable n’est plus actif. Rechargez la liste.');
+        if(result.error.code==='23503')throw new Problem(400,'Choisissez une version finalisée existante.');
+        if(result.error.code==='22023')throw new Problem(400,'Vérifiez les dates et les champs. Un envoi ne peut pas être déclaré dans le futur.');
+        throw result.error;
+      }
+      return json({result:result.data});
+    }
     if (a === "admin/dossier") {
       const v = createCaseInput.parse(p);
       const r = await client.rpc("create_whatsapp_case", { p_key: v.key, p_phone: v.phone, p_details: v.details, p_distinct: v.distinctProject });
@@ -136,6 +156,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         p_version: v.version,
         p_status: v.status,
       });
+      if(r.error?.message.includes('explicit_workflow_required'))throw new Problem(400,'Consignez l’envoi d’une version finalisée depuis le dossier. Les paiements arrivent dans une prochaine tranche.');
       if (r.error) throw r.error;
       return json({ ok: true });
     }

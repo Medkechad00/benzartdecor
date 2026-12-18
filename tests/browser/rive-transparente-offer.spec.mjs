@@ -1,4 +1,4 @@
-import { submitCatalogue } from "../catalogue-request.mjs";
+import { historicalCatalogue } from "../catalogue-request.mjs";
 import { autonomousCopy } from "../../lib/whatsapp-quote.mjs";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
@@ -144,7 +144,7 @@ test("Rive transparente · configurateur, WhatsApp, demandes et total saisi dans
           expect(message).not.toContain(format(v.lang, 17000));
           await expect(page.locator(".estimate")).not.toContainText(format(v.lang, 17000));
         }
-        const reference = await submitCatalogue({id,dims:{...dimensions,largeur:selectedWidth},finish:model.config.finish,duo:false,baseMaterial:selectedMaterial},{phone:"+12025550129",note:"Recette locale API offre",language:v.lang});
+        const reference = await historicalCatalogue({id,dims:{...dimensions,largeur:selectedWidth},finish:model.config.finish,duo:false,baseMaterial:selectedMaterial},{phone:"+12025550129",note:"Recette locale API offre",language:v.lang});
         const record = ok(await service.from("inquiries").select("language,snapshot").eq("reference", reference).single());
         expect(record).toMatchObject({ language: v.lang, snapshot: {
           dims: { ...dimensions, largeur: selectedWidth }, baseMaterial: selectedMaterial, price: null,

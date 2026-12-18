@@ -1,5 +1,7 @@
 import { staff, deskInquiries } from "@/lib/dashboard";
 import { RequestList } from "@/components/dashboard/Workshop";
+import { dueFollowUps } from "@/lib/atelier-workflow";
+import { businessDay } from "@/lib/business-day";
 export default async function Page({
   searchParams,
 }: {
@@ -16,6 +18,10 @@ export default async function Page({
   });
   const current =
     people.data?.find((p) => p.user_id === user.id)?.display_name || "Atelier";
+  const due = await dueFollowUps(client, filters.responsable, filters.q).then(
+    (data) => ({ data, error: false as const }),
+    () => ({ data: null, error: true as const }),
+  );
   return (
     <>
       <header className="deskHeading atelierBureauHead">
@@ -81,12 +87,63 @@ export default async function Page({
               Toutes les demandes et les dossiers historiques →
             </a>
           </section>
-          <section className="atelierSection">
+          <section className="atelierSection" aria-label="Relances dues">
             <h2>Relances dues</h2>
-            <div className="atelierCard atelierHint">
-              La planification des relances n’est pas encore intégrée. Retrouvez
-              les devis existants dans Demandes.
+            <div className="atelierGroup">
+              {due.error ? (
+                <p className="atelierEmpty" role="alert">
+                  Les relances n’ont pas pu être chargées.{" "}
+                  <a href="">Réessayer</a>
+                </p>
+              ) : due.data.rows.length ? (
+                <ul className="atelierDueList">
+                  {due.data.rows.map((f) => {
+                    const details = f.inquiries.project_details;
+                    const name =
+                      details &&
+                      typeof details === "object" &&
+                      !Array.isArray(details) &&
+                      typeof details.display_name === "string"
+                        ? details.display_name
+                        : f.inquiries.phone;
+                    return (
+                      <li key={f.id}>
+                        <a
+                          href={
+                            "/dashboard/demandes/" +
+                            f.inquiries.reference +
+                            "/#relance-" +
+                            f.id
+                          }
+                        >
+                          <strong dir="auto">
+                            {name || f.inquiries.reference}
+                          </strong>
+                          <span className="atelierHint">
+                            {f.inquiries.reference} · {f.assigned_name}
+                          </span>
+                          <span>
+                            {f.due_on < businessDay()
+                              ? "En retard depuis le "
+                              : "Aujourd’hui · "}
+                            {f.due_on}
+                          </span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="atelierEmpty">
+                  Aucune relance due pour ces critères.
+                </p>
+              )}
             </div>
+            {due.data?.more && (
+              <p className="atelierHint">
+                Les 50 relances les plus anciennes sont affichées.
+              </p>
+            )}
           </section>
         </div>
         <div>

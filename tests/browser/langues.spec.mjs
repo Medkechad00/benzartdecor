@@ -1,4 +1,4 @@
-import { submitCatalogue } from "../catalogue-request.mjs";
+import { historicalCatalogue } from "../catalogue-request.mjs";
 import { test, expect } from "@playwright/test";
 import { api, base, loginAs, ok, service } from "../local.mjs";
 import { demoCatalogue } from "../catalogue-fixtures.mjs";
@@ -6,7 +6,8 @@ let staff;
 let fixtures;
 test.beforeAll(async () => {
   staff = await loginAs("mohamed");
-  fixtures = await demoCatalogue(["bords-naturels"], staff.token, { fixedSlugs: true });
+  fixtures = await demoCatalogue(["bords-naturels"], staff.token);
+  for(const c of cases)c.model=c.model.replace('bords-naturels',fixtures.models[0].slug);
 });
 test.afterAll(async () => { await fixtures?.cleanup(); });
 
@@ -120,7 +121,7 @@ for (const c of cases) {
       });
       await expect(page.locator(".productRequestAction")).toHaveAttribute("href", /wa.me/);
       const model = fixtures.models[0];
-      const ref = await submitCatalogue({id:model.id,dims:{longueur:200,largeur:95,hauteur:75},finish:model.config.finish,duo:false},{phone:c.phone,note,language:c.lang});
+      const ref = await historicalCatalogue({id:model.id,dims:{longueur:200,largeur:95,hauteur:75},finish:model.config.finish,duo:false},{phone:c.phone,note,language:c.lang});
       const q = ok(
         await service
           .from("inquiries")
@@ -222,9 +223,12 @@ test("Le guide budget compare à dimensions égales", async ({ page }) => {
   if (amount != null) await expect(page.locator('.estimate strong')).toContainText(new Intl.NumberFormat('fr').format(amount / 100));
   else await expect(page.locator('.estimate strong')).toHaveText('Sur devis');
 });
-test("Projet sur mesure sans photo", async ({ page }) => {
-  await page.goto("/projet-sur-mesure/");
-  await page.locator("form input[type=tel]").fill("+12025550132");
-  await page.getByRole("button", { name: "Envoyer ma demande" }).click();
-  await expect(page.locator(".success strong")).toBeVisible();
+test("Projet sur mesure : WhatsApp sans création publique", async ({page,context})=>{
+ await page.goto('/projet-sur-mesure/');
+ await expect(page.locator('input[type=tel],input[type=file]')).toHaveCount(0);
+ const before=ok(await service.from('inquiries').select('id'));
+ await context.route('https://wa.me/**',r=>r.fulfill({status:200,body:'Intercepted'}));
+ const chat=page.locator('[data-whatsapp-pilot] .productRequestAction');await expect(chat).toHaveAttribute('href',/wa.me.*text=/);
+ const popup=page.waitForEvent('popup');await chat.click();await(await popup).close();
+ expect(ok(await service.from('inquiries').select('id'))).toEqual(before);
 });

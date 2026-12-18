@@ -20,6 +20,8 @@ export function date(s: string) {
 }
 
 export const sources = ["google", "instagram", "direct", "autre", "inconnue"];
+// Keep name punctuation such as “Samira — recette”; exclude filter delimiters.
+export const searchTerm=(value:string)=>value.trim().slice(0,80).replace(/[^\p{L}\p{N} +\p{Pd}’']/gu,'');
 
 export async function deskInquiries(client: Awaited<ReturnType<typeof staff>>["client"], filters: Record<string, string | undefined>) {
   let query = client.from("inquiries").select("id,reference,status,created_at,snapshot,project_details")
@@ -32,7 +34,7 @@ export async function deskInquiries(client: Awaited<ReturnType<typeof staff>>["c
     const phone = phoneSchema.safeParse(search);
     if(phone.success) query=query.eq('phone',phone.data);
     else {
-      const safe=search.replace(/[^\p{L}\p{N} +\-]/gu,'');
+      const safe=searchTerm(search);
       if(safe) query=query.or(`reference.ilike.%${safe}%,note.ilike.%${safe}%,project_details->>display_name.ilike.%${safe}%,project_details->>project_label.ilike.%${safe}%`);
       else query=query.eq('reference','');
     }

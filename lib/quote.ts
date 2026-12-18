@@ -55,10 +55,39 @@ export const quoteFieldsSchema = z.object({
 });
 export type QuoteFields = z.infer<typeof quoteFieldsSchema>;
 
-export function quoteAmounts({ tableCents, deliveryCents }: QuoteFields, depositBasisPoints: number) {
-  const total = tableCents !== null && deliveryCents !== null ? tableCents + deliveryCents : null;
-  const deposit = total === null ? null : Math.round(total * depositBasisPoints / 10000);
-  return { total, deposit, balance: total === null || deposit === null ? null : total - deposit };
+export const depositSchema = z.discriminatedUnion("mode", [
+  z.object({
+    mode: z.literal("percent"),
+    basisPoints: z.number().int().min(0).max(10000),
+  }),
+  z.object({
+    mode: z.literal("fixed"),
+    amountCents: z.number().int().min(0).max(1100000000),
+  }),
+]);
+export type DepositTerms = z.infer<typeof depositSchema>;
+export function quoteAmounts(
+  { tableCents, deliveryCents }: QuoteFields,
+  depositBasisPoints: number,
+  terms?: DepositTerms,
+) {
+  const total =
+    tableCents !== null && deliveryCents !== null
+      ? tableCents + deliveryCents
+      : null;
+  const deposit =
+    total === null
+      ? null
+      : terms?.mode === "fixed"
+        ? terms.amountCents
+        : Math.round(
+            (total * (terms?.basisPoints ?? depositBasisPoints)) / 10000,
+          );
+  return {
+    total,
+    deposit,
+    balance: total === null || deposit === null ? null : total - deposit,
+  };
 }
 
 export const quotePaperSchema = z.object({
@@ -73,13 +102,28 @@ export const quotePaperSchema = z.object({
   demo: z.boolean(),
   labels: z.array(z.string()).length(12),
   depositBasisPoints: z.number().int().min(0).max(10000),
+  depositTerms: depositSchema.optional(),
+  frozenAmounts: z
+    .object({
+      total: z.number().int(),
+      deposit: z.number().int(),
+      balance: z.number().int(),
+    })
+    .optional(),
+  configuration: z.string().optional(),
 });
 export type QuotePaper = z.infer<typeof quotePaperSchema>;
 const dateFormatters = new Map<QuotePaper["lang"], Intl.DateTimeFormat>();
-export function quoteDate(value: string | Date, lang: QuotePaper["lang"] = "fr") {
+export function quoteDate(
+  value: string | Date,
+  lang: QuotePaper["lang"] = "fr",
+) {
   let formatter = dateFormatters.get(lang);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "Africa/Casablanca" });
+    formatter = new Intl.DateTimeFormat(lang, {
+      dateStyle: "long",
+      timeZone: "Africa/Casablanca",
+    });
     dateFormatters.set(lang, formatter);
   }
   return formatter.format(new Date(value));
@@ -88,9 +132,17 @@ export function quoteDate(value: string | Date, lang: QuotePaper["lang"] = "fr")
 export function quoteTerms(lang: QuotePaper["lang"], depositPercent: number) {
   const label = percent(depositPercent, lang);
   const labels = [...copy[lang]];
-  labels[7] = { fr: `Acompte de ${label}`, en: `${label} deposit`, ar: `عربون بنسبة ${label}` }[lang];
+  labels[7] = {
+    fr: `Acompte de ${label}`,
+    en: `${label} deposit`,
+    ar: `عربون بنسبة ${label}`,
+  }[lang];
   return {
-    estimateLabel: { fr: "Estimation enregistrée", en: "Recorded estimate", ar: "التقدير المسجّل" }[lang],
+    estimateLabel: {
+      fr: "Estimation enregistrée",
+      en: "Recorded estimate",
+      ar: "التقدير المسجّل",
+    }[lang],
     seller: "Mehdi Elmoudden · " + copy[lang][11],
     address: "Benzart Decor · Route de l’Ourika, km 10, Marrakech",
     labels,

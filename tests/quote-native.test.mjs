@@ -42,13 +42,13 @@ test("quote mutation keeps authorization, validation, concurrency and Next.js re
   });
   const input = { reference: "BD-00000000000000", expected: 0, fields: { detail: "Fictif", schedule: "Fictif", tableCents: 1200000, deliveryCents: 50000 }, finalize: false, depositBasisPoints: 5000 };
   try {
-    assert.equal((await saveQuote(input)).revision, 1); assert.equal(refreshes, 1); assert.equal(writes[0].p_paper, null);
-    assert.ok((await saveQuote({ ...input, finalize: true, depositBasisPoints: 4000 })).error); assert.equal(writes.length, 1);
-    assert.ok((await saveQuote({ ...input, finalize: true, fields: { ...input.fields, tableCents: null } })).error); assert.equal(writes.length, 1);
-    assert.equal((await saveQuote({ ...input, finalize: true })).number, 1); assert.deepEqual(writes[1].p_paper, { immutable: true });
+    assert.equal((await saveQuote(input)).revision, 1); assert.equal(refreshes, 2); assert.equal(writes[0].p_paper, null);
+    assert.equal((await saveQuote({ ...input, finalize: true, depositBasisPoints: 4000 })).number,1); assert.equal(writes.length,2); assert.deepEqual(writes[1].p_deposit,{mode:'percent',basisPoints:4000});
+    assert.ok((await saveQuote({ ...input, finalize: true, fields: { ...input.fields, tableCents: null } })).error); assert.equal(writes.length, 2);
+    assert.equal((await saveQuote({ ...input, finalize: true })).number, 1); assert.deepEqual(writes[2].p_paper, { immutable:true,depositTerms:{mode:'percent',basisPoints:5000} });
     assert.equal(writes[1].p_expected, 0); assert.equal(writes[1].p_table, 1200000); assert.equal(writes[1].p_delivery, 50000);
     conflict = true; assert.equal((await saveQuote(input)).conflict, true); conflict = false;
-    await saveQuote(input); assert.equal(refreshes, 3); assert.equal(authCalls, 6);
+    await saveQuote(input); assert.equal(refreshes, 8); assert.equal(authCalls, 6);
     const sample = new Date("2026-12-14T12:00:00Z");
     for (const lang of ["fr", "en", "ar"]) assert.equal(quote.quoteDate(sample, lang), new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "Africa/Casablanca" }).format(sample));
   } finally { /* no shared environment was changed */ }

@@ -130,23 +130,24 @@ test("Duo validé en gestion, estimation, mémorisation et retrait", async ({ pa
     expect(snapshot).toMatchObject({ duoId: b.id, duoName: b.name, price: null });
     const request = { channel: "catalogue", phone: "+12025550133", note: "Essai duo", token };
     const submitted = await api("demande", { ...request, key: randomUUID() });
-    expect(submitted.status).toBe(200);
-    reference = (await submitted.json()).reference;
-    const saved = ok(await service.from("inquiries").select("snapshot").eq("reference", reference).single());
-    expect(saved.snapshot).toEqual({ ...snapshot, deliveryLabel: deliveryLabels.fr });
+    expect(submitted.status).toBe(410);
+    // Realistic historical snapshot is seeded only in the isolated local database.
+    reference=ok(await service.from('inquiries').insert({channel:'catalogue',model_id:a.id,phone:request.phone,note:'Historical duo fixture',snapshot:{...snapshot,deliveryLabel:deliveryLabels.fr},source:'direct',landing_path:'/'}).select('reference').single()).reference;
+    const saved=ok(await service.from('inquiries').select('snapshot').eq('reference',reference).single());
+    expect(saved.snapshot).toEqual({...snapshot,deliveryLabel:deliveryLabels.fr});
     b.config.duo = null;
     await save(b);
     await page.reload();
     await expect(duoOption(page)).toHaveCount(0);
     await expect(page.locator(".productRequestAction")).toBeEnabled();
-    expect((await api("demande", { ...request, key: randomUUID() })).status).toBe(409);
+    expect((await api("demande", { ...request, key: randomUUID() })).status).toBe(410);
     const intake = client(undefined, process.env.INTAKE_JWT);
     const stale = await intake.rpc("submit_inquiry", {
       p_key: randomUUID(), p_digest: "ancien-duo", p_data: {
         ...request, model_id: a.id, version: a.version, snapshot, source: "direct", landing_path: "/",
       }, p_image: null, p_owner: null,
     });
-    expect(stale.error?.message).toContain("selection_changed");
+    expect(stale.error?.message).toContain("public_intake_closed");
     b.config.duo = a.id;
     b.status = "retire";
     await save(b);

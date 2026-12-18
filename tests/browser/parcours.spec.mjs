@@ -1,4 +1,4 @@
-import { submitCatalogue } from "../catalogue-request.mjs";
+import { historicalCatalogue } from "../catalogue-request.mjs";
 import { test, expect } from "@playwright/test";
 import { TOTP } from "otpauth";
 import { service, ok, keys, base } from "../local.mjs";
@@ -12,7 +12,7 @@ test.afterEach(async ({ context }) => {
     expect(response.status()).toBe(200);
   }
 });
-test("Publication, guide, estimation, demande, photo privée et acompte", async ({
+test("Publication, estimation, WhatsApp, archive et suivi historique", async ({
   page,
   browser,
 }, info) => {
@@ -32,9 +32,9 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
     .fill(new TOTP({ secret: account.secret }).generate());
   await page.getByRole("button", { name: "Vérifier le code" }).click();
   await expect(
-    page.getByRole("heading", { name: "Bureau de l’atelier" }),
+    page.getByRole("heading", { name: "Bureau",exact:true }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Créer un modèle" }).click();
+  await page.goto('/dashboard/catalogue/nouveau/');
   await page.getByLabel("Nom", { exact: true }).fill(name);
   await page
     .getByLabel("Description française")
@@ -132,7 +132,7 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
     ).toBe(200);
   }
   const selected = ok(await service.from("models").select("*").eq("slug",slug).single());
-  const ref = await submitCatalogue({id:selected.id,dims:{diametre:85,hauteur:40},finish:selected.config.finish,duo:false},{phone:"+12025550133",note:"Recette locale API"});
+  const ref = await historicalCatalogue({id:selected.id,dims:{diametre:85,hauteur:40},finish:selected.config.finish,duo:false},{phone:"+12025550133",note:"Recette locale API"});
   const row = ok(
     await service.from("inquiries").select("*").eq("reference", ref).single(),
   );
@@ -155,9 +155,9 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
     preferCSSPageSize: true,
   });
   await page.goto("/dashboard/demandes/" + ref + "/");
-  await page
-    .getByRole("button", { name: "Marquer le devis PDF envoyé" })
-    .click();
+  await page.getByText('Consigner l’envoi de V1',{exact:true}).click();
+  await page.getByRole('button',{name:'Consigner l’envoi',exact:true}).click();
+  await expect(page.getByText(/Envoi consigné le/)).toBeVisible();
   await page.getByRole("button", { name: "Confirmer l’acompte reçu" }).click();
   await expect(page.locator(".deskEstimate")).toContainText("hors livraison");
   await expect
@@ -173,19 +173,12 @@ test("Publication, guide, estimation, demande, photo privée et acompte", async 
     )
     .toBe("acompte");
   await visitor.goto(base + "/projet-sur-mesure/");
-  await visitor
-    .getByLabel("Ajouter une photo d’inspiration (facultatif)", { exact: true })
-    .setInputFiles("supabase/demo/photos/ronde-fumee.webp");
-  await visitor.locator('form input[type="tel"]').fill("+12025550133");
-  await visitor.getByRole("button", { name: "Envoyer ma demande" }).click();
-  await expect(visitor.locator(".success strong")).toBeVisible();
-  const refPhoto = await visitor.locator(".success strong").innerText();
-  await page.goto("/dashboard/demandes/" + refPhoto + "/");
-  const url = await page
-    .getByRole("link", { name: "Ouvrir la photo privée" })
-    .getAttribute("href");
-  expect((await page.request.get(url)).status()).toBe(200);
-  expect((await visitor.request.get(base + url)).status()).toBe(401);
+  await expect(visitor.locator('input[type=file],input[type=tel]')).toHaveCount(0);
+  const beforeChat=ok(await service.from('inquiries').select('id'));
+  await visitor.context().route('https://wa.me/**',r=>r.fulfill({status:200,body:'Intercepted'}));
+  const popup=visitor.waitForEvent('popup');await visitor.locator('[data-whatsapp-pilot] .productRequestAction').click();await(await popup).close();
+  expect(ok(await service.from('inquiries').select('id'))).toEqual(beforeChat);
+  // Historical private media permissions are exercised by access.test.mjs.
   const model = ok(
     await service.from("models").select("*").eq("slug", slug).single(),
   );

@@ -1,4 +1,4 @@
-import { submitCatalogue } from "../catalogue-request.mjs";
+import { historicalCatalogue } from "../catalogue-request.mjs";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { api, base, loginAs, ok, service } from "../local.mjs";
@@ -56,7 +56,7 @@ test("Ronde fumée · diamètre 85, guide, confirmation et devis anglais", async
   await page.reload();
   await expect(page.locator(".measureGrid input").first()).toHaveValue("85");
   await expect(amount).toContainText(/2\D?900.*3\D?500.*MAD/);
-  const reference = await submitCatalogue({id:fixtures.models[0].id,dims:{diametre:85,hauteur:40},finish:fixtures.models[0].config.finish,duo:false},{note,language:"en"});
+  const reference = await historicalCatalogue({id:fixtures.models[0].id,dims:{diametre:85,hauteur:40},finish:fixtures.models[0].config.finish,duo:false},{note,language:"en"});
   await switchTo(page, "ar", "/ar/tawilat-qahwa/" + slug + "/");
   await expect(page.locator(".productRequestAction")).toHaveAttribute("href", /wa.me/);
   const rows = ok(

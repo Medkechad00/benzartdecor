@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { post } from "@/lib/web";
+import { Problem, failure, type Failure } from "./dashboard/Problem";
 import type { Settings } from "@/lib/db";
 export function Login() {
   const [mfa, set] = useState(false),
@@ -40,7 +41,7 @@ export function Login() {
             setUri(r.uri || "");
           }
         } catch (err) {
-          fail((err as Error).message);
+          fail(failure(err).message);
         } finally {
           lock(false);
         }
@@ -99,26 +100,31 @@ export function Login() {
         </>
       )}
       {error && (
-        <p id="desk-login-error" role="alert" className="error">
+        <p id="desk-login-error" role="alert" className="deskProblem">
           {error}
         </p>
       )}
       <button className="btn yellow" disabled={busy}>
         {busy ? "Vérification…" : mfa ? "Vérifier le code" : "Continuer"}
-        <ArrowRight size={18} aria-hidden="true" />
       </button>
     </motion.form>
   </>;
 }
 export function Logout() {
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(false), [failed, setFailed] = useState(false);
   useEffect(() => { setReady(true); }, []);
-  return (
+  return (<>
     <button
       className="quiet"
       disabled={!ready}
       onClick={async () => {
-        await post("deconnexion", {});
+        setFailed(false);
+        try {
+          await post("deconnexion", {});
+        } catch {
+          setFailed(true);
+          return;
+        }
         document.documentElement.dataset.atelierOffline = 'true';
         if (typeof BroadcastChannel !== 'undefined') { const channel=new BroadcastChannel('benzart-atelier-session'); channel.postMessage('logout'); channel.close(); }
         location.replace("/dashboard/connexion/");
@@ -126,7 +132,8 @@ export function Logout() {
     >
       <LogOut size={19} aria-hidden="true" /> Déconnexion
     </button>
-  );
+    {failed && <p role="alert" className="atelierHint deskLogoutFailed">La déconnexion a échoué : la session est encore ouverte. Réessayez.</p>}
+  </>  );
 }
 export function Transition({
   id,
@@ -141,11 +148,11 @@ export function Transition({
 }) {
   const router = useRouter();
   const [busy, set] = useState(false),
-    [error, fail] = useState("");
+    [error, fail] = useState<Failure>();
   if (!["devis", "nouvelle"].includes(status)) return null;
   return (
     <div className="stack">
-      <div className="inlineLinks">
+      <div className="deskActions">
         {(status === "nouvelle"
           ? [
               ["sans_suite", "Classer sans suite"],
@@ -161,12 +168,12 @@ export function Transition({
             key={s}
             onClick={async () => {
               set(true);
-              fail("");
+              fail(undefined);
               try {
                 await post("admin/statut", { id, version, status: s });
                 router.refresh();
               } catch (e) {
-                fail((e as Error).message);
+                fail(failure(e));
               } finally {
                 set(false);
               }
@@ -176,17 +183,17 @@ export function Transition({
           </button>
         ))}
       </div>
-      {error && <p role="alert">{error}</p>}
+      <Problem value={error} />
     </div>
   );
 }
 export function Contacts({ settings: s }: { settings: Settings }) {
   const router = useRouter(),
-    [notice, setNotice] = useState<{ message: string; error?: boolean }>(),
+    [notice, setNotice] = useState<{ message?: string; error?: Failure }>(),
     [busy, setBusy] = useState(false);
   return (
     <form
-      className="formstack narrow"
+      className="formstack"
       aria-busy={busy}
       onSubmit={async (e) => {
         e.preventDefault();
@@ -199,7 +206,7 @@ export function Contacts({ settings: s }: { settings: Settings }) {
           setNotice({ message: "Coordonnées enregistrées." });
           router.refresh();
         } catch (e) {
-          setNotice({ message: (e as Error).message, error: true });
+          setNotice({ error: failure(e) });
         } finally {
           setBusy(false);
         }
@@ -227,7 +234,8 @@ export function Contacts({ settings: s }: { settings: Settings }) {
         <input name="pinterest" type="url" defaultValue={s.pinterest || ""} />
       </label>
       <button className="btn yellow" disabled={busy}>{busy ? "Enregistrement…" : "Enregistrer les coordonnées"}</button>
-      {notice && <p role={notice.error ? "alert" : "status"}>{notice.message}</p>}
+      <Problem value={notice?.error} />
+      {notice?.message && <p role="status" className="deskDone">{notice.message}</p>}
     </form>
   );
 }
@@ -289,24 +297,31 @@ export function Manual({ phone, whatsappPilot = false }: { phone: string; whatsa
 
 export function ContactDate({ id, version }: { id: string; version: number }) {
   const r = useRouter(),
-    [msg, set] = useState("");
+    [msg, set] = useState(""), [error, fail] = useState<Failure>(), [busy, lock] = useState(false);
   return (
-    <div>
+    <div className="deskContactDate">
       <button
         className="quiet"
+        disabled={busy}
         onClick={async () => {
+          if (busy) return;
+          lock(true);
+          fail(undefined);
           try {
             await post("admin/echange", { id, version });
             set("Date du dernier échange enregistrée.");
             r.refresh();
           } catch (e) {
-            set((e as Error).message);
+            fail(failure(e));
+          } finally {
+            lock(false);
           }
         }}
       >
         Consigner un échange avec le client aujourd’hui
       </button>
-      <p role="status">{msg}</p>
+      <p role="status" className="atelierHint">{msg}</p>
+      <Problem value={error} />
     </div>
   );
 }

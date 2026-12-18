@@ -99,7 +99,7 @@ export function RankedModels({ slot, label, models, ids, version, automatic, una
         </ol>
       </>}
       <div className="deskActions">
-        <button className="btn dark">{isHome ? "Enregistrer la sélection" : "Enregistrer l’ordre"}</button>
+        <button className="btn yellow">{isHome ? "Enregistrer la sélection" : "Enregistrer l’ordre"}</button>
         {!isHome && !auto && <button type="button" className="quiet" onClick={() => save.persist(nullOrder, () => {
           setAuto(true); setSelection(models.map((model) => model.id));
         })}>Rétablir l’ordre automatique</button>}
@@ -142,7 +142,7 @@ export function CollectionPhoto({ slot, label, models, preference, visible }: {
         </select>
       </label>
       {chosen && <div className="displayPhoto"><WorkshopPhoto path={chosen.image.path} alt={chosen.image.alt} publicPhoto /></div>}
-      <button className="btn dark">Enregistrer la photo</button>
+      <button className="btn yellow">Enregistrer la photo</button>
     </fieldset>
     <Notice result={save.result} />
   </form>;

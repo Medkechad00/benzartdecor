@@ -1,0 +1,269 @@
+/* Benzart Atelier, part 1: tokens, type, controls and shell.
+   Everything is scoped to .workshopDesk. Public previews (.deskPreview) and the
+   printable quote (.quotePaper) keep their own typography. */
+
+@font-face {
+  font-family: AtelierArabic;
+  src: url("/type/ibm-plex-sans-arabic-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: AtelierArabic;
+  src: url("/type/ibm-plex-sans-arabic-semibold.woff2") format("woff2");
+  font-weight: 600 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+/* ---------- Tokens and base ---------- */
+.workshopDesk {
+  --desk-paper: var(--wash, #f5f5f0);
+  --desk-surface: #fff;
+  --desk-sunken: #fafaf7;
+  --desk-tint: #e9e9e2;
+  --desk-ink: var(--ink, #20211d);
+  --desk-muted: #5a5c54;
+  --desk-line: #e4e4dd;
+  --desk-control: #8d8f86;
+  --desk-yellow: var(--yellow, #f5d340);
+  --desk-yellow-strong: #ebc82f;
+  --desk-gold: #725700;
+  --desk-danger: #94352c;
+  --desk-danger-wash: #fcf3f1;
+  --desk-danger-line: #ecd0ca;
+  --desk-ok: #2d4d32;
+  --desk-ok-wash: #edf3ea;
+  --desk-radius: 12px;
+  --desk-radius-control: 10px;
+  --desk-radius-inner: 8px;
+  --desk-pad: 16px;
+  --desk-control-height: 40px;
+  --desk-ease: cubic-bezier(.2, .8, .2, 1);
+  --desk-bar: 0px;
+  min-height: 100svh;
+  background: var(--desk-paper);
+  color: var(--desk-ink);
+  font: 400 15px/1.45 AtelierArabic, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  accent-color: var(--desk-gold);
+  caret-color: var(--desk-gold);
+}
+.workshopDesk ::selection { background: #f9e88f; color: var(--desk-ink); }
+html:has(.workshopDesk) { background: #f5f5f0; scroll-padding-block: 20px 28px; }
+
+.workshopDesk :is(h1, h2, h3, h4, legend):where(:not(.deskPreview *, .quotePaper *)) {
+  margin: 0; font-family: inherit; font-weight: 600; letter-spacing: normal; overflow-wrap: anywhere; text-wrap: pretty;
+}
+.workshopDesk h1:where(:not(.deskPreview *)) { font-size: 28px; line-height: 1.2; letter-spacing: -.012em; }
+.workshopDesk h2:where(:not(.deskPreview *, .quotePaper *)) { font-size: 17px; line-height: 1.3; }
+.workshopDesk h3:where(:not(.deskPreview *, .quotePaper *)) { font-size: 15px; line-height: 1.35; }
+.workshopDesk :is(p, dd, li, small):where(:not(.deskPreview *)) { overflow-wrap: anywhere; }
+.workshopDesk p:where(:not(.deskPreview *, .quotePaper *)) { margin: 0; max-width: 70ch; color: inherit; }
+.workshopDesk :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--desk-gold); outline-offset: 2px;
+}
+.workshopDesk .deskScreenReader {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.workshopDesk :is(.atelierHint, .deskMuted) { font-size: 13px; line-height: 1.45; color: var(--desk-muted); }
+.workshopDesk .deskLate, .workshopDesk .deskLate * { color: var(--desk-danger); }
+
+/* ---------- Buttons and links ---------- */
+.workshopDesk .btn:where(:not(.deskPreview *)) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--desk-control-height); padding: 8px 14px; border: 1px solid transparent; border-radius: var(--desk-radius-control);
+  clip-path: none; transform: none; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none;
+  white-space: normal; overflow-wrap: anywhere; cursor: pointer;
+  transition: background-color .16s var(--desk-ease), border-color .16s var(--desk-ease), opacity .16s;
+}
+.workshopDesk .btn:where(:not(.deskPreview *)):is(:hover, :active) { transform: none; filter: none; }
+.workshopDesk .btn.yellow:where(:not(.deskPreview *)) { background: var(--desk-yellow); color: #1c1b14; }
+.workshopDesk .btn.yellow:where(:not(.deskPreview *)):is(:hover, :active):not(:disabled) { background: var(--desk-yellow-strong); }
+.workshopDesk .btn:is(.light, .dark):where(:not(.deskPreview *)) { background: var(--desk-surface); color: var(--desk-ink); border-color: var(--desk-control); }
+.workshopDesk .btn:is(.light, .dark):where(:not(.deskPreview *)):is(:hover, :active):not(:disabled) { background: var(--desk-tint); }
+.workshopDesk .btn:where(:not(.deskPreview *)):disabled { opacity: .5; cursor: not-allowed; }
+.workshopDesk [aria-busy="true"] .btn:disabled { cursor: progress; }
+.workshopDesk :is(.quiet, .textlink):where(:not(.deskPreview *)) {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--desk-control-height); padding: 0; border: 0; color: inherit;
+  font-size: 15px; line-height: 1.3; text-align: start;
+  text-decoration: underline; text-decoration-color: var(--desk-control); text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+.workshopDesk .textlink:where(:not(.deskPreview *)) { font-weight: 600; }
+.workshopDesk :is(.quiet, .textlink):where(:not(.deskPreview *)):hover { text-decoration-color: currentColor; }
+
+/* ---------- Fields ---------- */
+.workshopDesk :is(input, select, textarea):where(:not(.deskPreview *)):not([type="checkbox"], [type="radio"]) {
+  width: 100%; min-width: 0; max-width: 100%; min-height: var(--desk-control-height); padding: 8px 12px;
+  border: 1px solid var(--desk-control); border-radius: var(--desk-radius-control); background-color: var(--desk-surface); color: inherit;
+  font-family: inherit; font-size: 16px; font-weight: 400; line-height: 1.35;
+  transition: border-color .16s var(--desk-ease), background-color .16s;
+}
+.workshopDesk :is(input, select, textarea):where(:not(.deskPreview *)):hover:not(:disabled) { border-color: var(--desk-ink); }
+.workshopDesk :is(input, select, textarea):where(:not(.deskPreview *)):not([type="checkbox"], [type="radio"]):focus-visible { outline-offset: 0; }
+.workshopDesk :is(input, select, textarea):where(:not(.deskPreview *)):not([type="checkbox"], [type="radio"]):is(:disabled, [readonly]) { background-color: var(--desk-sunken); color: var(--desk-muted); border-color: var(--desk-line); opacity: 1; }
+.workshopDesk :is(input, textarea)::placeholder { color: #6d6f66; opacity: 1; }
+.workshopDesk :is(input, select, textarea):where(:not(.deskPreview *)):not([type="checkbox"], [type="radio"]):is(:user-invalid, [aria-invalid="true"]) { border-color: var(--desk-danger); background-color: var(--desk-danger-wash); }
+.workshopDesk select:where(:not(.deskPreview *)):not([multiple], [type]) {
+  appearance: none; padding-inline-end: 34px; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235a5c54' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+}
+.workshopDesk textarea:where(:not(.deskPreview *)):not([type]) { display: block; min-height: 92px; max-height: 60svh; resize: vertical; field-sizing: content; line-height: 1.45; }
+.workshopDesk input:where(:not(.deskPreview *))[type="file"]:not([type="checkbox"]) { padding: 6px; font-size: 14px; }
+.workshopDesk input[type="file"]::file-selector-button {
+  margin-inline-end: 10px; min-height: 30px; padding: 4px 10px; border: 1px solid var(--desk-control); border-radius: var(--desk-radius-inner);
+  background: var(--desk-surface); color: inherit; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.workshopDesk :is(input[type="checkbox"], input[type="radio"]):where(:not(.deskPreview *)) { width: 20px; height: 20px; min-height: 20px; margin: 0; flex: none; }
+.workshopDesk label:where(:not(.deskPreview *)) { min-width: 0; color: var(--desk-ink); font-size: 14px; font-weight: 600; line-height: 1.35; }
+.workshopDesk label small { color: var(--desk-muted); font-size: 13px; font-weight: 400; }
+.workshopDesk fieldset:where(:not(.deskPreview *)) { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.workshopDesk :is(.formstack, .stack):where(:not(.deskPreview *)) { display: grid; gap: 16px; max-width: 100%; align-content: start; }
+.workshopDesk :is(.formstack, .stack) > *:where(:not(.deskPreview *)) { min-width: 0; }
+.workshopDesk .formstack .btn:where(:not(.deskPreview *)) { justify-self: start; }
+.workshopDesk .formstack label:where(:not(.deskPreview *)):not(.check, .atelierCheck, .deskConsent) { display: grid; gap: 6px; align-content: start; }
+.workshopDesk .atelierFields, .workshopDesk .measureGrid:where(:not(.deskPreview *)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; align-items: start; }
+.workshopDesk :is(.atelierCheck, .deskConsent, .check):where(:not(.deskPreview *)) {
+  display: flex !important; align-items: flex-start; gap: 10px !important; min-height: 44px; padding-block: 11px; font-size: 15px; font-weight: 400; cursor: pointer;
+}
+.workshopDesk .deskActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.workshopDesk .inlineLinks:where(:not(.deskPreview *)) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; }
+
+/* One message style for every recoverable problem. */
+.workshopDesk :is(.error, [role="alert"]):where(:not(.deskPreview *)):not(:empty) {
+  max-width: none; padding: 10px 14px; border: 1px solid var(--desk-danger-line); border-radius: var(--desk-radius-control);
+  background: var(--desk-danger-wash); color: var(--desk-danger); font-size: 14px; line-height: 1.45;
+}
+.workshopDesk [role="alert"]:where(:not(.deskPreview *)) :is(a, button):not(.btn) { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.workshopDesk .deskProblem { display: grid; gap: 10px; justify-items: start; }
+.workshopDesk .deskNote { max-width: none; padding: 10px 14px; border-radius: var(--desk-radius-control); background: var(--desk-paper); font-size: 14px; }
+.workshopDesk .deskDone { display: inline-flex; align-items: center; gap: 6px; color: var(--desk-ok); font-size: 14px; font-weight: 600; }
+
+/* ---------- Shell ---------- */
+.workshopDesk .deskShell { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100svh; }
+.workshopDesk .deskRail {
+  position: sticky; inset-block-start: 0; height: 100svh; overflow: auto; display: flex; flex-direction: column; gap: 18px;
+  padding: 22px 12px 14px; border-inline-end: 1px solid var(--desk-line);
+}
+.workshopDesk .deskRailBrand { padding-inline: 10px; }
+.workshopDesk .atelierBrand {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 700 18px/1 BenzartWeb, system-ui, sans-serif; white-space: nowrap; text-decoration: none;
+}
+.workshopDesk .atelierBrand img { width: 34px; height: auto; object-fit: contain; }
+.workshopDesk .deskNav { display: grid; gap: 2px; }
+.workshopDesk .deskNav hr { width: calc(100% - 20px); margin: 10px; border: 0; border-top: 1px solid var(--desk-line); }
+.workshopDesk .deskUtility { display: grid; gap: 2px; color: var(--desk-muted); }
+.workshopDesk .deskRail .deskUtility { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--desk-line); }
+.workshopDesk :is(.deskNav, .deskUtility, .deskMoreContent nav) :is(a, button) {
+  display: flex; align-items: center; gap: 11px; width: 100%; min-height: 40px; padding: 8px 10px; border-radius: var(--desk-radius-inner);
+  font-family: inherit; font-size: 15px; font-weight: 400; line-height: 1.2; text-align: start; text-decoration: none; color: inherit;
+  transition: background-color .16s var(--desk-ease);
+}
+.workshopDesk .deskRail :is(a, button):not(.atelierBrand):hover { background: #efefe9; color: var(--desk-ink); }
+.workshopDesk :is(.deskNav, .deskMoreContent nav) a[aria-current] { background: var(--desk-tint); font-weight: 600; }
+.workshopDesk :is(.deskNav, .deskMoreContent nav) a[aria-current] svg { color: var(--desk-gold); }
+.workshopDesk :is(.deskMobileHeader, .deskBottomNav, .deskMoreDialog) { display: none; }
+.workshopDesk .adminContent { width: 100%; min-width: 0; max-width: 1192px; margin-inline: auto; padding: 28px 32px 56px; }
+
+/* ---------- Headings and toolbar ---------- */
+.workshopDesk .deskBack {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin: -8px 0 4px -5px; padding-inline-end: 8px; border-radius: var(--desk-radius-inner);
+  color: var(--desk-muted); font-size: 15px; font-weight: 400; text-decoration: none;
+}
+.workshopDesk .deskBack:hover { color: var(--desk-ink); text-decoration: underline; text-underline-offset: 3px; }
+.workshopDesk .deskHeading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; min-height: 40px; margin: 0 0 20px; }
+.workshopDesk .deskHeading > div:first-child { flex: 1 1 260px; min-width: 0; }
+.workshopDesk .deskHeading p { margin-top: 4px; color: var(--desk-muted); }
+.workshopDesk .atelierRecordTitle { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.workshopDesk .deskRecordLine { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 6px; color: var(--desk-muted); font-size: 14px; }
+.workshopDesk .deskRecordLine > * { min-width: 0; overflow-wrap: anywhere; }
+
+.workshopDesk .deskToolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 20px; }
+.workshopDesk .deskSearch { position: relative; display: block; flex: 1 1 280px; }
+.workshopDesk .deskSearch svg { position: absolute; inset-block-start: 50%; inset-inline-start: 12px; transform: translateY(-50%); color: var(--desk-muted); pointer-events: none; }
+.workshopDesk .deskSearch input[type="search"]:not([hidden]) { padding-inline-start: 38px; }
+.workshopDesk .deskFilterGroup { display: contents; }
+.workshopDesk .btn.deskFilterToggle { display: none; }
+.workshopDesk .deskFilterFields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.workshopDesk .deskFilterFields label { display: block; }
+.workshopDesk :is(.deskFilterFields, .deskInline) select:not([multiple], [type]) { width: auto; max-width: 240px; }
+.workshopDesk .deskToday::first-letter { text-transform: uppercase; }
+
+/* ---------- Tablet and phone shell ---------- */
+@media (max-width: 1023px) {
+  .workshopDesk { --desk-control-height: 44px; --desk-bar: calc(57px + env(safe-area-inset-bottom, 0px)); }
+  html:has(.workshopDesk .deskShell) { scroll-padding-block: 16px calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .workshopDesk .deskShell { display: block; padding-bottom: var(--desk-bar); }
+  .workshopDesk .deskRail { display: none; }
+  .workshopDesk .deskMobileHeader {
+    display: flex; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1px solid var(--desk-line);
+    padding: env(safe-area-inset-top, 0px) max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px));
+  }
+  .workshopDesk .deskBottomNav {
+    position: fixed; inset: auto 0 0; z-index: 12; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: var(--desk-bar);
+    padding: 4px max(8px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(8px, env(safe-area-inset-left, 0px));
+    border-top: 1px solid var(--desk-line); background: var(--desk-surface);
+  }
+  .workshopDesk .deskBottomNav :is(a, button) {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; height: 48px; min-height: 48px; padding: 0;
+    border-radius: var(--desk-radius-inner); color: var(--desk-muted); font-family: inherit; font-size: 11px; font-weight: 400; line-height: 1.1; text-decoration: none;
+  }
+  .workshopDesk .deskBottomNav [aria-current] { color: var(--desk-ink); font-weight: 600; }
+  .workshopDesk .deskBottomNav [aria-current] svg { color: var(--desk-gold); }
+  .workshopDesk .deskBottomNav :focus-visible { outline-offset: -3px; }
+  .workshopDesk .deskMoreDialog[open] {
+    display: block; position: fixed; inset: auto 0 0; width: min(100%, 560px); max-width: none; max-height: calc(100dvh - 24px); margin: 0 auto; padding: 0;
+    overflow: auto; overscroll-behavior: contain; border: 0; border-radius: 16px 16px 0 0; background: var(--desk-paper); color: var(--desk-ink);
+  }
+  .workshopDesk .deskMoreDialog::backdrop { background: rgb(32 33 29 / .45); }
+  .workshopDesk .deskMoreContent { display: grid; gap: 12px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .workshopDesk .deskMoreContent header { display: flex; align-items: center; justify-content: space-between; padding-inline-start: 4px; }
+  .workshopDesk .deskMoreContent :is(nav, .deskUtility) { display: grid; gap: 0; border: 1px solid var(--desk-line); border-radius: var(--desk-radius); background: var(--desk-surface); overflow: clip; }
+  .workshopDesk .deskMoreContent :is(nav, .deskUtility) :is(a, button) { min-height: 48px; padding-inline: 14px; border-radius: 0; }
+  .workshopDesk .deskMoreContent :is(nav, .deskUtility) > * + * { border-top: 1px solid var(--desk-line); }
+  .workshopDesk .deskMoreContent :focus-visible { outline-offset: -2px; }
+  .workshopDesk .deskIconButton { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--desk-tint); }
+  .workshopDesk .adminContent { padding: 20px max(20px, env(safe-area-inset-right, 0px)) 32px max(20px, env(safe-area-inset-left, 0px)); }
+  .workshopDesk .deskBack { min-height: 44px; }
+}
+@media (max-width: 760px) {
+  .workshopDesk .btn.deskFilterToggle { display: inline-flex; flex: 1 1 0; }
+  .workshopDesk .deskToolbar > .btn { flex: 1 1 0; }
+  .workshopDesk .deskSearch { flex: 1 1 100%; }
+  .workshopDesk .deskInline { flex: 1 1 0; }
+  .workshopDesk .deskInline select:not([multiple], [type]) { width: 100%; max-width: none; }
+  .workshopDesk .deskFilterFields { display: grid; flex: 1 1 100%; }
+  .workshopDesk .deskFilterGroup[data-expanded="false"] .deskFilterFields { display: none; }
+  .workshopDesk .deskFilterFields select:not([multiple], [type]) { width: 100%; max-width: none; }
+}
+@media (max-width: 560px) {
+  .workshopDesk { --desk-pad: 14px; }
+  .workshopDesk h1:where(:not(.deskPreview *)) { font-size: 25px; }
+  .workshopDesk .adminContent { padding: 16px 16px 28px; }
+  .workshopDesk .deskMobileHeader { padding-inline: 16px; }
+  .workshopDesk .deskHeading > div:first-child { flex-basis: 100%; }
+  .workshopDesk .deskHeading > :is(.btn, .deskActions, form), .workshopDesk .deskHeading > form .btn { width: 100%; }
+  .workshopDesk .deskHeading > .deskActions > .btn { flex: 1 1 auto; }
+  .workshopDesk .formstack > .btn.yellow { width: 100%; }
+}
+@media (max-width: 430px) {
+  .workshopDesk .atelierFields, .workshopDesk .measureGrid:where(:not(.deskPreview *)) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workshopDesk *, .workshopDesk *::before, .workshopDesk *::after { scroll-behavior: auto; transition-duration: .01ms; animation: none; }
+}
+
+/* Private PWA has no offline records or persistent data cache. */
+.atelierOffline { display: none; }
+html[data-atelier-offline="true"] .workshopDesk { display: none !important; }
+html[data-atelier-offline="true"] .atelierOffline {
+  display: grid; align-content: center; justify-items: start; gap: 12px; min-height: 100svh; max-width: 480px; margin-inline: auto; padding: 24px;
+  color: #20211d; font: 400 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html[data-atelier-offline="true"] { background: #f5f5f0; }
+html[data-atelier-offline="true"] body { background: #f5f5f0; }
+.atelierOffline h1 { font: 600 25px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.atelierOffline a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 10px; background: #f5d340; font-weight: 600; }
+.atelierOffline a:focus-visible { outline: 2px solid #725700; outline-offset: 2px; }

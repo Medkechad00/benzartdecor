@@ -3,7 +3,7 @@ import { z } from "zod";
 import { staff } from "@/lib/dashboard";
 import { blankGuide, guideContentSchema } from "@/lib/guide-content";
 import { languages, languageNames } from "@/lib/languages";
-import { DeskTitle } from "@/components/dashboard/Workshop";
+import { BackLink, DeskTitle } from "@/components/dashboard/Workshop";
 import { GuideEditor } from "../editor";
 import "../guides.css";
 
@@ -25,7 +25,7 @@ export default async function Page({ params, searchParams }: Props) {
   const row = translations.data.find((translation) => translation.language === language);
   const draft = row ? guideContentSchema.parse(row.draft) : blankGuide;
   return <>
-    <a className="deskBack" href="/dashboard/guides/">← Retour aux guides</a>
+    <BackLink href="/dashboard/guides/">Retour aux guides</BackLink>
     <DeskTitle title={row ? draft.title || "Guide sans titre" : "Nouvelle traduction"} language={row && draft.title ? language : undefined} />
     <nav aria-label="Traductions du guide" className="deskEditorNav guideTabs">
       {languages.map((lang) => <a key={lang} lang={lang} href={`?lang=${lang}`} aria-current={lang === language ? "page" : undefined}>{languageNames[lang]}</a>)}

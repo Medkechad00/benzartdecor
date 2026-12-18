@@ -1,6 +1,6 @@
 import { staff } from "@/lib/dashboard";
-import { DeskStatus, DeskTitle, EmptyDesk } from "@/components/dashboard/Workshop";
-import { ArrowRight, Plus } from "lucide-react";
+import { Chevron, DeskStatus, DeskTitle, EmptyDesk } from "@/components/dashboard/Workshop";
+import { Plus } from "lucide-react";
 import { WorkshopPhoto } from "@/components/dashboard/WorkshopPhoto";
 export default async function Page() {
   const { client } = await staff();
@@ -14,30 +14,16 @@ export default async function Page() {
       <DeskTitle title="Témoignages" action={<a className="btn yellow" href="/dashboard/temoignages/nouveau/">
           <Plus size={18} aria-hidden="true" /> Créer un brouillon
         </a>} />
-      {data.length ? (
-        <div className="deskPanel deskStoryList">
-          {data.map((s) => (
-              <a
-                className="adminRow"
-                href={"/dashboard/temoignages/" + s.id + "/"}
-                key={s.id}
-              >
-                <div className="deskStoryImage"><WorkshopPhoto lazy
-                  src={s.photos[0] && "/api/admin/temoignage-photo/?id=" + s.id + "&photo=" + s.photos[0]} /></div>
-                <div className="deskStoryExcerpt"><strong>{s.model_name || "Modèle à choisir"}</strong>
-                  {s.original && <p dir="auto">{s.original.slice(0, 120)}{s.original.length > 120 ? "…" : ""}</p>}
-                </div>
-                <div className="deskStoryState"><DeskStatus model status={s.published ? "publie" : "brouillon"} />
-                  <p>{s.consent ? "Accord enregistré" : "Accord à confirmer"} · {s.photos.length}/3 photos</p>
-                </div>
-                <ArrowRight size={18} aria-hidden="true" />
-              </a>
-            ),
-          )}
-        </div>
-      ) : (
-        <EmptyDesk><strong>Aucun témoignage enregistré</strong><p>Créez un brouillon pour préparer le premier récit.</p></EmptyDesk>
-      )}
+      <div className="atelierGroup">
+        {data.length ? <ul className="deskRows deskStoryRow">{data.map((s) => <li key={s.id}>
+          <a className="deskRow" href={"/dashboard/temoignages/" + s.id + "/"}>
+            <span className="deskStoryImage"><WorkshopPhoto lazy src={s.photos[0] && "/api/admin/temoignage-photo/?id=" + s.id + "&photo=" + s.photos[0]} /></span>
+            <span className="deskRowMain"><strong dir="auto">{s.model_name || "Modèle à choisir"}</strong>{s.original && <span dir="auto" className="deskClamp">{s.original}</span>}</span>
+            <span className="deskRowSide"><DeskStatus model status={s.published ? "publie" : "brouillon"} /><span className="atelierHint">{s.consent ? "Accord enregistré" : "Accord à confirmer"} · {s.photos.length}/3 photos</span></span>
+            <Chevron />
+          </a>
+        </li>)}</ul> : <EmptyDesk large title="Aucun témoignage enregistré">Créez un brouillon pour préparer le premier récit.</EmptyDesk>}
+      </div>
     </>
   );
 }

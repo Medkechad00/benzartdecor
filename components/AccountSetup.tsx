@@ -36,13 +36,14 @@ export function AccountSetup() {
           name="password"
           autoComplete="new-password"
           minLength={12}
-          aria-describedby={error ? "desk-activation-error" : undefined}
+          aria-describedby={error ? "desk-activation-error" : "desk-activation-hint"}
           aria-invalid={error ? true : undefined}
           required
         />
       </label>
+      <p className="atelierHint" id="desk-activation-hint">12 caractères au minimum. La double authentification se configure à la première connexion.</p>
       <button className="btn yellow" disabled={busy}>{busy ? "Enregistrement…" : "Enregistrer le mot de passe"}</button>
-      {error && <p id="desk-activation-error" role="alert">{error}</p>}
+      {error && <p id="desk-activation-error" role="alert" className="deskProblem">{error}</p>}
     </form>
   );
 }

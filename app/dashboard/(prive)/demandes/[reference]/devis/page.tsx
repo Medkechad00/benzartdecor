@@ -12,6 +12,8 @@ import {
 import { PrintableQuote } from "@/components/PrintableQuote";
 import { PrintQuoteButton, QuoteEditor } from "./editor";
 import { phase } from "@/lib/flow-trace";
+import { BackLink, StatusTag } from "@/components/dashboard/Workshop";
+import { dayText, stampDay } from "@/lib/desk-format";
 
 const quoteFields = (row: {
   detail: string;
@@ -53,7 +55,7 @@ export default async function Page({
     (!/^[1-9][0-9]*$/.test(filters.version!) || selected > 2147483647)
   )
     notFound();
-  const [history, archived, draft, contacts, terms] = await phase(
+  const [history, archived, draft, contacts, terms, dispatches, acceptance] = await phase(
     "quote.reads",
     () =>
       Promise.all([
@@ -79,10 +81,12 @@ export default async function Page({
               .maybeSingle(),
         selected !== null ? null : settings(),
         selected !== null ? null : orderConditions(),
+        client.from("quote_dispatches").select("quote_number,sent_on").eq("inquiry_id", inquiry.id).order("recorded_at", { ascending: false }),
+        client.from("quote_acceptances").select("quote_number,accepted_on").eq("inquiry_id", inquiry.id).maybeSingle(),
       ]),
   );
-  if (history.error || archived?.error || draft?.error)
-    throw history.error || archived?.error || draft?.error;
+  const unavailable = history.error || archived?.error || draft?.error || dispatches.error || acceptance.error;
+  if (unavailable) throw unavailable;
   if (selected !== null && !archived?.data) notFound();
 
   const dossier = "/dashboard/demandes/" + reference + "/";
@@ -94,67 +98,55 @@ export default async function Page({
   const versionHref = draftHref + (query.size ? "&" : "?") + "version=";
   const next = (history.data[0]?.number ?? 0) + 1;
   const version = archived?.data;
+  const accepted = acceptance.data;
+  const sentOn = (number: number) => dispatches.data!.find((s) => s.quote_number === number)?.sent_on;
+  const details = inquiry.project_details && typeof inquiry.project_details === "object" && !Array.isArray(inquiry.project_details) ? inquiry.project_details : {};
+  const customer = String(details.display_name || details.project_label || inquiry.snapshot.model || "");
+  const paper = version && quotePaperSchema.parse(version.paper);
 
-  return (
-    <>
-      <div className="quoteControls quoteNavigation">
-        <a className="deskBack" href={dossier + suffix}>
-          ← Retour au dossier
-        </a>
-        <h1>
-          <span>
-            {version
-              ? "Devis finalisé · V" + version.number
-              : "Préparer le devis PDF"}
-          </span>
-        </h1>
-        {version ? (
-          <>
-            <p>
-              Version du {dateLabel(version.finalized_at)}. Finaliser ou
-              imprimer ne consigne aucun envoi. Après transmission au client,
-              consignez l’envoi de cette version depuis le dossier.
-            </p>
-            <div className="deskActions">
-              <PrintQuoteButton />
-              <a className="btn light" href={draftHref}>
-                Ouvrir le brouillon
-              </a>
-            </div>
-          </>
-        ) : (
-          <p>
-            Enregistrez les conditions convenues dans le brouillon. Finalisez
-            une version pour l’imprimer et la retrouver plus tard.
-          </p>
-        )}
-        {history.data.length > 0 && (
-          <nav className="quoteHistory" aria-label="Versions finalisées">
-            {history.data.map(({ number, finalized_at }) => (
-              <a
-                key={number}
-                className="textlink"
-                href={versionHref + number}
-                aria-current={number === selected ? "page" : undefined}
-              >
-                V{number} · {dateLabel(finalized_at)}
-              </a>
-            ))}
-          </nav>
-        )}
-      </div>
+  return <>
+    <div className="deskQuoteChrome">
+      <BackLink href={dossier + suffix}>Retour au dossier</BackLink>
+      <header className="deskHeading">
+        <div>
+          <h1>{version ? "Devis V" + version.number : "Brouillon du devis"}</h1>
+          <div className="deskRecordLine">{customer && <bdi>{customer}</bdi>}<span>{reference}</span></div>
+        </div>
+      </header>
+      {history.data!.length > 0 && <nav className="quoteHistory" aria-label="Versions finalisées">
+        {history.data!.map(({ number, finalized_at }) => {
+          const state = accepted?.quote_number === number ? ["accepte", "Acceptée"] : sentOn(number) ? ["envoye", "Envoyée"] : ["finalise", "Finalisée"];
+          return <a key={number} href={versionHref + number} aria-current={number === selected ? "page" : undefined}>
+            <strong>V{number}</strong><StatusTag state={state[0]}>{state[1]}</StatusTag><span className="atelierHint">{stampDay(finalized_at)}</span>
+          </a>;
+        })}
+      </nav>}
+      {version && <section className="atelierCard deskVersionBanner" aria-label={"État de la V" + version.number}>
+        <div>
+          <div className="deskVersionHead">
+            <StatusTag state="finalise">Finalisée le {stampDay(version.finalized_at)}</StatusTag>
+            {sentOn(version.number) && <StatusTag state="envoye">Envoyée le {dayText(sentOn(version.number)!)}</StatusTag>}
+            {accepted?.quote_number === version.number && <StatusTag state="accepte">Acceptée le {dayText(accepted.accepted_on)}</StatusTag>}
+          </div>
+          <p className="deskMuted">{accepted && accepted.quote_number !== version.number
+            ? `La V${accepted.quote_number} reste la version acceptée par le client. Cette V${version.number} ne modifie ni l’accord ni la commande.`
+            : sentOn(version.number) ? "Cette version est figée. Pour changer les conditions, finalisez une nouvelle version depuis le brouillon."
+            : "Imprimer ne consigne aucun envoi. Après l’avoir transmise au client, consignez l’envoi dans le dossier."}</p>
+        </div>
+        <div className="deskActions">
+          <PrintQuoteButton />
+          <a className="btn light" href={draftHref}>Ouvrir le brouillon</a>
+        </div>
+      </section>}
+      {!version && accepted && <p className="deskNote deskNoteOutline deskNoteGap">Le client a accepté la V{accepted.quote_number}. Finaliser une V{next} ne modifie ni cet accord ni la commande.</p>}
+    </div>
       {version ? (
-        (() => {
-          const paper = quotePaperSchema.parse(version.paper);
-          return (
-            <PrintableQuote
-              paper={paper}
-              fields={quoteFields(version)}
-              date={dateLabel(version.finalized_at, paper.lang)}
-              version={version.number}
-            />
-          );
-        })()
+        <PrintableQuote
+          paper={paper!}
+          fields={quoteFields(version)}
+          date={dateLabel(version.finalized_at, paper!.lang)}
+          version={version.number}
+        />
       ) : (
         <QuoteEditor
           key={reference}
@@ -188,6 +180,5 @@ export default async function Page({
           versionHref={versionHref}
         />
       )}
-    </>
-  );
+  </>;
 }

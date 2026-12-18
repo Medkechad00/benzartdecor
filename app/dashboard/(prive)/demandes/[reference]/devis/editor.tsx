@@ -10,6 +10,9 @@ import {
   type QuoteFields,
   type QuotePaper,
 } from "@/lib/quote";
+import { mad } from "@/lib/desk-format";
+import { Problem, type Failure } from "@/components/dashboard/Problem";
+import { Printer } from "lucide-react";
 import { saveQuote } from "./actions";
 
 const amountText = (cents: number | null) =>
@@ -53,10 +56,7 @@ export function QuoteEditor({
     ),
   }));
   const [saved, setSaved] = useState({ form, revision, finalized });
-  const [problem, setProblem] = useState<{
-    error: string;
-    conflict?: boolean;
-  }>();
+  const [problem, setProblem] = useState<Failure & { conflict?: boolean }>();
   const [pending, start] = useTransition();
   useEffect(() => {
     setReady(true);
@@ -105,10 +105,13 @@ export function QuoteEditor({
       en: "Fixed deposit",
       ar: "عربون بمبلغ ثابت",
     }[paper.lang];
-  const money = (cents: number | null) =>
-    cents === null
-      ? "À renseigner"
-      : new Intl.NumberFormat("fr-MA").format(cents / 100) + " MAD";
+  const money = (cents: number | null) => cents === null || Number.isNaN(cents) ? "À renseigner" : mad(cents);
+  const missing = [
+    !form.detail.trim() && "la désignation",
+    totals.tableCents === null && "le prix de la table",
+    totals.deliveryCents === null && "les frais de livraison",
+    !form.schedule.trim() && "la destination et le délai",
+  ].filter(Boolean);
 
   function persist(finalize: boolean) {
     setProblem(undefined);
@@ -122,7 +125,7 @@ export function QuoteEditor({
           deposit: depositTerms,
         });
         if ("error" in result && result.error) {
-          setProblem(result);
+          setProblem({ message: result.error, conflict: "conflict" in result && !!result.conflict, status: "conflict" in result && result.conflict ? 409 : undefined });
           return;
         }
         if (!("revision" in result) || result.revision === undefined) return;
@@ -147,7 +150,7 @@ export function QuoteEditor({
           });
         }
       } catch {
-        setProblem({ error: "Le devis n’a pas été enregistré. Réessayez." });
+        setProblem({ message: "Connexion interrompue : le devis n’a pas été enregistré. Votre saisie est conservée, réessayez." });
       }
     });
   }
@@ -174,6 +177,7 @@ export function QuoteEditor({
                 Désignation et précisions
                 <textarea
                   rows={3}
+                  dir="auto"
                   maxLength={480}
                   value={form.detail}
                   onChange={(event) =>
@@ -181,7 +185,7 @@ export function QuoteEditor({
                   }
                 />
               </label>
-              <div className="measureGrid">
+              <div className="atelierFields">
                 <label>
                   Prix convenu de la table (MAD)
                   <input
@@ -219,13 +223,14 @@ export function QuoteEditor({
                 Destination et délai convenus
                 <input
                   maxLength={240}
+                  dir="auto"
                   value={form.schedule}
                   onChange={(event) =>
                     setForm({ ...form, schedule: event.target.value })
                   }
                 />
               </label>
-              <div className="measureGrid">
+              <div className="atelierFields">
                 <label>
                   Mode d’acompte
                   <select
@@ -258,7 +263,11 @@ export function QuoteEditor({
                   />
                 </label>
               </div>
-              <p role="status" className="quoteSaveStatus">
+              <Problem value={problem} onReload={() => location.reload()} />
+              {!problem && missing.length > 0 && <p className="atelierHint">Pour finaliser, il manque {missing.join(", ")}.</p>}
+              {!problem && !missing.length && balance !== null && balance < 0 && <p className="atelierHint deskLate">L’acompte dépasse le total : corrigez-le pour finaliser.</p>}
+              <div className="deskFormFoot">
+              <p role="status" className="quoteSaveStatus" data-dirty={dirty && !pending}>
                 {pending
                   ? "Enregistrement…"
                   : dirty
@@ -267,10 +276,9 @@ export function QuoteEditor({
                       ? "Enregistré"
                       : "Aucun brouillon enregistré"}
               </p>
-              {problem && <p role="alert">{problem.error}</p>}
               <div className="deskActions">
                 <button
-                  className="btn dark"
+                  className="btn light"
                   disabled={!dirty || problem?.conflict}
                 >
                   Enregistrer le brouillon
@@ -289,15 +297,16 @@ export function QuoteEditor({
                   Finaliser V{next}
                 </button>
               </div>
+              </div>
             </fieldset>
           </form>
         </div>
         <section
-          className="deskPanel deskCaseSection deskQuoteSummary"
+          className="atelierCard deskQuoteSummary"
           aria-labelledby="devis-montants"
         >
           <h2 id="devis-montants">Récapitulatif</h2>
-          <dl className="deskFacts" aria-live="polite">
+          <dl className="atelierFacts deskGap" aria-live="polite">
             <div>
               <dt>Table</dt>
               <dd>{money(totals.tableCents)}</dd>
@@ -345,7 +354,7 @@ export function PrintQuoteButton() {
       disabled={!ready}
       onClick={() => window.print()}
     >
-      Imprimer ou enregistrer en PDF
+      <Printer size={17} aria-hidden="true" /> Imprimer ou enregistrer en PDF
     </button>
   );
 }

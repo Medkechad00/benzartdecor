@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { staff } from "@/lib/dashboard";
 import { ModelEditor } from "@/components/ModelEditor";
 import type { Model } from "@/lib/domain";
-import { DeskStatus, DeskTitle } from "@/components/dashboard/Workshop";
+import { BackLink, DeskStatus, DeskTitle } from "@/components/dashboard/Workshop";
 import { ArrowUpRight } from "lucide-react";
 import { review } from "@/lib/db";
 import { previewFixturesEnabled } from "@/lib/publication";
@@ -43,7 +43,7 @@ export default async function Page({
   if (!initial) notFound();
   return (
     <>
-      <a className="deskBack" href="/dashboard/catalogue/">← Retour au catalogue</a>
+      <BackLink href="/dashboard/catalogue/">Retour au catalogue</BackLink>
       <DeskTitle title={id === "nouveau" ? "Nouveau modèle" : initial.name} action={<div className="deskActions">
         <DeskStatus status={initial.status} model />
         {id !== "nouveau" && <a className="btn light" href={`/dashboard/catalogue/${id}/apercu/`}>Ouvrir l’aperçu privé <ArrowUpRight size={17} aria-hidden="true" /></a>}

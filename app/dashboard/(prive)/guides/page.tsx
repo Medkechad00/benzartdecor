@@ -30,9 +30,11 @@ export default async function Page() {
   return <>
     <DeskTitle title="Guides" action={<form action={createGuide}><button className="btn yellow"><Plus size={18} aria-hidden="true" /> Créer un guide</button></form>} />
     <div className="guideDesk">
-      <section className="deskPanel guideList" aria-labelledby="guide-index-heading">
-        <div className="deskPanelHead"><div><h2 id="guide-index-heading">Index des guides</h2><p>Le rang le plus bas apparaît en premier.</p></div></div>
-        {rows.length === 0 && <EmptyDesk>Créez un guide pour commencer.</EmptyDesk>}
+      <section className="atelierSection guideList" aria-labelledby="guide-index-heading">
+        <h2 id="guide-index-heading">Index des guides</h2>
+        <p>Le rang le plus bas apparaît en premier.</p>
+        <div className="atelierGroup">
+        {rows.length === 0 && <EmptyDesk large title="Aucun guide">Créez un guide pour commencer.</EmptyDesk>}
         <ol>
           {rows.map((row) => {
             const locations = slots.filter(([key]) => placement.data[key] === row.id).map(([, text]) => text);
@@ -54,11 +56,12 @@ export default async function Page() {
             </li>;
           })}
         </ol>
+        </div>
       </section>
-      <section className="deskPanel deskCaseSection guidePlacement" aria-labelledby="guide-placement-heading">
+      <section className="atelierSection guidePlacement" aria-labelledby="guide-placement-heading">
         <h2 id="guide-placement-heading">Emplacements publics</h2>
         <p>Chaque emplacement affiche le guide dans les langues où il est publié.</p>
-        <GuidePlacements placement={placement.data} options={rows.map(({ id, title }) => ({ id, title }))} />
+        <div className="atelierCard"><GuidePlacements placement={placement.data} options={rows.map(({ id, title }) => ({ id, title }))} /></div>
       </section>
     </div>
   </>;

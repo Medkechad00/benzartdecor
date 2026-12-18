@@ -1,7 +1,6 @@
 import { staff } from "@/lib/dashboard";
 import { Contacts } from "@/components/AdminActions";
-import { DeskTitle } from "@/components/dashboard/Workshop";
-import { ArrowRight, MessageCircleQuestionMark } from "lucide-react";
+import { Chevron, DeskTitle } from "@/components/dashboard/Workshop";
 export default async function Page() {
   const { client } = await staff();
   const r = await client.from("site_settings").select("*").eq("id", 1).single();
@@ -10,15 +9,15 @@ export default async function Page() {
     <>
       <DeskTitle title="Réglages" />
       <div className="deskSettingsGrid">
-        <section className="deskPanel deskCaseSection" aria-labelledby="coordonnees-atelier">
+        <section className="atelierSection" aria-labelledby="coordonnees-atelier">
           <h2 id="coordonnees-atelier">Coordonnées de l’atelier</h2>
-          <Contacts settings={r.data} />
+          <div className="atelierCard"><Contacts settings={r.data} /></div>
         </section>
-        <section className="deskPanel deskCaseSection deskSettingsLink" aria-labelledby="reglages-commande">
-          <MessageCircleQuestionMark size={24} aria-hidden="true" />
+        <section className="atelierSection" aria-labelledby="reglages-commande">
           <h2 id="reglages-commande">Commande et livraison</h2>
-          <p>Gérez les questions du site et les conditions reprises sur les devis.</p>
-          <a className="btn light" href="/dashboard/reglages/commande/">FAQ et conditions de commande <ArrowRight size={17} aria-hidden="true" /></a>
+          <div className="atelierGroup"><ul className="deskRows"><li><a className="deskRow" href="/dashboard/reglages/commande/">
+            <span className="deskRowMain"><strong>FAQ et conditions de commande</strong><span>Questions du site, délai, acompte et frais repris sur les devis</span></span><span /><Chevron />
+          </a></li></ul></div>
         </section>
       </div>
     </>

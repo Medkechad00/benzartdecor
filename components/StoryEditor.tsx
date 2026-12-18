@@ -151,7 +151,6 @@ export function StoryEditor({
         void save(false);
       }}
     >
-      <p>{s.published ? "Publié" : "Brouillon"}</p>
       <fieldset disabled={busy}>
         <legend>La table et le témoignage</legend>
         <label>
@@ -313,18 +312,18 @@ export function StoryEditor({
         que le client autorise la publication de son texte et de ces photos.
       </label>
       {error && (
-        <p role="alert" className="error">
-          {error}{" "}
+        <div role="alert" className="deskProblem">
+          <p>{error}</p>
           {conflict && (
             <button type="button" onClick={() => location.reload()}>
               Recharger le témoignage
             </button>
           )}
-        </p>
+        </div>
       )}
-      {status && <p role="status">{status}</p>}
-      <div className="inlineLinks">
-        <button disabled={busy} className="btn dark">
+      {status && <p role="status" className="deskDone">{status}</p>}
+      <div className="deskActions">
+        <button disabled={busy} className="btn light">
           {s.published ? "Repasser en brouillon" : "Enregistrer le brouillon"}
         </button>
         <button

@@ -30,7 +30,7 @@ export function WorkshopNav({ brand, logout }: { brand: ReactNode; logout: React
   const reduced = useReducedMotion();
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 761px)");
+    const desktop = window.matchMedia("(min-width: 1024px)");
     const closeOnDesktop = () => { if (desktop.matches) panel.current?.close(); };
     desktop.addEventListener("change", closeOnDesktop);
     return () => desktop.removeEventListener("change", closeOnDesktop);
@@ -50,12 +50,11 @@ export function WorkshopNav({ brand, logout }: { brand: ReactNode; logout: React
   return <>
     <aside className="deskRail">
       <div className="deskRailBrand">{brand}</div>
-      <nav className="deskNav" aria-label="Espace atelier">{links.slice(0,3).map(link)}<details><summary>Plus</summary>{links.slice(3).map(link)}</details></nav>
+      <nav className="deskNav" aria-label="Espace atelier">{links.slice(0, 3).map(link)}<hr />{links.slice(3).map(link)}</nav>
       {utilities}
     </aside>
     <header className="deskMobileHeader">
       {brand}
-      <span>Espace atelier</span>
     </header>
     <nav className="deskBottomNav" aria-label="Espace atelier">
       {links.slice(0, 3).map(link)}
@@ -74,7 +73,7 @@ export function WorkshopNav({ brand, logout }: { brand: ReactNode; logout: React
         initial={reduced ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }} transition={{ duration: .18, ease: "easeOut" }}>
         <header>
-          <h2 id="desk-more-title">Espace atelier</h2>
+          <h2 id="desk-more-title">Plus</h2>
           <button type="button" className="deskIconButton" aria-label="Fermer le menu"
             onClick={() => panel.current?.close()} autoFocus><X size={22} aria-hidden="true" /></button>
         </header>

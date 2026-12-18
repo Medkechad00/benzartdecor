@@ -7,6 +7,7 @@ import { catalog, live } from "@/lib/db";
 import { languages, type Language } from "@/lib/languages";
 import { orderConditions } from "@/lib/order-content-data";
 import { conditionText } from "@/lib/order-content";
+import { BackLink } from "@/components/dashboard/Workshop";
 
 export const metadata = { title: "Aperçu privé du modèle", robots: { index: false, follow: false } };
 
@@ -30,7 +31,7 @@ export default async function Page({
   return (
     <>
       <div className="deskPreviewHead">
-        <a className="deskBack" href={"/dashboard/catalogue/" + id + "/"}>← Modifier le modèle</a>
+        <BackLink href={"/dashboard/catalogue/" + id + "/"}>Modifier le modèle</BackLink>
         <p>Aperçu privé · version {m.version}</p>
       </div>
       <nav className="deskEditorNav modelPreviewLanguages" aria-label="Langue de l’aperçu">

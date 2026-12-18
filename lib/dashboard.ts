@@ -10,14 +10,7 @@ export const staff = cache(async () => {
     throw e;
   }
 });
-const deskDate = new Intl.DateTimeFormat("fr-MA", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Africa/Casablanca",
-  });
-export function date(s: string) {
-  return deskDate.format(new Date(s));
-}
+export { stampText as date } from "./desk-format";
 
 export const sources = ["google", "instagram", "direct", "autre", "inconnue"];
 // Keep name punctuation such as “Samira — recette”; exclude filter delimiters.

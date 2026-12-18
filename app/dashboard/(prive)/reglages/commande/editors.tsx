@@ -42,7 +42,7 @@ function useSave(initial: number) {
 
 function Languages({ lang, change }: LanguageControl) {
   return <div className="orderLanguage" role="group" aria-label="Langue d’édition">
-    {languages.map((locale) => <button key={locale} type="button" className="btn light"
+    {languages.map((locale) => <button key={locale} type="button"
       lang={locale} aria-pressed={locale === lang} onClick={() => change(locale)}>{languageNames[locale]}</button>)}
   </div>;
 }
@@ -82,7 +82,7 @@ export function FaqEditor({ initial, version }: { initial: FaqDocument; version:
   return <form onSubmit={(event) => { event.preventDefault(); save.persist({ slot: "faq", payload: document }); }}>
     <fieldset className="orderSettingsFields" disabled={save.pending}>
       <div className="orderSettingsGrid">
-        <section className="deskPanel deskCaseSection formstack" aria-labelledby="edit-question">
+        <section className="atelierCard formstack" aria-labelledby="edit-question">
           <h2 id="edit-question">Questions et traductions</h2>
           <div className="deskActions orderQuestionPick">
             <label>Question à modifier<select value={current} onChange={(event) => setCurrent(event.target.value)}>
@@ -128,7 +128,7 @@ export function FaqEditor({ initial, version }: { initial: FaqDocument; version:
             </div>}
             <fieldset className="orderSettingsPlacements">
               <legend>Utilisé sur</legend>
-              {faqGroups.map((area) => <label key={area}>
+              {faqGroups.map((area) => <label key={area} className="check">
                 <input type="checkbox" checked={document.groups[area].includes(entry.id)} onChange={(event) => {
                   const list = document.groups[area];
                   setGroupOrder(area, event.target.checked ? [...list, entry.id] : list.filter((id) => id !== entry.id));
@@ -137,7 +137,7 @@ export function FaqEditor({ initial, version }: { initial: FaqDocument; version:
             </fieldset>
           </>}
         </section>
-        <section className="deskPanel deskCaseSection formstack" aria-labelledby="order-faq">
+        <section className="atelierCard formstack" aria-labelledby="order-faq">
           <h2 id="order-faq">Ordre dans les groupes</h2>
           <label>Groupe à classer<select value={group} onChange={(event) => {
             const next = faqGroups.find((area) => area === event.target.value);
@@ -161,9 +161,9 @@ export function FaqEditor({ initial, version }: { initial: FaqDocument; version:
           </ol>
         </section>
       </div>
-      <button className="btn dark">Enregistrer la FAQ</button>
+      <button className="btn yellow">Enregistrer la FAQ</button>
     </fieldset>
-    {save.notice && <p role={save.notice.error ? "alert" : "status"}>{save.notice.text}</p>}
+    {save.notice && <p className={save.notice.error ? "deskProblem orderNotice" : "deskDone orderNotice"} role={save.notice.error ? "alert" : "status"}>{save.notice.text}</p>}
   </form>;
 }
 
@@ -184,7 +184,7 @@ export function ConditionsEditor({ initial, version, usage }: {
   return <form onSubmit={(event) => { event.preventDefault(); save.persist({ slot: "conditions", payload: conditions }); }}>
     <fieldset className="orderSettingsFields" disabled={save.pending}>
       <Languages lang={lang} change={setLang} />
-      <section className="deskPanel deskCaseSection formstack orderFact" aria-labelledby="delivery-terms">
+      <section className="atelierCard formstack orderFact" aria-labelledby="delivery-terms">
         <div className="formstack">
           <h2 id="delivery-terms">Délai annoncé au Maroc</h2>
           <p>Délai habituel jusqu’à la réception de la table. La durée du transport seul et les délais internationaux se précisent au devis.</p>
@@ -194,7 +194,7 @@ export function ConditionsEditor({ initial, version, usage }: {
         </div>
         <aside><h3>Utilisé sur</h3><Uses placements={usage.moroccoTiming} /></aside>
       </section>
-      <section className="deskPanel deskCaseSection formstack orderFact" aria-labelledby="deposit-terms">
+      <section className="atelierCard formstack orderFact" aria-labelledby="deposit-terms">
         <div className="formstack">
           <h2 id="deposit-terms">Acompte</h2>
           {numberInput("depositPercent", "Taux d’acompte (%)", 99)}
@@ -203,7 +203,7 @@ export function ConditionsEditor({ initial, version, usage }: {
         </div>
         <aside><h3>Utilisé sur</h3><Uses placements={[...usage.depositRate, ...usage.balanceRate.filter((item) => !usage.depositRate.some((entry) => entry.label === item.label))]} /></aside>
       </section>
-      <section className="deskPanel deskCaseSection formstack orderFact" aria-labelledby="delivery-fees">
+      <section className="atelierCard formstack orderFact" aria-labelledby="delivery-fees">
         <div className="formstack">
           <h2 id="delivery-fees">Frais de livraison</h2>
           <p>L’estimation concerne le prix de la table. Le devis présente la livraison séparément.</p>
@@ -215,8 +215,8 @@ export function ConditionsEditor({ initial, version, usage }: {
           <p>Présentation des frais</p><Uses placements={usage.quoteFees} />
         </aside>
       </section>
-      <button className="btn dark">Enregistrer les conditions</button>
+      <button className="btn yellow">Enregistrer les conditions</button>
     </fieldset>
-    {save.notice && <p role={save.notice.error ? "alert" : "status"}>{save.notice.text}</p>}
+    {save.notice && <p className={save.notice.error ? "deskProblem orderNotice" : "deskDone orderNotice"} role={save.notice.error ? "alert" : "status"}>{save.notice.text}</p>}
   </form>;
 }

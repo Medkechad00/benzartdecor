@@ -1,9 +1,45 @@
+import { PackageCheck, Wallet } from "lucide-react";
 import type { bureauOrders } from "@/lib/atelier-orders";
-import { money } from "@/lib/atelier-finance";
-export function AtelierOrderQueues({data}:{data:Awaited<ReturnType<typeof bureauOrders>>}) {
- return <>{(['deliveries','balances'] as const).map(kind=>{
- const result=data[kind];
- return <section className="atelierSection" key={kind} aria-label={kind==='deliveries'?'Livraisons proches':'Soldes à encaisser'}><h2>{kind==='deliveries'?'Livraisons · 7 prochains jours':'Soldes à encaisser'}</h2><div className="atelierGroup">
- {result.error?<p className="atelierEmpty" role="alert">Chargement impossible. <a href="">Réessayer</a></p>:result.data?.length?<ul className="atelierDueList">{result.data.slice(0,50).map(o=><li key={o.id}><a href={'/dashboard/commandes/'+o.reference+'/'}><strong>{o.reference} · {o.inquiry_reference}</strong><span>{kind==='deliveries'?o.delivery_on:money(o.balance_cents!)}</span>{kind==='balances'&&<span className="atelierHint">{!o.balance_due_on?'Échéance à préciser':o.balance_due_on<data.today?'En retard depuis le '+o.balance_due_on:o.balance_due_on===data.today?'À encaisser aujourd’hui':'Échéance le '+o.balance_due_on}</span>}</a></li>)}</ul>:<p className="atelierEmpty">{kind==='deliveries'?'Aucune livraison planifiée dans les sept prochains jours.':'Aucun solde à encaisser pour ces critères.'}</p>}</div>{result.data&&result.data.length>50&&<a href="/dashboard/commandes/">Voir toutes les commandes →</a>}</section>;
- })}</>;
+import { money, productionStates } from "@/lib/atelier-finance";
+import { Chevron, DueDate, EmptyDesk, LoadProblem } from "./Workshop";
+
+type Orders = Awaited<ReturnType<typeof bureauOrders>>;
+export const queueCount = (rows?: unknown[] | null) => rows ? rows.length > 50 ? "50+" : String(rows.length) : "!";
+
+export function AtelierOrderQueues({ data }: { data: Orders }) {
+  return <>{(["deliveries", "balances"] as const).map((kind) => {
+    const result = data[kind], delivery = kind === "deliveries", Icon = delivery ? PackageCheck : Wallet;
+    const late = !delivery && result.data?.some((o) => o.balance_due_on && o.balance_due_on < data.today);
+    return <section className="atelierSection" key={kind} id={delivery ? "livraisons" : "soldes"} aria-label={delivery ? "Livraisons proches" : "Soldes à encaisser"}>
+      <div className="deskSectionHead">
+        <Icon size={18} aria-hidden="true" />
+        <h2>{delivery ? "Livraisons des 7 prochains jours" : "Soldes à encaisser"}</h2>
+        {!!result.data?.length && <span className="deskCount" data-late={late}>{queueCount(result.data)}</span>}
+      </div>
+      <div className="atelierGroup">
+        {result.error ? <LoadProblem>{delivery ? "Les livraisons" : "Les soldes"} n’ont pas pu être chargés.</LoadProblem>
+          : result.data?.length ? <ul className="deskRows">{result.data.slice(0, 50).map((o) => {
+            const details = o.project_details && typeof o.project_details === "object" && !Array.isArray(o.project_details) ? o.project_details : {};
+            return <li key={o.id}><a className="deskRow" href={"/dashboard/commandes/" + o.reference + "/"}>
+              <span className="deskRowMain">
+                <strong dir="auto">{String(details.display_name || o.phone || o.inquiry_reference)}</strong>
+                <span>{details.project_label ? <><bdi>{String(details.project_label)}</bdi> · </> : null}<span className="deskRef">{o.reference}</span></span>
+              </span>
+              <span className="deskRowSide">
+                {delivery ? <>
+                  <strong className="deskAmount"><DueDate on={o.delivery_on} today={data.today} /></strong>
+                  <span>{productionStates[o.state as keyof typeof productionStates]}</span>
+                </> : <>
+                  <span className="deskAmount">{money(o.balance_cents!)}</span>
+                  <DueDate on={o.balance_due_on} today={data.today} now="À encaisser aujourd’hui" ahead="Échéance le" unset="Échéance à préciser" />
+                </>}
+              </span>
+              <Chevron />
+            </a></li>;
+          })}</ul>
+          : <EmptyDesk>{delivery ? "Aucune livraison planifiée dans les sept prochains jours." : "Aucun solde à encaisser pour ces critères."}</EmptyDesk>}
+      </div>
+      {result.data && result.data.length > 50 && <div className="deskSectionFoot"><a className="textlink" href="/dashboard/commandes/">Voir toutes les commandes</a></div>}
+    </section>;
+  })}</>;
 }

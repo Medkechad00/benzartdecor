@@ -1,5 +1,5 @@
 import { staff } from "@/lib/dashboard";
-import { DeskTitle } from "@/components/dashboard/Workshop";
+import { BackLink, DeskTitle } from "@/components/dashboard/Workshop";
 import { conditionsSchema, conditionTokens, faqSchema, faqGroups, faqGroupUses, type FaqDocument } from "@/lib/order-content";
 import { guideContentSchema, guideUrl } from "@/lib/guide-content";
 import { languages, paths } from "@/lib/languages";
@@ -69,7 +69,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
   }
   const conditionsRow = record.data.find((row) => row.slot === "conditions")!;
   return <>
-    <a className="deskBack" href="/dashboard/reglages/">← Retour aux réglages</a>
+    <BackLink href="/dashboard/reglages/">Retour aux réglages</BackLink>
     <DeskTitle title="FAQ et conditions de commande" />
     <nav className="deskEditorNav orderSettingsNav" aria-label="Vues des réglages de commande">
       <a href={root} aria-current={!showConditions ? "page" : undefined}>FAQ</a>

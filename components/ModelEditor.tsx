@@ -602,9 +602,7 @@ export function ModelEditor({
         </select>
       </label>
       {err && (
-        <p className="error" role="alert">
-          {err}
-        </p>
+        <div className="deskProblem" role="alert"><p>{err}</p></div>
       )}
       <button className="btn yellow" disabled={busy}>
         {busy ? "Traitement en cours…" : "Enregistrer le modèle"}

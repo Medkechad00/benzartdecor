@@ -109,14 +109,14 @@ export function GuideEditor({ id, language, initial, draft, models }: {
     </nav>
     <form className="guideEditor" onSubmit={(event) => { event.preventDefault(); run("draft"); }}>
       <div className="guideEditorContent">
-        <section className="deskPanel deskCaseSection formstack" id="guide-identite">
+        <section className="atelierCard formstack" id="guide-identite">
           <h2>Identité · {languageNames[language]}</h2>
           <label>Titre<input {...text} value={content.title} maxLength={220} onChange={(event) => update({ title: event.target.value })} /></label>
           <label>Résumé de carte<textarea {...text} rows={2} value={content.summary} maxLength={500} onChange={(event) => update({ summary: event.target.value })} /></label>
           <label>Introduction<textarea {...text} rows={4} value={content.intro} onChange={(event) => update({ intro: event.target.value })} /></label>
           <label>Libellé dans le fil d’Ariane<input {...text} value={content.label} onChange={(event) => update({ label: event.target.value })} /></label>
         </section>
-        <section className="deskPanel deskCaseSection formstack" id="guide-visuels">
+        <section className="atelierCard formstack" id="guide-visuels">
           <h2>Photos</h2>
           <div className="guidePhotoGrid">
             <PhotoInput label="Photo de l’article" photo={content.photo} language={language} onChange={(photo) => update({ photo, ...(photo ? {} : { photoSectionId: undefined }) })} onBusy={photoBusy} fallback="La photo du modèle d’exemple peut illustrer l’article." />
@@ -137,7 +137,7 @@ export function GuideEditor({ id, language, initial, draft, models }: {
             </select>
           </label>
         </section>
-        <section className="deskPanel deskCaseSection formstack" id="guide-sections">
+        <section className="atelierCard formstack" id="guide-sections">
           <h2>Sections de l’article</h2>
           {content.sections.map((section, index) => {
             const edit = (patch: Partial<typeof section>) => update({
@@ -203,7 +203,7 @@ export function GuideEditor({ id, language, initial, draft, models }: {
             </fieldset>)}
           </fieldset>}
         </section>
-        <section className="deskPanel deskCaseSection formstack" id="guide-action">
+        <section className="atelierCard formstack" id="guide-action">
           <h2>Appel à l’action</h2>
           <label>Titre de fin<input {...text} value={content.next.title} onChange={(event) => update({ next: { ...content.next, title: event.target.value } })} /></label>
           <label>Texte de fin<textarea {...text} rows={3} value={content.next.text} onChange={(event) => update({ next: { ...content.next, text: event.target.value } })} /></label>
@@ -215,7 +215,7 @@ export function GuideEditor({ id, language, initial, draft, models }: {
             <label>Libellé de l’invitation<input {...text} value={content.invitation.action} onChange={(event) => update({ invitation: { intro: content.invitation!.intro, action: event.target.value } })} /></label>
           </fieldset>}
         </section>
-        <section className="deskPanel deskCaseSection formstack" id="guide-seo">
+        <section className="atelierCard formstack" id="guide-seo">
           <h2>URL et référencement</h2>
           <label>Slug<input dir="ltr" value={edition.slug} maxLength={90} readOnly={edition.locked}
             onChange={(event) => setEdition({ ...edition, slug: event.target.value })} /></label>
@@ -224,17 +224,17 @@ export function GuideEditor({ id, language, initial, draft, models }: {
           <label>Description SEO<textarea {...text} rows={3} value={content.meta} onChange={(event) => update({ meta: event.target.value })} /></label>
         </section>
       </div>
-      <aside className="deskPanel deskCaseSection guidePublish" id="guide-publication">
+      <aside className="atelierCard guidePublish" id="guide-publication">
         <h2>Publication</h2>
         <p><strong>{languageNames[language]}</strong> · {edition.published ? "Publié" : edition.locked ? "Retiré" : "Brouillon"}</p>
         {edition.published && <p>La version en ligne reste visible pendant l’édition du brouillon.</p>}
         <div className="guideButtons">
-          <button className="btn dark" disabled={pending || uploads > 0}>Enregistrer le brouillon</button>
+          <button className="btn light" disabled={pending || uploads > 0}>Enregistrer le brouillon</button>
           <button type="button" className="btn yellow" disabled={pending || uploads > 0} onClick={() => run("publish")}>Publier</button>
-          {edition.version > 0 && <a className="textlink" target="_blank" rel="noopener" href={`/dashboard/guides/${id}/apercu/${language}/`}>Ouvrir l’aperçu privé ↗</a>}
+          {edition.version > 0 && <a className="textlink" target="_blank" rel="noopener" href={`/dashboard/guides/${id}/apercu/${language}/`}>Ouvrir l’aperçu privé</a>}
           {edition.published && <button type="button" className="quiet" disabled={pending || uploads > 0} onClick={() => run("withdraw")}>Retirer la traduction</button>}
         </div>
-        <p role={notice.error ? "alert" : "status"}>{notice.error || notice.message || (pending ? "Enregistrement…" : "")}</p>
+        <p className={notice.error ? "deskProblem" : undefined} role={notice.error ? "alert" : "status"}>{notice.error || notice.message || (pending ? "Enregistrement…" : "")}</p>
       </aside>
     </form>
   </>;

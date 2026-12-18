@@ -1,6 +1,6 @@
 import { Document, metadata as shared } from "@/components/Document";
-import "./workshop.css";
-import "./atelier.css";
+import "./desk-base.css";
+import "./desk-screens.css";
 import { AtelierPwa } from "@/components/dashboard/AtelierPwa";
 export const dynamic = "force-dynamic";
 export const metadata = {

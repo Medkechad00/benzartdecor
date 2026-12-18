@@ -6,6 +6,7 @@ import { languages, languageNames } from "@/lib/languages";
 import { EditorialGuide } from "@/components/EditorialGuide";
 import { guideConditions } from "@/lib/guide-data";
 import { orderConditions } from "@/lib/order-content-data";
+import { BackLink } from "@/components/dashboard/Workshop";
 
 export const metadata = { title: "Aperçu privé du guide", robots: { index: false, follow: false } };
 
@@ -19,8 +20,10 @@ export default async function Page({ params }: { params: Promise<{ id: string; l
   if (!data) notFound();
   const kind = data.guides?.kind;
   return <>
-    <a className="deskBack" href={`/dashboard/guides/${id}/?lang=${lang}`}>← Retour à l’éditeur</a>
-    <p className="deskOverline">Aperçu privé · {languageNames[language]}</p>
+    <div className="deskPreviewHead">
+      <BackLink href={`/dashboard/guides/${id}/?lang=${lang}`}>Retour à l’éditeur</BackLink>
+      <p>Aperçu privé · {languageNames[language]}</p>
+    </div>
     <div className="deskPreview" lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
       <EditorialGuide lang={language} id={isLegacyGuide(kind) ? kind : null}
         page={guideConditions(guideContentSchema.parse(data.draft), language, await orderConditions())} preview />

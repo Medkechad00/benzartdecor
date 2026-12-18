@@ -3,17 +3,19 @@
   "version": "1.0.0",
   "private": true,
   "engines": {
-    "node": ">=22.12"
+    "node": "26.x"
   },
   "scripts": {
-    "dev": "next dev --hostname 127.0.0.1",
-    "build": "node scripts/prepare-vercel-fonts.mjs && next build",
-    "start": "next start",
+    "dev": "node scripts/check-runtime.mjs && next dev --hostname 127.0.0.1",
+    "build": "node scripts/check-runtime.mjs && node scripts/prepare-vercel-fonts.mjs && next build",
+    "start": "node scripts/check-runtime.mjs && next start",
     "typecheck": "tsc --noEmit",
     "db:types": "node scripts/generate-database-types.mjs",
     "local:setup": "node scripts/setup-local.mjs",
     "local:start": "supabase start -x realtime,imgproxy,studio,postgres-meta,edge-runtime,logflare,vector,supavisor",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "pretest": "node scripts/check-runtime.mjs",
+    "pretest:e2e": "node scripts/check-runtime.mjs",
     "test:e2e": "playwright test",
     "worker": "node scripts/worker.mjs",
     "local:access": "node scripts/access.mjs",

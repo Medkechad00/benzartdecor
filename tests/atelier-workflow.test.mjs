@@ -13,7 +13,8 @@ new Function(
 )(module.exports);
 const { businessDay } = module.exports;
 test("Business day uses Casablanca at midnight, including the Ramadan UTC offset", () => {
-  assert.equal(businessDay(new Date("2026-12-18T23:30:00Z")), "2026-12-19");
+  assert.equal(businessDay(new Date("2026-01-18T23:30:00Z")), "2026-01-19");
+  assert.equal(businessDay(new Date("2026-12-18T23:30:00Z")), "2026-12-18");
   assert.equal(businessDay(new Date("2026-03-01T23:30:00Z")), "2026-03-01");
 });
 test("Immutable quote terms, explicit version sends, follow-up concurrency, permissions and historical compatibility", async () => {

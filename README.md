@@ -6,7 +6,7 @@ Site public de l’atelier de Marrakech en français, anglais et arabe, avec esp
 
 ## Lancer la revue locale
 
-Prérequis testés sur Windows avec Node 24, npm, Docker Desktop (moteur Linux) et Chrome pour la recette navigateur. Depuis la racine du projet, démarrer Docker Desktop puis exécuter les commandes ci-dessous. La première ouverture de Supabase télécharge plusieurs images Docker.
+Prérequis testés sur Windows avec Node 26 à jour (`.nvmrc`), npm, Docker Desktop (moteur Linux) et Chrome pour la recette navigateur. Le contrôle de démarrage refuse les données de fuseau Casablanca périmées : Node 24 avec tzdata 2026b peut proposer le lendemain à partir de 23 h UTC, contrairement à PostgreSQL et aux données actuelles. La recette utilise Node 26.15.1 avec tzdata 2026e. Depuis la racine du projet, démarrer Docker Desktop puis exécuter les commandes ci-dessous. La première ouverture de Supabase télécharge plusieurs images Docker.
 
 ```powershell
 npm ci
@@ -32,7 +32,7 @@ npm run local:access -- mehdi
 
 Ouvrir [la connexion atelier](http://127.0.0.1:3000/dashboard/connexion/). La commande affiche l’adresse locale, le mot de passe généré et le code TOTP du compte choisi. Saisir le mot de passe, puis le code à six chiffres. Relancer la commande si le code change. La session de gestion expire avec le jeton Supabase. La révocation du membre prend effet au prochain accès privé.
 
-Les deux comptes nominatifs disposent des mêmes droits. Le compte `visiteur@example.test` sert aux tests de refus. Les mots de passe et les secrets TOTP de ces seuls comptes de démonstration restent dans `.local/access.json`. Ce dossier et `.env.local` sont exclus de Git. Le provisionnement local est rejouable et conserve les modèles déjà modifiés. Relancer `npm run local:setup` et redémarrer Next pour renouveler les jetons techniques locaux, valables 30 jours.
+Les deux comptes nominatifs disposent des mêmes droits atelier. Le compte Mohamed synthétique dispose en plus de la gestion d’équipe en local ; cette capacité n’est jamais accordée automatiquement en production. Le compte `visiteur@example.test` sert aux tests de refus. Les mots de passe et les secrets TOTP de ces seuls comptes de démonstration restent dans `.local/access.json`. Ce dossier et `.env.local` sont exclus de Git. Le provisionnement local est rejouable et conserve les modèles déjà modifiés. Relancer `npm run local:setup` et redémarrer Next pour renouveler les jetons techniques locaux, valables 30 jours.
 
 ## Essayer une commande
 

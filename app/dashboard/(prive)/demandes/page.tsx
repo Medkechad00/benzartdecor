@@ -1,7 +1,5 @@
 import { deskInquiries, sources, staff } from "@/lib/dashboard";
 import { statuses } from "@/lib/domain";
-import { PhoneSearch } from "@/components/PhoneSearch";
-import { recipeWhatsAppPilot } from "@/lib/recipe-whatsapp";
 import { DeskTitle, EmptyDesk, RequestList } from "@/components/dashboard/Workshop";
 import { DeskFilters } from "@/components/dashboard/DeskFilters";
 
@@ -15,8 +13,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     next.set("id", last.id);
   }
   return <>
-    <DeskTitle title="Demandes" />
+    <DeskTitle title="Demandes" action={<a className="btn yellow" href="/dashboard/demandes/nouvelle/">Nouvelle demande WhatsApp</a>} />
     <DeskFilters applied={params.has("statut") || params.has("source")}><form className="filters deskFilters">
+      <label>Téléphone, nom ou référence<input name="q" type="search" defaultValue={params.get('q')||''}/></label>
       <label>Statut<select name="statut" defaultValue={params.get("statut") ?? ""}>
         <option value="">Tous les statuts</option>
         {Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
@@ -32,6 +31,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       {rows.length ? <RequestList rows={rows} query={params.toString()} /> : <EmptyDesk><strong>Aucune demande pour cette recherche</strong><p>Modifiez le statut ou la source.</p></EmptyDesk>}
       {hasNext && <div className="deskPagination"><a className="textlink" href={`?${next}`}>Demandes suivantes →</a></div>}
     </section>
-    <div className="deskFindContact"><PhoneSearch whatsappPilot={recipeWhatsAppPilot()} /></div>
+    <p className="atelierHint">Recherchez un contact avant de créer un nouveau dossier depuis « Nouvelle demande WhatsApp ».</p>
   </>;
 }

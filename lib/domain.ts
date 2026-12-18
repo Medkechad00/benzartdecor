@@ -211,6 +211,7 @@ export const phoneSchema = z
       .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
       .replace(/[\s().-]/g, "")
       .replace(/^00/, "+")
+      .replace(/^\+2120(?=[5-7]\d{8}$)/, "+212")
       .replace(/^0(?=[5-7]\d{8}$)/, "+212"),
   )
   .pipe(

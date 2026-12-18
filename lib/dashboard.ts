@@ -1,6 +1,6 @@
 import { admin, Problem } from "./db";
 import { redirect } from "next/navigation";
-import { statuses } from "./domain";
+import { statuses, phoneSchema } from "./domain";
 import { cache } from "react";
 export const staff = cache(async () => {
   try {
@@ -22,9 +22,22 @@ export function date(s: string) {
 export const sources = ["google", "instagram", "direct", "autre", "inconnue"];
 
 export async function deskInquiries(client: Awaited<ReturnType<typeof staff>>["client"], filters: Record<string, string | undefined>) {
-  let query = client.from("inquiries").select("id,reference,status,created_at,snapshot")
+  let query = client.from("inquiries").select("id,reference,status,created_at,snapshot,project_details")
     .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(26);
   const params = new URLSearchParams();
+  if(filters.canal==='whatsapp')query=query.eq('channel','whatsapp').not('created_by','is',null);
+  const search = (filters.q||'').trim().slice(0,80);
+  if (search) {
+    params.set('q', search);
+    const phone = phoneSchema.safeParse(search);
+    if(phone.success) query=query.eq('phone',phone.data);
+    else {
+      const safe=search.replace(/[^\p{L}\p{N} +\-]/gu,'');
+      if(safe) query=query.or(`reference.ilike.%${safe}%,note.ilike.%${safe}%,project_details->>display_name.ilike.%${safe}%,project_details->>project_label.ilike.%${safe}%`);
+      else query=query.eq('reference','');
+    }
+  }
+  if(filters.responsable && /^[a-f0-9-]{36}$/i.test(filters.responsable)) {params.set('responsable',filters.responsable);query=query.eq('assigned_to',filters.responsable);}
   if (filters.statut && Object.hasOwn(statuses, filters.statut)) {
     params.set("statut", filters.statut);
     query = query.eq("status", filters.statut);

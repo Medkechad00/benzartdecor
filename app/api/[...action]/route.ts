@@ -1,4 +1,4 @@
-import { NextRequest, after } from "next/server";
+import { NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
@@ -8,9 +8,9 @@ import { storySchema, remainingPhotos } from "@/lib/client-stories";
 import { modelSchema, phoneSchema } from "@/lib/domain";
 import { json, fail, body, sameOrigin, noStore, quota } from "@/lib/http";
 import { quote, submit } from "@/lib/intake";
-import { sendAlerts } from "@/lib/maintenance";
 import { reserveUpload, finishUpload } from "@/lib/uploads";
 import { login, verify } from "@/lib/auth";
+import { createCaseInput } from "@/lib/atelier";
 type Ctx = { params: Promise<{ action: string[] }> };
 export async function POST(req: NextRequest, ctx: Ctx) {
   try {
@@ -58,12 +58,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         await quota(req, "estimation");
         return json(await quote(p));
       case "demande":
-        {
-          const result = await submit(req, p);
-          // Alerte immédiate ; le passage planifié reprend toute alerte non envoyée.
-          after(() => sendAlerts().catch((e) => console.error("benzart_alert_now", e)));
-          return json(result);
-        }
+        return json({ error: "Les nouvelles demandes se font sur WhatsApp." }, 410);
       case "admin/temoignage/photo/reserver":
         return json(
           await reserveUpload(
@@ -83,6 +78,14 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         return json(await finishUpload(req, p, a.startsWith("admin")));
     }
     const { client, user } = await admin();
+    if (a === "admin/dossier") {
+      const v = createCaseInput.parse(p);
+      const r = await client.rpc("create_whatsapp_case", { p_key: v.key, p_phone: v.phone, p_details: v.details, p_distinct: v.distinctProject });
+      if (r.error?.message.includes("distinct_project_required")) throw new Problem(409, "Un projet existe déjà. Relisez-le puis confirmez le projet distinct.");
+      if (r.error?.message.includes("inactive_assignee")) throw new Problem(400, "Ce responsable n’est plus disponible. Rechargez la liste.");
+      if (r.error) throw r.error;
+      return json({ reference: r.data });
+    }
     if (a === "admin/temoignage") {
       const story = storySchema.parse(p);
       const saved = await client.rpc("save_client_story", { p_story: story });
@@ -145,14 +148,17 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         .parse(p);
       const r = await client
         .from("inquiries")
-        .select("id,reference,status,snapshot,note")
+        .select("id,reference,status,snapshot,note,project_details")
         .eq("phone", phone)
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
         .range(offset, offset + 25);
       if (r.error) throw r.error;
+      const contact = await client.from("contacts").select("display_name").eq("phone_e164", phone).maybeSingle();
+      if (contact.error) throw contact.error;
       return json({
         phone,
+        contact: contact.data,
         rows: r.data.slice(0, 25),
         more: r.data.length > 25,
       });

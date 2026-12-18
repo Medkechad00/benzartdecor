@@ -24,7 +24,7 @@ export const projectCopy = {
     meta: "Présentez votre projet de table en noyer à notre atelier de Marrakech. Une idée, un croquis ou des dimensions approximatives suffisent pour commencer.",
     intro: "Vous avez une idée de plateau, des chaises à garder ou un coin de salon à aménager ? Montrez-nous la pièce ou envoyez un croquis. Nous pourrons discuter du format, de la finition et du piètement.",
     formTitle: "Présentez votre projet",
-    formIntro: "Laissez votre numéro WhatsApp. Ajoutez une photo ou les mesures dont vous disposez, si vous en avez.",
+    formIntro: "Préparez votre message, puis ouvrez WhatsApp. Vous pourrez y joindre une photo et échanger avec l’atelier avant de confirmer un devis.",
     prepareTitle: "Ce que vous pouvez déjà nous dire",
     prepare: [
       { title: "Le type de table et son usage", text: "Table à manger ou table basse, nombre de convives ou place devant le canapé." },
@@ -45,7 +45,7 @@ export const projectCopy = {
     meta: "Tell our Marrakech workshop about your custom walnut table. A rough idea, a sketch or approximate measurements is enough to get started.",
     intro: "Have a tabletop in mind, chairs you want to keep or a spot to fill by the sofa? Show us the room or send a sketch so we can talk through the size, finish and legs.",
     formTitle: "Tell us about your project",
-    formIntro: "Leave your WhatsApp number. If you have a photo or measurements, you can include them here.",
+    formIntro: "Prepare your message, then open WhatsApp. You can attach a photo there and discuss the project with the workshop before confirming a quote.",
     prepareTitle: "What to tell us now",
     prepare: [
       { title: "The table and how you’ll use it", text: "A dining table and how many people it should seat, or a coffee table and where it will sit by the sofa." },
@@ -66,7 +66,7 @@ export const projectCopy = {
     meta: "أرسل فكرة طاولتك من خشب الجوز إلى ورشتنا في مراكش. يمكنك البدء بفكرة أو رسم أو مقاسات تقريبية.",
     intro: "هل اخترت شكل السطح، أم لديك كراسٍ تودّ الاحتفاظ بها أو مساحة أمام الأريكة؟ أرسل صورة للمكان أو رسماً لنناقش معك المقاسات والتشطيب والأرجل.",
     formTitle: "أرسل فكرة مشروعك",
-    formIntro: "اترك رقم واتساب، وأرفق صورة أو بعض المقاسات إذا كانت متوفرة لديك.",
+    formIntro: "حضّر رسالتك ثم افتح واتساب. يمكنك إرفاق صورة هناك ومناقشة المشروع مع الورشة قبل تأكيد عرض السعر.",
     prepareTitle: "ما الذي يمكنك إرساله الآن؟",
     prepare: [
       { title: "نوع الطاولة واستخدامها", text: "هل تريد طاولة طعام وكم شخصاً ستستقبل؟ أم تبحث عن طاولة منخفضة أمام الأريكة؟" },

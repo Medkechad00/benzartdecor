@@ -5,12 +5,14 @@ import { usePathname } from "next/navigation";
 import {
   ArrowUpRight, BookOpenText, Ellipsis, Images, Inbox,
   LayoutDashboard, MessageSquareQuote, Settings, X,
+  Package,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 
 const links = [
   { label: "Bureau", href: "/dashboard/", Icon: LayoutDashboard },
   { label: "Demandes", href: "/dashboard/demandes/", Icon: Inbox },
+  { label: "Commandes", href: "/dashboard/commandes/", Icon: Package },
   { label: "Catalogue", href: "/dashboard/catalogue/", Icon: Images },
   { label: "Guides", href: "/dashboard/guides/", Icon: BookOpenText },
   { label: "Témoignages", href: "/dashboard/temoignages/", Icon: MessageSquareQuote },
@@ -48,7 +50,7 @@ export function WorkshopNav({ brand, logout }: { brand: ReactNode; logout: React
   return <>
     <aside className="deskRail">
       <div className="deskRailBrand">{brand}</div>
-      <nav className="deskNav" aria-label="Espace atelier">{links.map(link)}</nav>
+      <nav className="deskNav" aria-label="Espace atelier">{links.slice(0,3).map(link)}<details><summary>Plus</summary>{links.slice(3).map(link)}</details></nav>
       {utilities}
     </aside>
     <header className="deskMobileHeader">

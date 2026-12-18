@@ -7,6 +7,8 @@ import { DeskTitle, DeskStatus, RequestList, requestMeasurements } from "@/compo
 import { WorkshopPhoto } from "@/components/dashboard/WorkshopPhoto";
 import { offerCopy, startingOfferText } from "@/lib/starting-offer";
 import { namedRoundMeasurements } from "@/lib/words";
+import { caseDetails } from "@/lib/atelier";
+import { AtelierDossier } from "@/components/dashboard/AtelierDossier";
 
 export default async function Page({ params, searchParams }: {
   params: Promise<{ reference: string }>;
@@ -22,6 +24,16 @@ export default async function Page({ params, searchParams }: {
   if (result.error) throw result.error;
   if (!result.data) notFound();
   const q = result.data;
+  const details = caseDetails.safeParse(q.project_details);
+  if (details.success) {
+    const [people, siblings] = await Promise.all([
+      client.rpc("atelier_staff"),
+      client.from("inquiries").select("reference,status,note").eq("phone", q.phone).neq("id", q.id).order("created_at", { ascending: false }).limit(5),
+    ]);
+    if (people.error) throw people.error;
+    if (siblings.error) throw siblings.error;
+    return <AtelierDossier record={q} details={details.data} assignee={people.data?.find(p=>p.user_id===q.assigned_to)?.display_name||'Membre historique / inactif'} siblings={siblings.data}/>;
+  }
   const snapshot = q.snapshot;
   const model = q.model_id
     ? await client.from("models").select("config").eq("id", q.model_id).maybeSingle()

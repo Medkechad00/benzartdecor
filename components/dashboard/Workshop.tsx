@@ -46,16 +46,17 @@ export function EmptyDesk({ children }: { children: React.ReactNode }) {
   return <div className="deskEmpty"><ArrowDownRight size={26} aria-hidden="true" /><div>{children}</div></div>;
 }
 
-type RequestRow = { id: string; reference: string; status: string; created_at: string; snapshot: InquirySnapshot };
+type RequestRow = { id: string; reference: string; status: string; created_at: string; snapshot: InquirySnapshot; project_details?: unknown };
 
 export function RequestList({ rows, selected, query = "" }: { rows: RequestRow[]; selected?: string; query?: string }) {
   return <>
     <div className="deskRequestColumns" aria-hidden="true"><span>Demande</span><span>Dimensions</span><span>Statut</span><span>Date</span></div>
     <ul className="deskRequestList">{rows.map((row) => {
     const active = row.reference === selected;
+    const details = row.project_details && typeof row.project_details === 'object' ? row.project_details as Record<string,unknown> : {};
     return <li id={`demande-${row.reference}`} key={row.id}>
       <a href={`/dashboard/demandes/${row.reference}/${query ? `?${query}` : ""}`} aria-current={active ? "page" : undefined}>
-        <div className="deskRequestName"><strong>{row.snapshot.model || "Projet sur mesure"}</strong><small>{row.reference}</small></div>
+        <div className="deskRequestName"><strong>{String(details.display_name || details.project_label || row.snapshot.model || "Projet sur mesure")}</strong><small>{row.reference}{details.project_label ? ' · '+String(details.project_label) : ''}</small></div>
         <div className="deskRequestDimensions">{requestMeasurements(row.snapshot) || "Cotes à préciser"}</div>
         <DeskStatus status={row.status} />
         <time className="deskRequestDate" dateTime={row.created_at}>{date(row.created_at)}</time>

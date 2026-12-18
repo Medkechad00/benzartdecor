@@ -6,14 +6,14 @@ export type Database = {
           Tables: {
             "admin_members": {
                   Row: {
-                    "active": boolean,"user_id": string
+                    "active": boolean,"display_name": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"user_id": string
+                    "active"?: boolean,"display_name"?: string,"user_id": string
                   }
                   Update: {
-                    "active"?: boolean,"user_id"?: string
+                    "active"?: boolean,"display_name"?: string,"user_id"?: string
                   }
                   Relationships: [
 
@@ -69,6 +69,20 @@ isOneToOne: false
       referencedRelation: "published_catalogue_display"
       referencedColumns: ["photo_model_id"]
     }
+                  ]
+                },"contacts": {
+                  Row: {
+                    "created_at": string,"display_name": string,"id": string,"phone_e164": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"display_name"?: string,"id"?: string,"phone_e164": string
+                  }
+                  Update: {
+                    "created_at"?: string,"display_name"?: string,"id"?: string,"phone_e164"?: string
+                  }
+                  Relationships: [
+
                   ]
                 },"guide_placements": {
                   Row: {
@@ -174,17 +188,29 @@ isOneToOne: false
                   ]
                 },"inquiries": {
                   Row: {
-                    "channel": string,"created_at": string,"created_by": string | null,"deposit_received_at": string | null,"id": string,"landing_path": string,"language": string,"last_contact_at": string,"model_id": string | null,"note": string,"phone": string,"reference": string,"snapshot": NonNullable<Json>,"source": string,"status": string,"version": number
+                    "assigned_to": string | null,"channel": string,"contact_id": string | null,"created_at": string,"created_by": string | null,"deposit_received_at": string | null,"id": string,"landing_path": string,"language": string,"last_contact_at": string,"model_id": string | null,"note": string,"phone": string,"project_details": Json | null,"reference": string,"snapshot": NonNullable<Json>,"source": string,"status": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "channel": string,"created_at"?: string,"created_by"?: string | null,"deposit_received_at"?: string | null,"id"?: string,"landing_path": string,"language"?: string,"last_contact_at"?: string,"model_id"?: string | null,"note"?: string,"phone": string,"reference"?: string,"snapshot": NonNullable<Json>,"source": string,"status"?: string,"version"?: number
+                    "assigned_to"?: string | null,"channel": string,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deposit_received_at"?: string | null,"id"?: string,"landing_path": string,"language"?: string,"last_contact_at"?: string,"model_id"?: string | null,"note"?: string,"phone": string,"project_details"?: Json | null,"reference"?: string,"snapshot": NonNullable<Json>,"source": string,"status"?: string,"version"?: number
                   }
                   Update: {
-                    "channel"?: string,"created_at"?: string,"created_by"?: string | null,"deposit_received_at"?: string | null,"id"?: string,"landing_path"?: string,"language"?: string,"last_contact_at"?: string,"model_id"?: string | null,"note"?: string,"phone"?: string,"reference"?: string,"snapshot"?: NonNullable<Json>,"source"?: string,"status"?: string,"version"?: number
+                    "assigned_to"?: string | null,"channel"?: string,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deposit_received_at"?: string | null,"id"?: string,"landing_path"?: string,"language"?: string,"last_contact_at"?: string,"model_id"?: string | null,"note"?: string,"phone"?: string,"project_details"?: Json | null,"reference"?: string,"snapshot"?: NonNullable<Json>,"source"?: string,"status"?: string,"version"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "inquiries_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "admin_members"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "inquiries_contact_id_fkey"
+      columns: ["contact_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "inquiries_model_id_fkey"
       columns: ["model_id"]
 isOneToOne: false
@@ -381,6 +407,17 @@ isOneToOne: true
 "advance_inquiry":
 { Args: { "p_id": string,"p_status": string,"p_version": number }; Returns: undefined
                            },
+"atelier_staff":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "display_name": string,"user_id": string
+            }[]
+                           },
+"bz_catalogue_media_visibility":
+{ Args: { "p_path": string }; Returns: Json
+                           },
+"bz_public_build_snapshot":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "claim_alerts":
 { Args: { "p_batch": number }; Returns: {
               "attempt": number,"id": string,"lease": string,"reference": string
@@ -388,6 +425,9 @@ isOneToOne: true
                            },
 "collect_prospect_purges":
 { Args: Record<PropertyKey, never>; Returns: string[]
+                           },
+"create_whatsapp_case":
+{ Args: { "p_details": Json,"p_distinct"?: boolean,"p_key": string,"p_phone": string }; Returns: string
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -424,6 +464,9 @@ isOneToOne: true
 { Args: { "p_digest": string,"p_key": string }; Returns: string
                            },
 "submit_inquiry":
+{ Args: { "p_data": Json,"p_digest": string,"p_image": string,"p_key": string,"p_owner": string }; Returns: string
+                           },
+"submit_inquiry_legacy":
 { Args: { "p_data": Json,"p_digest": string,"p_image": string,"p_key": string,"p_owner": string }; Returns: string
                            },
 "take_quota":

@@ -23,7 +23,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const delivered = o.state === "livree", next = states[step + 1];
   const dossier = "/dashboard/demandes/" + snapshot.reference + "/";
   const owner = o.assigned_to ? people.data.find((s) => s.user_id === o.assigned_to)?.display_name ?? "membre inactif" : "non affectée";
-  const config = Object.entries(frozen.agreed_config || {}).filter((e): e is [string, string] => typeof e[1] === "string" && !!e[1]);
+  const config = Object.entries(frozen.agreed_config || {}).filter((e): e is [string, string] => typeof e[1] === "string" && !!e[1] && e[1] !== frozen.detail && e[1] !== frozen.schedule);
   return <>
     <BackLink href="/dashboard/commandes/">Commandes</BackLink>
     <header className="deskHeading">

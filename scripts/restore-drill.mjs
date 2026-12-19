@@ -89,9 +89,10 @@ sql(target.container, Buffer.concat([
 const counts = tables.map((table) => "select '" + table + "', count(*) from " + table).join(" union all ") + " order by 1;";
 assert.equal(sql(target.container, counts), sql(localContainer, counts), "Volumes PostgreSQL source et cible");
 const financialTables = ['quote_acceptances','orders','payments','deposit_confirmations','atelier_events'];
-for (const table of financialTables) {
+const staffTables = ['admin_members', 'staff_invitations', 'staff_management_events'];
+for (const table of [...financialTables, ...staffTables]) {
   const proof = `select md5(coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)::text)::text,'[]')) from public.${table} t;`;
-  assert.equal(sql(target.container, proof), sql(localContainer, proof), 'Contenu financier restauré : '+table);
+  assert.equal(sql(target.container, proof), sql(localContainer, proof), 'Contenu métier restauré : '+table);
 }
 
 for (const object of objects) {
@@ -124,11 +125,14 @@ for (const object of objects.filter((item) => item.bucket !== "catalogue")) {
   assert.ok((await visitor.storage.from(object.bucket).download(object.path)).error, "Objet privé " + object.bucket);
 }
 const account = keys.users.mohamed;
+assert.equal(sql(target.container, 'select count(*) from auth.sessions;'), '0', 'Les anciennes sessions ne sont pas restaurées');
 ok(await visitor.auth.signInWithPassword({ email: account.email, password: account.password }));
 assert.equal(ok(await visitor.rpc("is_admin")), false);
+assert.equal(ok(await visitor.rpc("can_manage_staff")), false);
 const factor = ok(await visitor.auth.mfa.listFactors()).totp[0];
 ok(await visitor.auth.mfa.challengeAndVerify({ factorId: factor.id, code: new TOTP({ secret: account.secret }).generate() }));
 assert.equal(ok(await visitor.rpc("is_admin")), true);
+assert.equal(ok(await visitor.rpc("can_manage_staff")), true);
 assert.ok((await visitor.storage.from('catalogue').download(publicPath)).error, 'La session atelier passe aussi par la médiation applicative');
 
 console.log(JSON.stringify({
@@ -136,6 +140,7 @@ console.log(JSON.stringify({
   migration: migrations.split(/\r?\n/).at(-1),
   tables: tables.length, objects: byBucket, hashes: objects.length,
   financial_tables_verified: financialTables.length,
+  staff_tables_verified: staffTables.length,
   admin: "reconnexion TOTP dans la cible",
   worker: "arrêté dans la pile cible",
 }, null, 2));

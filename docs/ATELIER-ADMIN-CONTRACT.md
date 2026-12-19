@@ -77,6 +77,8 @@ Erreurs : 400 entrée/date/montant/transitions invalides ou acompte insuffisant 
 
 Même permission atelier pour les membres actifs : session Auth valide, MFA AAL2, `is_admin()` existant. Vérification HTTP + dans chaque RPC + RLS pour chaque lecture. Affecter un responsable n’accorde aucun droit. Les tables financières sont seulement lisibles par le staff autorisé ; authenticated n’a aucune écriture directe. Helpers du schéma `benzart` interdits aux rôles API. PDFs et médias privés exigent une session valide.
 
+La migration `202612190002_admin_read_plans.sql` évalue ce contrôle stable une fois par requête pour les anciennes politiques de lecture du catalogue, dossiers, événements, inspirations, alertes et témoignages. Elle conserve les mêmes conditions publiques et privées, sans mise en cache interrequêtes : une révocation reste effective dès la lecture suivante.
+
 États à conserver : aucun dossier/contact ; plusieurs projets et confirmation du projet distinct ; brouillon enregistré ; version finalisée sans envoi ; envoi consigné par version ; relance future/due/en retard/faite ; aucun accord ; accord sans paiement ; versement partiel sans commande ; acompte couvert à confirmer ; commande créée ; solde positif sans échéance/à venir/dû/en retard ; livrée avec solde ; soldée ; ancien acompte sans justificatifs ; chargement en cours ; refus d’accès ; champ invalide ; conflit avec saisie conservée ; indisponibilité avec réessai ; dossier absent.
 
 ## PWA privée
